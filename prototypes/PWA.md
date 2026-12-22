@@ -8,6 +8,18 @@ Windows의 Node.js와 npm 환경에서 `prototypes/pwa/`에 Vite의 `vanilla-ts`
 
 개발 중에는 Vite 개발 서버로 Windows 브라우저에서 확인한다. 아이폰 실기기에서는 Vite 빌드 결과를 HTTPS 주소로 열어 홈 화면에 추가한 뒤 테스트한다. [Apple의 아이폰 웹 앱 안내](https://support.apple.com/ko-kr/guide/iphone/iphea86e5236/27/ios/27)
 
+## 영화 검색 실행
+
+TMDB 계정의 API 설정에서 API Read Access Token을 발급받아 아래 한 줄을 `prototypes/pwa/.env.local`에 추가한다. [TMDB 인증 안내](https://developer.themoviedb.org/docs/authentication-application)
+
+~~~dotenv
+TMDB_READ_ACCESS_TOKEN=발급받은_토큰
+~~~
+
+`prototypes/pwa/`에서 PowerShell로 `npm.cmd run dev`를 실행하거나 `npm.cmd run build` 후 `npm.cmd run preview`를 실행한다. 두 서버에서 `/api/movies/search`를 처리한다. HTTPS 호스팅에서 검색을 사용하려면 같은 주소에 이 API 경로를 제공하고, 토큰을 호스팅 서버의 환경 변수에 둔다.
+
+`기록 추가`에서 제목을 입력하고 `검색`을 누르면 제목과 개봉 연도로 영화를 고를 수 있다. 영화를 고르면 기록마다 TMDB 작품 ID와 개봉 연도가 함께 저장된다. 검색 결과가 없거나 검색을 사용할 수 없을 때는 입력한 제목과 별점으로 저장한다.
+
 ## 사용자 흐름
 
 1. 앱을 열어 `영화`를 선택한다. 이미 남긴 기록이 있으면 목록이 보인다.

@@ -1,3 +1,5 @@
+import type { MovieMetadata, MovieReference } from './movie';
+
 export type CategoryId = 'movie';
 
 export interface Category {
@@ -14,6 +16,8 @@ export interface ArchiveRecord {
   readonly rating: Rating;
   readonly watchedDate: string | null;
   readonly createdAt: string;
+  readonly movie?: MovieReference;
+  readonly movieMetadata?: Partial<MovieMetadata>;
 }
 
 export interface NewRecordDraft {
@@ -27,6 +31,8 @@ export interface NewRecordPayload {
   readonly title: string;
   readonly rating: Rating;
   readonly watchedDate: string | null;
+  readonly movie?: MovieReference;
+  readonly movieMetadata?: Partial<MovieMetadata>;
 }
 
 export const DEFAULT_MOVIE_CATEGORY: Category = {

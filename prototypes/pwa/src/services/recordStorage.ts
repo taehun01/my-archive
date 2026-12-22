@@ -1,4 +1,6 @@
 import type { ArchiveRecord, CategoryId, NewRecordPayload } from '../types/record';
+import type { MovieMetadata, MovieReference } from '../types/movie';
+import { TMDB_POSTER_BASE_URL, TMDB_POSTER_PATH_PATTERN } from '../types/movie';
 import { createUniqueRecordId } from './id';
 import { isValidCalendarDate, isValidRating } from './validation';
 
@@ -21,6 +23,32 @@ export interface RecordStore {
 
 function isRecordObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+function parseMovieReference(value: unknown): MovieReference | undefined {
+  if (!isRecordObject(value)) {
+    return undefined;
+  }
+
+  const { tmdbId, releaseYear, posterUrl } = value;
+  if (typeof tmdbId !== 'number' || !Number.isSafeInteger(tmdbId) || tmdbId < 1) {
+    return undefined;
+  }
+
+  const reference = {
+    tmdbId,
+    releaseYear: typeof releaseYear === 'string' && /^\d{4}$/.test(releaseYear)
+      ? releaseYear
+      : null,
+  };
+  if (posterUrl === null || (
+    typeof posterUrl === 'string'
+    && posterUrl.startsWith(TMDB_POSTER_BASE_URL)
+    && TMDB_POSTER_PATH_PATTERN.test(posterUrl.slice(TMDB_POSTER_BASE_URL.length))
+  )) {
+    return { ...reference, posterUrl };
+  }
+  return reference;
 }
 
 function parseStoredRecord(item: unknown): ArchiveRecord | null {
@@ -65,6 +93,28 @@ function parseStoredRecord(item: unknown): ArchiveRecord | null {
     rating,
     watchedDate: normalizedDate,
     createdAt: normalizedCreatedAt,
+    movie: parseMovieReference(item.movie),
+    movieMetadata: parseMovieMetadata(item.movieMetadata),
+  };
+}
+
+function parseNames(value: unknown): string[] | undefined {
+  return Array.isArray(value) && value.every((name) => typeof name === 'string') ? value : undefined;
+}
+
+function parseMovieMetadata(value: unknown): Partial<MovieMetadata> | undefined {
+  if (!isRecordObject(value)) {
+    return undefined;
+  }
+  const { genres, runtime, overview, directors, cast } = value;
+  return {
+    genres: parseNames(genres),
+    runtime: runtime === null || (typeof runtime === 'number' && Number.isSafeInteger(runtime) && runtime > 0)
+      ? runtime
+      : undefined,
+    overview: typeof overview === 'string' ? overview : undefined,
+    directors: parseNames(directors),
+    cast: parseNames(cast),
   };
 }
 
@@ -173,6 +223,7 @@ export class LocalStorageRecordStore implements RecordStore {
   add(payload: NewRecordPayload): StorageSaveResult {
     const existing = this.loadAll();
     if (!existing.ok) {
+      // Never overwrite raw storage when any load error or partial corruption exists.
       const errorMessage =
         existing.errorKind === 'corrupted'
           ? '기존 저장 데이터에 손상된 항목이 있어 데이터 유실을 막기 위해 새 기록을 저장할 수 없습니다.'
@@ -188,6 +239,8 @@ export class LocalStorageRecordStore implements RecordStore {
       rating: payload.rating,
       watchedDate: payload.watchedDate,
       createdAt: new Date().toISOString(),
+      movie: payload.movie,
+      movieMetadata: payload.movieMetadata,
     };
 
     const nextRecords = [...existing.records, record];
