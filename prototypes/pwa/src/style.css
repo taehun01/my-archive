@@ -152,7 +152,9 @@ button {
 /* Buttons */
 .primary-btn,
 .secondary-btn,
-.ghost-btn {
+.ghost-btn,
+.danger-btn,
+.danger-solid-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -206,6 +208,25 @@ button {
 
 .ghost-btn:hover {
   background-color: var(--surface-subtle);
+}
+
+.danger-btn {
+  background-color: var(--surface);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.danger-btn:hover {
+  background-color: var(--danger-bg);
+}
+
+.danger-solid-btn {
+  background-color: var(--danger);
+  color: #ffffff;
+}
+
+.danger-solid-btn:hover {
+  background-color: #991b1b;
 }
 
 .back-btn {
@@ -317,6 +338,43 @@ input:focus-visible {
   margin: 8px 0 20px;
   font-size: 0.95rem;
   color: var(--text-muted);
+}
+
+/* List toolbar & sorting */
+.list-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.sort-segmented {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding: 3px;
+  gap: 3px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.sort-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.sort-btn.is-active {
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
 }
 
 /* Record list */
@@ -444,6 +502,35 @@ input:focus-visible {
 .record-detail-summary .record-meta {
   flex-direction: column;
   align-items: flex-start;
+}
+
+.record-detail-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.delete-confirm-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--danger-border);
+  background-color: var(--danger-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.delete-confirm-text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.delete-confirm-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
 }
 
 .record-detail-facts,
@@ -648,8 +735,38 @@ input:focus-visible {
   gap: 8px;
 }
 
-.date-input {
+.date-parts-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.date-parts-inputs {
   flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr;
+  gap: 8px;
+}
+
+.date-part {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.date-part-input {
+  padding: 12px 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-part-unit {
+  flex: 0 0 auto;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .input-action-btn {

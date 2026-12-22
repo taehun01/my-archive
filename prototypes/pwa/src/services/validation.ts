@@ -57,6 +57,58 @@ export function isValidCalendarDate(value: string): boolean {
   );
 }
 
+export type DatePartsResult =
+  | { ok: true; value: string | null }
+  | { ok: false; error: string };
+
+export function parseWatchedDateParts(
+  yearRaw: string,
+  monthRaw: string,
+  dayRaw: string,
+): DatePartsResult {
+  const year = yearRaw.trim();
+  const month = monthRaw.trim();
+  const day = dayRaw.trim();
+
+  if (year.length === 0 && month.length === 0 && day.length === 0) {
+    return { ok: true, value: null };
+  }
+
+  if (year.length === 0 || month.length === 0 || day.length === 0) {
+    return { ok: false, error: '감상 날짜의 년, 월, 일을 모두 입력해 주세요.' };
+  }
+
+  if (!/^\d{4}$/.test(year) || !/^\d{1,2}$/.test(month) || !/^\d{1,2}$/.test(day)) {
+    return { ok: false, error: '감상 날짜를 올바른 숫자로 입력해 주세요.' };
+  }
+
+  const isoDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  if (!isValidCalendarDate(isoDate)) {
+    return { ok: false, error: '올바른 감상 날짜를 입력해 주세요.' };
+  }
+
+  return { ok: true, value: isoDate };
+}
+
+export function splitIsoDate(isoDate: string | null): {
+  year: string;
+  month: string;
+  day: string;
+} {
+  if (isoDate === null) {
+    return { year: '', month: '', day: '' };
+  }
+  const match = ISO_DATE_PATTERN.exec(isoDate);
+  if (match === null) {
+    return { year: '', month: '', day: '' };
+  }
+  return {
+    year: match[1],
+    month: String(Number(match[2])),
+    day: String(Number(match[3])),
+  };
+}
+
 export function validateNewRecord(draft: NewRecordDraft): RecordValidationResult {
   const errors: RecordValidationErrors = {};
   const trimmedTitle = draft.title.trim();

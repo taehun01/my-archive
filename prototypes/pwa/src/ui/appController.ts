@@ -1,9 +1,9 @@
-import type { ArchiveRecord, Rating } from '../types/record';
+import type { ArchiveRecord, Rating, SortOrder } from '../types/record';
 import type { MovieDetails, MovieMetadata, MovieReference, MovieSearchResult } from '../types/movie';
 import { DEFAULT_MOVIE_CATEGORY } from '../types/record';
 import type { RecordStore } from '../services/recordStorage';
-import { getCategoryRecordsNewestFirst } from '../services/recordStorage';
-import { validateNewRecord } from '../services/validation';
+import { getCategoryRecordsSorted } from '../services/recordStorage';
+import { parseWatchedDateParts, splitIsoDate, validateNewRecord } from '../services/validation';
 
 type ViewName = 'home' | 'movie-list' | 'record-detail' | 'record-form';
 
@@ -17,9 +17,9 @@ interface MovieSelection {
 
 interface OpenRecord {
   record: ArchiveRecord;
-  button: HTMLButtonElement;
-  poster: HTMLElement;
-  title: HTMLElement;
+  button: HTMLButtonElement | null;
+  poster: HTMLElement | null;
+  title: HTMLElement | null;
   scrollY: number;
 }
 
@@ -35,18 +35,29 @@ interface AppElements {
   backToHomeBtn: HTMLButtonElement;
   openAddFormBtn: HTMLButtonElement;
   emptyAddBtn: HTMLButtonElement;
+  listToolbar: HTMLElement;
+  sortRecentBtn: HTMLButtonElement;
+  sortRatingBtn: HTMLButtonElement;
   emptyState: HTMLElement;
   recordList: HTMLUListElement;
   backToListBtn: HTMLButtonElement;
   detailPoster: HTMLElement;
   detailTitle: HTMLElement;
   detailPersonal: HTMLElement;
+  editRecordBtn: HTMLButtonElement;
+  deleteRecordBtn: HTMLButtonElement;
+  deleteConfirmBox: HTMLElement;
+  cancelDeleteBtn: HTMLButtonElement;
+  confirmDeleteBtn: HTMLButtonElement;
+  detailError: HTMLElement;
   detailStatus: HTMLElement;
   detailRetryBtn: HTMLButtonElement;
   detailFacts: HTMLElement;
   detailOverview: HTMLElement;
   detailOverviewText: HTMLElement;
   cancelFormBtn: HTMLButtonElement;
+  recordFormHeading: HTMLElement;
+  saveRecordBtn: HTMLButtonElement;
   recordForm: HTMLFormElement;
   titleInput: HTMLInputElement;
   titleError: HTMLElement;
@@ -67,7 +78,9 @@ interface AppElements {
   ratingStatus: HTMLElement;
   ratingError: HTMLElement;
   starButtons: HTMLButtonElement[];
-  watchedDateInput: HTMLInputElement;
+  watchedYearInput: HTMLInputElement;
+  watchedMonthInput: HTMLInputElement;
+  watchedDayInput: HTMLInputElement;
   watchedDateError: HTMLElement;
   clearDateBtn: HTMLButtonElement;
   formError: HTMLElement;
@@ -98,18 +111,29 @@ function collectElements(): AppElements {
     backToHomeBtn: queryRequiredElement<HTMLButtonElement>('back-to-home-btn'),
     openAddFormBtn: queryRequiredElement<HTMLButtonElement>('open-add-form-btn'),
     emptyAddBtn: queryRequiredElement<HTMLButtonElement>('empty-add-btn'),
+    listToolbar: queryRequiredElement<HTMLElement>('list-toolbar'),
+    sortRecentBtn: queryRequiredElement<HTMLButtonElement>('sort-recent-btn'),
+    sortRatingBtn: queryRequiredElement<HTMLButtonElement>('sort-rating-btn'),
     emptyState: queryRequiredElement<HTMLElement>('empty-state'),
     recordList: queryRequiredElement<HTMLUListElement>('record-list'),
     backToListBtn: queryRequiredElement<HTMLButtonElement>('back-to-list-btn'),
     detailPoster: queryRequiredElement<HTMLElement>('record-detail-poster'),
     detailTitle: queryRequiredElement<HTMLElement>('record-detail-title'),
     detailPersonal: queryRequiredElement<HTMLElement>('record-detail-personal'),
+    editRecordBtn: queryRequiredElement<HTMLButtonElement>('edit-record-btn'),
+    deleteRecordBtn: queryRequiredElement<HTMLButtonElement>('delete-record-btn'),
+    deleteConfirmBox: queryRequiredElement<HTMLElement>('delete-confirm-box'),
+    cancelDeleteBtn: queryRequiredElement<HTMLButtonElement>('cancel-delete-btn'),
+    confirmDeleteBtn: queryRequiredElement<HTMLButtonElement>('confirm-delete-btn'),
+    detailError: queryRequiredElement<HTMLElement>('detail-error'),
     detailStatus: queryRequiredElement<HTMLElement>('record-detail-status'),
     detailRetryBtn: queryRequiredElement<HTMLButtonElement>('retry-record-detail-btn'),
     detailFacts: queryRequiredElement<HTMLElement>('record-detail-facts'),
     detailOverview: queryRequiredElement<HTMLElement>('record-detail-overview'),
     detailOverviewText: queryRequiredElement<HTMLElement>('record-overview-text'),
     cancelFormBtn: queryRequiredElement<HTMLButtonElement>('cancel-form-btn'),
+    recordFormHeading: queryRequiredElement<HTMLElement>('record-form-heading'),
+    saveRecordBtn: queryRequiredElement<HTMLButtonElement>('save-record-btn'),
     recordForm: queryRequiredElement<HTMLFormElement>('record-form'),
     titleInput: queryRequiredElement<HTMLInputElement>('title-input'),
     titleError: queryRequiredElement<HTMLElement>('title-error'),
@@ -130,7 +154,9 @@ function collectElements(): AppElements {
     ratingStatus: queryRequiredElement<HTMLElement>('rating-status'),
     ratingError: queryRequiredElement<HTMLElement>('rating-error'),
     starButtons,
-    watchedDateInput: queryRequiredElement<HTMLInputElement>('watched-date-input'),
+    watchedYearInput: queryRequiredElement<HTMLInputElement>('watched-year-input'),
+    watchedMonthInput: queryRequiredElement<HTMLInputElement>('watched-month-input'),
+    watchedDayInput: queryRequiredElement<HTMLInputElement>('watched-day-input'),
     watchedDateError: queryRequiredElement<HTMLElement>('watched-date-error'),
     clearDateBtn: queryRequiredElement<HTMLButtonElement>('clear-date-btn'),
     formError: queryRequiredElement<HTMLElement>('form-error'),
@@ -231,9 +257,11 @@ export class AppController {
   private readonly store: RecordStore;
   private readonly el: AppElements;
   private records: ArchiveRecord[] = [];
+  private sortOrder: SortOrder = 'recent';
   private storageWarning: string | null = null;
   private selectedRating: Rating | null = null;
   private selectedMovie: MovieSelection | undefined;
+  private editingRecord: ArchiveRecord | null = null;
   private movieSearchRequest: AbortController | null = null;
   private openRecord: OpenRecord | null = null;
   private readonly movieDetails = new Map<number, Promise<MovieDetails>>();
@@ -273,12 +301,41 @@ export class AppController {
 
     this.el.backToListBtn.addEventListener('click', () => {
       const openRecord = this.openRecord;
+      this.openRecord = null;
+      this.showView('movie-list');
       if (openRecord) {
-        this.openRecord = null;
-        this.showView('movie-list');
         window.scrollTo(0, openRecord.scrollY);
-        openRecord.button.focus({ preventScroll: true });
+        openRecord.button?.focus({ preventScroll: true });
       }
+    });
+
+    this.el.sortRecentBtn.addEventListener('click', () => {
+      this.setSortOrder('recent');
+    });
+
+    this.el.sortRatingBtn.addEventListener('click', () => {
+      this.setSortOrder('rating');
+    });
+
+    this.el.editRecordBtn.addEventListener('click', () => {
+      if (this.openRecord) {
+        this.openEditForm(this.openRecord.record);
+      }
+    });
+
+    this.el.deleteRecordBtn.addEventListener('click', () => {
+      this.setDetailError(null);
+      this.el.deleteConfirmBox.hidden = false;
+      this.el.confirmDeleteBtn.focus();
+    });
+
+    this.el.cancelDeleteBtn.addEventListener('click', () => {
+      this.el.deleteConfirmBox.hidden = true;
+      this.el.deleteRecordBtn.focus();
+    });
+
+    this.el.confirmDeleteBtn.addEventListener('click', () => {
+      this.handleDelete();
     });
 
     this.el.detailRetryBtn.addEventListener('click', () => {
@@ -288,7 +345,10 @@ export class AppController {
     });
 
     const openAddForm = (): void => {
+      this.editingRecord = null;
       this.resetForm();
+      this.el.recordFormHeading.textContent = '기록 추가';
+      this.el.saveRecordBtn.textContent = '저장';
       this.showView('record-form');
     };
 
@@ -296,9 +356,15 @@ export class AppController {
     this.el.emptyAddBtn.addEventListener('click', openAddForm);
 
     this.el.cancelFormBtn.addEventListener('click', () => {
+      const wasEditing = this.editingRecord !== null;
+      this.editingRecord = null;
       this.resetMovieSearch();
       this.resetMovieMetadata();
-      this.showView('movie-list');
+      if (wasEditing && this.openRecord) {
+        this.showView('record-detail');
+      } else {
+        this.showView('movie-list');
+      }
     });
 
     this.el.titleInput.addEventListener('input', () => {
@@ -351,19 +417,35 @@ export class AppController {
       });
     }
 
+    const dateInputs = [
+      this.el.watchedYearInput,
+      this.el.watchedMonthInput,
+      this.el.watchedDayInput,
+    ];
+
     const syncDateClearButton = (): void => {
-      this.el.clearDateBtn.disabled = this.el.watchedDateInput.value.trim().length === 0;
-      this.setFieldError(this.el.watchedDateError, this.el.watchedDateInput, null);
+      const hasAnyDatePart = dateInputs.some((input) => input.value.trim().length > 0);
+      this.el.clearDateBtn.disabled = !hasAnyDatePart;
+      this.setDateFieldError(null);
       this.setFormError(null);
     };
 
-    this.el.watchedDateInput.addEventListener('input', syncDateClearButton);
-    this.el.watchedDateInput.addEventListener('change', syncDateClearButton);
+    for (const input of dateInputs) {
+      input.addEventListener('input', () => {
+        const digitsOnly = input.value.replace(/\D/g, '');
+        if (input.value !== digitsOnly) {
+          input.value = digitsOnly;
+        }
+        syncDateClearButton();
+      });
+    }
 
     this.el.clearDateBtn.addEventListener('click', () => {
-      this.el.watchedDateInput.value = '';
+      for (const input of dateInputs) {
+        input.value = '';
+      }
       this.el.clearDateBtn.disabled = true;
-      this.setFieldError(this.el.watchedDateError, this.el.watchedDateInput, null);
+      this.setDateFieldError(null);
       this.setFormError(null);
     });
 
@@ -387,13 +469,31 @@ export class AppController {
     window.scrollTo(0, 0);
   }
 
+  private setSortOrder(order: SortOrder): void {
+    if (this.sortOrder === order) {
+      return;
+    }
+    this.sortOrder = order;
+    this.renderAll();
+  }
+
+  private renderSortButtons(): void {
+    const isRecent = this.sortOrder === 'recent';
+    this.el.sortRecentBtn.classList.toggle('is-active', isRecent);
+    this.el.sortRecentBtn.setAttribute('aria-pressed', String(isRecent));
+    this.el.sortRatingBtn.classList.toggle('is-active', !isRecent);
+    this.el.sortRatingBtn.setAttribute('aria-pressed', String(!isRecent));
+  }
+
   private renderAll(): void {
-    const movieRecords = getCategoryRecordsNewestFirst(
+    const movieRecords = getCategoryRecordsSorted(
       this.records,
       DEFAULT_MOVIE_CATEGORY.id,
+      this.sortOrder,
     );
 
     this.el.movieCount.textContent = `기록 ${movieRecords.length}편`;
+    this.renderSortButtons();
     this.renderStorageWarning(this.el.homeStorageWarning);
     this.renderStorageWarning(this.el.listStorageWarning);
     this.renderMovieList(movieRecords);
@@ -414,11 +514,13 @@ export class AppController {
     this.el.recordList.replaceChildren();
 
     if (movieRecords.length === 0) {
+      this.el.listToolbar.hidden = true;
       this.el.emptyState.hidden = false;
       this.el.recordList.hidden = true;
       return;
     }
 
+    this.el.listToolbar.hidden = false;
     this.el.emptyState.hidden = true;
     this.el.recordList.hidden = false;
 
@@ -484,9 +586,14 @@ export class AppController {
     this.openRecord = openRecord;
     const { record, poster } = openRecord;
     setRecordTitle(this.el.detailTitle, record.title, record.movie?.releaseYear);
-    setMoviePoster(this.el.detailPoster, poster.querySelector('img')?.getAttribute('src') ?? record.movie?.posterUrl);
+    setMoviePoster(
+      this.el.detailPoster,
+      poster?.querySelector('img')?.getAttribute('src') ?? record.movie?.posterUrl,
+    );
     this.el.detailPoster.hidden = record.movie === undefined;
     this.el.detailPersonal.replaceChildren(buildRecordMeta(record, true));
+    this.el.deleteConfirmBox.hidden = true;
+    this.setDetailError(null);
     this.el.detailStatus.textContent = '';
     this.el.detailRetryBtn.hidden = true;
     this.renderRecordMetadata(record.movieMetadata);
@@ -496,6 +603,88 @@ export class AppController {
     if (record.movie && MOVIE_METADATA_FIELDS.some((field) => record.movieMetadata?.[field] === undefined)) {
       void this.loadRecordDetails(openRecord, record.movie.tmdbId);
     }
+  }
+
+  private openEditForm(record: ArchiveRecord): void {
+    this.resetForm();
+    this.editingRecord = record;
+    this.el.recordFormHeading.textContent = '기록 수정';
+    this.el.saveRecordBtn.textContent = '수정 저장';
+    this.el.titleInput.value = record.title;
+    this.setRating(record.rating);
+
+    const { year, month, day } = splitIsoDate(record.watchedDate);
+    this.el.watchedYearInput.value = year;
+    this.el.watchedMonthInput.value = month;
+    this.el.watchedDayInput.value = day;
+    this.el.clearDateBtn.disabled = year === '' && month === '' && day === '';
+
+    if (record.movie) {
+      const selection: MovieSelection = {
+        reference: record.movie,
+        editedFields: new Set(),
+      };
+      this.selectedMovie = selection;
+      this.el.movieMetadataFields.hidden = false;
+      const saved = record.movieMetadata;
+      if (saved) {
+        if (saved.genres !== undefined) {
+          this.el.movieFields.genres.value = saved.genres.join('\n');
+          selection.editedFields.add('genres');
+        }
+        if (saved.runtime !== undefined) {
+          this.el.movieFields.runtime.value = saved.runtime === null ? '' : String(saved.runtime);
+          selection.editedFields.add('runtime');
+        }
+        if (saved.overview !== undefined) {
+          this.el.movieFields.overview.value = saved.overview;
+          selection.editedFields.add('overview');
+        }
+        if (saved.directors !== undefined) {
+          this.el.movieFields.directors.value = saved.directors.join('\n');
+          selection.editedFields.add('directors');
+        }
+        if (saved.cast !== undefined) {
+          this.el.movieFields.cast.value = saved.cast.join('\n');
+          selection.editedFields.add('cast');
+        }
+      }
+      if (MOVIE_METADATA_FIELDS.some((field) => !selection.editedFields.has(field))) {
+        void this.fillMovieMetadata(selection);
+      }
+    }
+
+    this.showView('record-form');
+    this.el.titleInput.focus();
+  }
+
+  private handleDelete(): void {
+    if (!this.openRecord) {
+      return;
+    }
+
+    const result = this.store.remove(this.openRecord.record.id);
+    if (!result.ok) {
+      this.setDetailError(result.error);
+      this.el.deleteConfirmBox.hidden = true;
+      return;
+    }
+
+    this.records = result.records;
+    this.storageWarning = null;
+    this.openRecord = null;
+    this.renderAll();
+    this.showView('movie-list');
+  }
+
+  private setDetailError(message: string | null): void {
+    if (message === null) {
+      this.el.detailError.hidden = true;
+      this.el.detailError.textContent = '';
+      return;
+    }
+    this.el.detailError.hidden = false;
+    this.el.detailError.textContent = message;
   }
 
   private async loadRecordDetails(openRecord: OpenRecord, tmdbId: number): Promise<void> {
@@ -509,10 +698,14 @@ export class AppController {
       const { record, poster } = openRecord;
       const releaseYear = record.movie?.releaseYear ?? details.releaseYear;
       setRecordTitle(this.el.detailTitle, record.title, releaseYear);
-      setRecordTitle(openRecord.title, record.title, releaseYear);
+      if (openRecord.title) {
+        setRecordTitle(openRecord.title, record.title, releaseYear);
+      }
       const posterUrl = details.posterUrl ?? record.movie?.posterUrl;
       setMoviePoster(this.el.detailPoster, posterUrl);
-      setMoviePoster(poster, posterUrl);
+      if (poster) {
+        setMoviePoster(poster, posterUrl);
+      }
 
       const saved = record.movieMetadata;
       this.renderRecordMetadata({
@@ -563,12 +756,14 @@ export class AppController {
     this.resetMovieMetadata();
     this.resetMovieSearch();
     this.el.titleInput.value = '';
-    this.el.watchedDateInput.value = '';
+    this.el.watchedYearInput.value = '';
+    this.el.watchedMonthInput.value = '';
+    this.el.watchedDayInput.value = '';
     this.el.clearDateBtn.disabled = true;
     this.setRating(null);
     this.setFieldError(this.el.titleError, this.el.titleInput, null);
     this.setFieldError(this.el.ratingError, null, null);
-    this.setFieldError(this.el.watchedDateError, this.el.watchedDateInput, null);
+    this.setDateFieldError(null);
     this.setFormError(null);
   }
 
@@ -757,7 +952,7 @@ export class AppController {
     }
 
     this.el.ratingStatus.textContent =
-      rating === null ? '선택해 주세요' : `${rating}점`;
+      rating === null ? '' : `${rating}점`;
 
     if (rating !== null) {
       this.setFieldError(this.el.ratingError, null, null);
@@ -822,6 +1017,28 @@ export class AppController {
     }
   }
 
+  private setDateFieldError(message: string | null): void {
+    const inputs = [
+      this.el.watchedYearInput,
+      this.el.watchedMonthInput,
+      this.el.watchedDayInput,
+    ];
+    if (message === null) {
+      this.el.watchedDateError.hidden = true;
+      this.el.watchedDateError.textContent = '';
+      for (const input of inputs) {
+        input.removeAttribute('aria-invalid');
+      }
+      return;
+    }
+
+    this.el.watchedDateError.hidden = false;
+    this.el.watchedDateError.textContent = message;
+    for (const input of inputs) {
+      input.setAttribute('aria-invalid', 'true');
+    }
+  }
+
   private setFormError(message: string | null): void {
     if (message === null) {
       this.el.formError.hidden = true;
@@ -848,55 +1065,61 @@ export class AppController {
       invalidRuntime ? '상영시간을 1분 이상의 정수로 입력해 주세요.' : null,
     );
 
+    const dateParts = parseWatchedDateParts(
+      this.el.watchedYearInput.value,
+      this.el.watchedMonthInput.value,
+      this.el.watchedDayInput.value,
+    );
+
     const validation = validateNewRecord({
       title: this.el.titleInput.value,
       rating: this.selectedRating,
-      watchedDate: this.el.watchedDateInput.value,
+      watchedDate: dateParts.ok ? (dateParts.value ?? '') : '',
     });
 
-    if (!validation.ok) {
-      this.setFieldError(
-        this.el.titleError,
-        this.el.titleInput,
-        validation.errors.title ?? null,
-      );
-      this.setFieldError(
-        this.el.ratingError,
-        null,
-        validation.errors.rating ?? null,
-      );
-      this.setFieldError(
-        this.el.watchedDateError,
-        this.el.watchedDateInput,
-        validation.errors.watchedDate ?? null,
-      );
+    const dateError = dateParts.ok ? (validation.ok ? null : (validation.errors.watchedDate ?? null)) : dateParts.error;
 
-      if (validation.errors.title !== undefined) {
+    if (!validation.ok || dateError !== null) {
+      const titleError = validation.ok ? null : (validation.errors.title ?? null);
+      const ratingError = validation.ok ? null : (validation.errors.rating ?? null);
+
+      this.setFieldError(this.el.titleError, this.el.titleInput, titleError);
+      this.setFieldError(this.el.ratingError, null, ratingError);
+      this.setDateFieldError(dateError);
+
+      if (titleError !== null) {
         this.el.titleInput.focus();
-      } else if (validation.errors.rating !== undefined) {
+      } else if (ratingError !== null) {
         this.el.starButtons[0]?.focus();
-      } else if (validation.errors.watchedDate !== undefined) {
-        this.el.watchedDateInput.focus();
+      } else if (dateError !== null) {
+        this.el.watchedYearInput.focus();
       }
       return;
     }
 
     this.setFieldError(this.el.titleError, this.el.titleInput, null);
     this.setFieldError(this.el.ratingError, null, null);
-    this.setFieldError(this.el.watchedDateError, this.el.watchedDateInput, null);
+    this.setDateFieldError(null);
     if (invalidRuntime) {
       runtime.focus();
       return;
     }
 
-    const saved = this.store.add({
+    const editing = this.editingRecord;
+    const payload = {
       categoryId: DEFAULT_MOVIE_CATEGORY.id,
       title: validation.value.title,
       rating: validation.value.rating,
       watchedDate: validation.value.watchedDate,
       movie: selection?.reference,
-      movieMetadata: selection && this.readMovieMetadata(selection),
-    });
+      movieMetadata: selection
+        ? this.readMovieMetadata(selection)
+        : (editing && editing.movie === undefined ? editing.movieMetadata : undefined),
+    };
+
+    const saved = editing !== null
+      ? this.store.update(editing.id, payload)
+      : this.store.add(payload);
 
     if (!saved.ok) {
       // Keep all entered form values and any existing load warning intact on save failure.
@@ -906,8 +1129,20 @@ export class AppController {
 
     this.records = saved.records;
     this.storageWarning = null;
+    this.editingRecord = null;
     this.renderAll();
     this.resetForm();
-    this.showView('movie-list');
+
+    if (editing !== null) {
+      this.showRecordDetail({
+        record: saved.record,
+        button: null,
+        poster: null,
+        title: null,
+        scrollY: this.openRecord?.scrollY ?? 0,
+      });
+    } else {
+      this.showView('movie-list');
+    }
   }
 }

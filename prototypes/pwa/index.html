@@ -89,6 +89,27 @@
         <main class="view-main">
           <p id="list-storage-warning" class="banner-error" role="alert" hidden></p>
 
+          <div id="list-toolbar" class="list-toolbar" hidden>
+            <div class="sort-segmented" role="group" aria-label="정렬 기준">
+              <button
+                type="button"
+                id="sort-recent-btn"
+                class="sort-btn is-active"
+                aria-pressed="true"
+              >
+                최근순
+              </button>
+              <button
+                type="button"
+                id="sort-rating-btn"
+                class="sort-btn"
+                aria-pressed="false"
+              >
+                평점순
+              </button>
+            </div>
+          </div>
+
           <div id="empty-state" class="empty-state" hidden>
             <p class="empty-title">아직 기록한 영화가 없어요.</p>
             <p class="empty-description">최근에 본 영화 제목과 별점을 첫 기록으로 남겨 보세요.</p>
@@ -125,6 +146,18 @@
               <div id="record-detail-personal"></div>
             </div>
           </div>
+          <div class="record-detail-actions">
+            <button type="button" id="edit-record-btn" class="secondary-btn">수정</button>
+            <button type="button" id="delete-record-btn" class="danger-btn">삭제</button>
+          </div>
+          <div id="delete-confirm-box" class="delete-confirm-box" hidden>
+            <p class="delete-confirm-text">이 기록을 삭제할까요?</p>
+            <div class="delete-confirm-actions">
+              <button type="button" id="cancel-delete-btn" class="secondary-btn">취소</button>
+              <button type="button" id="confirm-delete-btn" class="danger-solid-btn">삭제</button>
+            </div>
+          </div>
+          <p id="detail-error" class="banner-error" role="alert" hidden></p>
           <p id="record-detail-status" class="field-hint movie-status" role="status"></p>
           <button type="button" id="retry-record-detail-btn" class="secondary-btn" hidden>다시 시도</button>
           <dl id="record-detail-facts" class="record-detail-facts" hidden></dl>
@@ -167,7 +200,6 @@
                   class="text-input"
                   autocomplete="off"
                   enterkeyhint="search"
-                  placeholder="예: 헤어질 결심"
                   aria-required="true"
                   aria-describedby="title-error"
                 />
@@ -192,7 +224,7 @@
                   <span>별점</span>
                   <span class="badge badge-required">필수</span>
                 </legend>
-                <span id="rating-status" class="rating-status">선택해 주세요</span>
+                <span id="rating-status" class="rating-status"></span>
               </div>
 
               <div
@@ -267,19 +299,56 @@
               <p id="rating-error" class="field-error" role="alert" hidden></p>
             </fieldset>
 
-            <div class="form-field">
-              <label for="watched-date-input" class="field-label">
+            <fieldset class="form-field">
+              <legend class="field-label">
                 <span>감상 날짜</span>
                 <span class="badge badge-optional">선택</span>
-              </label>
-              <div class="input-action-row">
-                <input
-                  id="watched-date-input"
-                  name="watchedDate"
-                  type="date"
-                  class="text-input date-input"
-                  aria-describedby="watched-date-error"
-                />
+              </legend>
+              <div class="date-parts-row">
+                <div class="date-parts-inputs">
+                  <label class="date-part date-part-year">
+                    <input
+                      id="watched-year-input"
+                      name="watchedYear"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="4"
+                      autocomplete="off"
+                      class="text-input date-part-input"
+                      aria-label="감상 연도"
+                      aria-describedby="watched-date-error"
+                    />
+                    <span class="date-part-unit" aria-hidden="true">년</span>
+                  </label>
+                  <label class="date-part">
+                    <input
+                      id="watched-month-input"
+                      name="watchedMonth"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="2"
+                      autocomplete="off"
+                      class="text-input date-part-input"
+                      aria-label="감상 월"
+                      aria-describedby="watched-date-error"
+                    />
+                    <span class="date-part-unit" aria-hidden="true">월</span>
+                  </label>
+                  <label class="date-part">
+                    <input
+                      id="watched-day-input"
+                      name="watchedDay"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="2"
+                      autocomplete="off"
+                      class="text-input date-part-input"
+                      aria-label="감상 일"
+                      aria-describedby="watched-date-error"
+                    />
+                    <span class="date-part-unit" aria-hidden="true">일</span>
+                  </label>
+                </div>
                 <button
                   type="button"
                   id="clear-date-btn"
@@ -291,7 +360,7 @@
               </div>
               <p class="field-hint">입력하지 않고 저장할 수 있어요.</p>
               <p id="watched-date-error" class="field-error" role="alert" hidden></p>
-            </div>
+            </fieldset>
 
             <fieldset id="movie-metadata-fields" class="form-field movie-metadata-fields" hidden>
               <legend class="field-label">작품 정보</legend>

@@ -9,6 +9,8 @@ export interface Category {
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 
+export type SortOrder = 'recent' | 'rating';
+
 export interface ArchiveRecord {
   readonly id: string;
   readonly categoryId: CategoryId;
