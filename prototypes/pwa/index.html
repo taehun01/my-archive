@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f6f5f0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="내 기록" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <title>내 기록</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <section id="home-view" class="view" aria-labelledby="home-heading">
+        <header class="app-header home-header">
+          <div class="header-inner">
+            <h1 id="home-heading" class="app-title">내 기록</h1>
+            <p class="app-subtitle">카테고리를 골라 최근에 본 영화를 기록하세요.</p>
+          </div>
+        </header>
+
+        <main class="view-main">
+          <p id="home-storage-warning" class="banner-error" role="alert" hidden></p>
+
+          <ul class="category-list" aria-label="카테고리 목록">
+            <li>
+              <button
+                type="button"
+                id="open-movies-btn"
+                class="category-card"
+                aria-label="영화 기록 목록 열기"
+              >
+                <span class="category-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+                    <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"></path>
+                  </svg>
+                </span>
+                <span class="category-text">
+                  <span class="category-name">영화</span>
+                  <span id="movie-count" class="category-count">기록 0편</span>
+                </span>
+                <span class="category-chevron" aria-hidden="true">›</span>
+              </button>
+            </li>
+          </ul>
+        </main>
+      </section>
+
+      <section id="movie-list-view" class="view" aria-labelledby="movie-list-heading" hidden>
+        <header class="app-header top-bar">
+          <div class="top-bar-inner">
+            <button
+              type="button"
+              id="back-to-home-btn"
+              class="ghost-btn back-btn"
+              aria-label="홈으로 돌아가기"
+            >
+              <span aria-hidden="true">←</span>
+              <span>홈</span>
+            </button>
+            <h1 id="movie-list-heading" class="top-bar-title">영화</h1>
+            <button
+              type="button"
+              id="open-add-form-btn"
+              class="primary-btn compact-btn"
+            >
+              기록 추가
+            </button>
+          </div>
+        </header>
+
+        <main class="view-main">
+          <p id="list-storage-warning" class="banner-error" role="alert" hidden></p>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <p class="empty-title">아직 기록한 영화가 없어요.</p>
+            <p class="empty-description">최근에 본 영화 제목과 별점을 첫 기록으로 남겨 보세요.</p>
+            <button
+              type="button"
+              id="empty-add-btn"
+              class="primary-btn"
+            >
+              기록 추가
+            </button>
+          </div>
+
+          <ul id="record-list" class="record-list" aria-label="영화 기록 목록"></ul>
+        </main>
+      </section>
+
+      <section id="record-form-view" class="view" aria-labelledby="record-form-heading" hidden>
+        <header class="app-header top-bar">
+          <div class="top-bar-inner">
+            <button
+              type="button"
+              id="cancel-form-btn"
+              class="ghost-btn back-btn"
+              aria-label="영화 목록으로 돌아가기"
+            >
+              <span aria-hidden="true">←</span>
+              <span>영화</span>
+            </button>
+            <h1 id="record-form-heading" class="top-bar-title">기록 추가</h1>
+            <span class="top-bar-spacer" aria-hidden="true"></span>
+          </div>
+        </header>
+
+        <main class="view-main form-main">
+          <form id="record-form" class="record-form" novalidate>
+            <div class="form-field">
+              <label for="title-input" class="field-label">
+                <span>영화 제목</span>
+                <span class="badge badge-required">필수</span>
+              </label>
+              <input
+                id="title-input"
+                name="title"
+                type="text"
+                class="text-input"
+                autocomplete="off"
+                placeholder="예: 헤어질 결심"
+                aria-required="true"
+                aria-describedby="title-error"
+              />
+              <p id="title-error" class="field-error" role="alert" hidden></p>
+            </div>
+
+            <fieldset class="form-field rating-fieldset">
+              <div class="field-label-row">
+                <legend class="field-label">
+                  <span>별점</span>
+                  <span class="badge badge-required">필수</span>
+                </legend>
+                <span id="rating-status" class="rating-status">선택해 주세요</span>
+              </div>
+
+              <div
+                id="rating-group"
+                class="star-picker"
+                role="radiogroup"
+                aria-label="별점 1점에서 5점"
+                aria-required="true"
+                aria-describedby="rating-error"
+              >
+                <button
+                  type="button"
+                  class="star-btn"
+                  data-rating="1"
+                  role="radio"
+                  aria-checked="false"
+                  aria-label="1점"
+                  tabindex="0"
+                >
+                  <span class="star-glyph" aria-hidden="true">★</span>
+                  <span class="star-num">1</span>
+                </button>
+                <button
+                  type="button"
+                  class="star-btn"
+                  data-rating="2"
+                  role="radio"
+                  aria-checked="false"
+                  aria-label="2점"
+                  tabindex="-1"
+                >
+                  <span class="star-glyph" aria-hidden="true">★</span>
+                  <span class="star-num">2</span>
+                </button>
+                <button
+                  type="button"
+                  class="star-btn"
+                  data-rating="3"
+                  role="radio"
+                  aria-checked="false"
+                  aria-label="3점"
+                  tabindex="-1"
+                >
+                  <span class="star-glyph" aria-hidden="true">★</span>
+                  <span class="star-num">3</span>
+                </button>
+                <button
+                  type="button"
+                  class="star-btn"
+                  data-rating="4"
+                  role="radio"
+                  aria-checked="false"
+                  aria-label="4점"
+                  tabindex="-1"
+                >
+                  <span class="star-glyph" aria-hidden="true">★</span>
+                  <span class="star-num">4</span>
+                </button>
+                <button
+                  type="button"
+                  class="star-btn"
+                  data-rating="5"
+                  role="radio"
+                  aria-checked="false"
+                  aria-label="5점"
+                  tabindex="-1"
+                >
+                  <span class="star-glyph" aria-hidden="true">★</span>
+                  <span class="star-num">5</span>
+                </button>
+              </div>
+              <p id="rating-error" class="field-error" role="alert" hidden></p>
+            </fieldset>
+
+            <div class="form-field">
+              <label for="watched-date-input" class="field-label">
+                <span>감상 날짜</span>
+                <span class="badge badge-optional">선택</span>
+              </label>
+              <div class="input-action-row">
+                <input
+                  id="watched-date-input"
+                  name="watchedDate"
+                  type="date"
+                  class="text-input date-input"
+                  aria-describedby="watched-date-error"
+                />
+                <button
+                  type="button"
+                  id="clear-date-btn"
+                  class="secondary-btn input-action-btn"
+                  disabled
+                >
+                  지우기
+                </button>
+              </div>
+              <p class="field-hint">입력하지 않고 저장할 수 있어요.</p>
+              <p id="watched-date-error" class="field-error" role="alert" hidden></p>
+            </div>
+
+            <p id="form-error" class="banner-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" id="save-record-btn" class="primary-btn submit-btn">
+                저장
+              </button>
+            </div>
+          </form>
+        </main>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
