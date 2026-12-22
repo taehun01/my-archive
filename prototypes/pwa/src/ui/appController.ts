@@ -1,6 +1,6 @@
 import type { ArchiveRecord, Rating, SortOrder } from '../types/record';
 import type { MovieDetails, MovieMetadata, MovieReference, MovieSearchResult } from '../types/movie';
-import { DEFAULT_MOVIE_CATEGORY } from '../types/record';
+import { Categories, catalogs } from './categories';
 import type { RecordStore } from '../services/recordStorage';
 import { getCategoryRecordsSorted } from '../services/recordStorage';
 import { parseWatchedDateParts, splitIsoDate, validateNewRecord } from '../services/validation';
@@ -30,8 +30,6 @@ interface AppElements {
   recordFormView: HTMLElement;
   homeStorageWarning: HTMLElement;
   listStorageWarning: HTMLElement;
-  openMoviesBtn: HTMLButtonElement;
-  movieCount: HTMLElement;
   backToHomeBtn: HTMLButtonElement;
   openAddFormBtn: HTMLButtonElement;
   emptyAddBtn: HTMLButtonElement;
@@ -106,8 +104,6 @@ function collectElements(): AppElements {
     recordFormView: queryRequiredElement<HTMLElement>('record-form-view'),
     homeStorageWarning: queryRequiredElement<HTMLElement>('home-storage-warning'),
     listStorageWarning: queryRequiredElement<HTMLElement>('list-storage-warning'),
-    openMoviesBtn: queryRequiredElement<HTMLButtonElement>('open-movies-btn'),
-    movieCount: queryRequiredElement<HTMLElement>('movie-count'),
     backToHomeBtn: queryRequiredElement<HTMLButtonElement>('back-to-home-btn'),
     openAddFormBtn: queryRequiredElement<HTMLButtonElement>('open-add-form-btn'),
     emptyAddBtn: queryRequiredElement<HTMLButtonElement>('empty-add-btn'),
@@ -257,6 +253,9 @@ export class AppController {
   private readonly store: RecordStore;
   private readonly el: AppElements;
   private records: ArchiveRecord[] = [];
+  private readonly categories: Categories;
+  private categoryId = 'movie';
+  private readonly sortOrders = new Map<string, SortOrder>();
   private sortOrder: SortOrder = 'recent';
   private storageWarning: string | null = null;
   private selectedRating: Rating | null = null;
@@ -264,12 +263,12 @@ export class AppController {
   private editingRecord: ArchiveRecord | null = null;
   private movieSearchRequest: AbortController | null = null;
   private openRecord: OpenRecord | null = null;
-  private readonly movieDetails = new Map<number, Promise<MovieDetails>>();
+  private readonly movieDetails = new Map<string, Promise<MovieDetails>>();
   private readonly posterObserver = new IntersectionObserver((entries, observer) => {
     for (const { isIntersecting, target } of entries) {
       if (isIntersecting && target instanceof HTMLElement) {
         observer.unobserve(target);
-        void this.getMovieDetails(Number(target.dataset.tmdbId))
+        void this.getMovieDetails(Number(target.dataset.tmdbId), target.dataset.mediaType)
           .then((details) => setMoviePoster(target, details.posterUrl))
           .catch(() => {
             // The title and record remain usable when an older poster cannot be loaded.
@@ -281,6 +280,15 @@ export class AppController {
   constructor(store: RecordStore) {
     this.store = store;
     this.el = collectElements();
+    this.categories = new Categories(store, id => {
+      this.categoryId = id;
+      this.sortOrder = this.sortOrders.get(id) ?? 'recent';
+      this.el.movieSearchBtn.hidden = !catalogs.has(id);
+      this.el.titleInput.enterKeyHint = catalogs.has(id) ? 'search' : 'done';
+      this.loadInitialRecords();
+      this.renderAll();
+      this.showView('movie-list');
+    });
   }
 
   init(): void {
@@ -291,10 +299,6 @@ export class AppController {
   }
 
   private bindEvents(): void {
-    this.el.openMoviesBtn.addEventListener('click', () => {
-      this.showView('movie-list');
-    });
-
     this.el.backToHomeBtn.addEventListener('click', () => {
       this.showView('home');
     });
@@ -474,6 +478,7 @@ export class AppController {
       return;
     }
     this.sortOrder = order;
+    this.sortOrders.set(this.categoryId, order);
     this.renderAll();
   }
 
@@ -488,11 +493,11 @@ export class AppController {
   private renderAll(): void {
     const movieRecords = getCategoryRecordsSorted(
       this.records,
-      DEFAULT_MOVIE_CATEGORY.id,
+      this.categoryId,
       this.sortOrder,
     );
 
-    this.el.movieCount.textContent = `기록 ${movieRecords.length}편`;
+    this.categories.render(this.records);
     this.renderSortButtons();
     this.renderStorageWarning(this.el.homeStorageWarning);
     this.renderStorageWarning(this.el.listStorageWarning);
@@ -537,6 +542,7 @@ export class AppController {
       poster.setAttribute('aria-hidden', 'true');
       setMoviePoster(poster, record.movie?.posterUrl);
       if (record.movie && record.movie.posterUrl === undefined) {
+        poster.dataset.mediaType = record.movie.mediaType ?? 'movie';
         poster.dataset.tmdbId = String(record.movie.tmdbId);
         this.posterObserver.observe(poster);
       }
@@ -562,12 +568,13 @@ export class AppController {
     this.el.recordList.appendChild(fragment);
   }
 
-  private getMovieDetails(tmdbId: number): Promise<MovieDetails> {
-    const cached = this.movieDetails.get(tmdbId);
+  private getMovieDetails(tmdbId: number, mediaType?: string): Promise<MovieDetails> {
+    const url = (mediaType === 'tv' ? '/api/tv/' : '/api/movies/') + tmdbId;
+    const cached = this.movieDetails.get(url);
     if (cached) {
       return cached;
     }
-    const request = fetch('/api/movies/' + tmdbId)
+    const request = fetch(url)
       .then((response) => {
         if (!response.ok) {
           throw new Error('Movie details unavailable');
@@ -575,10 +582,10 @@ export class AppController {
         return response.json() as Promise<MovieDetails>;
       })
       .catch((error) => {
-        this.movieDetails.delete(tmdbId);
+        this.movieDetails.delete(url);
         throw error;
       });
-    this.movieDetails.set(tmdbId, request);
+    this.movieDetails.set(url, request);
     return request;
   }
 
@@ -625,7 +632,7 @@ export class AppController {
         editedFields: new Set(),
       };
       this.selectedMovie = selection;
-      this.el.movieMetadataFields.hidden = false;
+      this.showMetadataFields(selection.reference);
       const saved = record.movieMetadata;
       if (saved) {
         if (saved.genres !== undefined) {
@@ -691,7 +698,7 @@ export class AppController {
     this.el.detailRetryBtn.hidden = true;
     this.el.detailStatus.textContent = '작품 정보를 불러오는 중입니다.';
     try {
-      const details = await this.getMovieDetails(tmdbId);
+      const details = await this.getMovieDetails(tmdbId, openRecord.record.movie?.mediaType);
       if (this.openRecord !== openRecord) {
         return;
       }
@@ -729,7 +736,7 @@ export class AppController {
   private renderRecordMetadata(metadata?: Partial<MovieMetadata>): void {
     const facts: [string, string | undefined][] = [
       ['장르', metadata?.genres?.join(', ')],
-      ['상영시간', metadata?.runtime ? metadata.runtime + '분' : ''],
+      [this.openRecord?.record.movie?.mediaType === 'tv' ? '회당 시간' : '상영시간', metadata?.runtime ? metadata.runtime + '분' : ''],
       ['감독', metadata?.directors?.join(', ')],
       ['주요 출연진', metadata?.cast?.join(', ')],
     ];
@@ -767,6 +774,12 @@ export class AppController {
     this.setFormError(null);
   }
 
+  private showMetadataFields(reference: MovieReference): void {
+    this.el.movieMetadataFields.hidden = false;
+    document.querySelector('label[for="movie-runtime-input"]')!.textContent =
+      reference.mediaType === 'tv' ? '회당 시간(분)' : '상영시간(분)';
+  }
+
   private resetMovieMetadata(): void {
     this.selectedMovie = undefined;
     this.el.movieMetadataFields.hidden = true;
@@ -782,14 +795,14 @@ export class AppController {
     this.el.movieMetadataRetryBtn.hidden = true;
     this.el.movieMetadataStatus.textContent = '작품 정보를 불러오는 중입니다.';
     try {
-      const details = await this.getMovieDetails(selection.reference.tmdbId);
+      const details = await this.getMovieDetails(selection.reference.tmdbId, selection.reference.mediaType);
       if (this.selectedMovie !== selection) {
         return;
       }
 
       selection.defaults = details;
       selection.reference = {
-        tmdbId: selection.reference.tmdbId,
+        ...selection.reference,
         releaseYear: selection.reference.releaseYear ?? details.releaseYear,
         posterUrl: selection.reference.posterUrl ?? details.posterUrl,
       };
@@ -835,13 +848,18 @@ export class AppController {
   }
 
   private async searchMovies(): Promise<void> {
+    const catalog = catalogs.get(this.categoryId);
+    if (!catalog) {
+      this.el.titleInput.blur();
+      return;
+    }
     this.resetMovieSearch();
     const query = this.el.titleInput.value.trim();
     if (!query || query.length > 120) {
       this.setFieldError(
         this.el.titleError,
         this.el.titleInput,
-        query ? '검색할 제목을 120자 이내로 입력해 주세요.' : '영화 제목을 입력해 주세요.',
+        query ? '검색할 제목을 120자 이내로 입력해 주세요.' : '작품 제목을 입력해 주세요.',
       );
       this.el.titleInput.focus();
       return;
@@ -851,17 +869,17 @@ export class AppController {
     this.el.movieSearchBtn.focus();
     const request = new AbortController();
     this.movieSearchRequest = request;
-    this.el.movieSearchStatus.textContent = '영화를 검색하는 중입니다.';
+    this.el.movieSearchStatus.textContent = '작품을 검색하는 중입니다.';
 
     try {
       const params = new URLSearchParams({ q: query });
-      const response = await fetch('/api/movies/search?' + params, { signal: request.signal });
+      const response = await fetch('/api/' + catalog + '/search?' + params, { signal: request.signal });
       if (request.signal.aborted) {
         return;
       }
       if (response.status === 503 || response.status === 429) {
         this.el.movieSearchStatus.textContent = response.status === 503
-          ? '영화 검색이 아직 설정되지 않았습니다. 입력한 제목으로 저장할 수 있어요.'
+          ? '작품 검색이 아직 설정되지 않았습니다. 입력한 제목으로 저장할 수 있어요.'
           : '검색 요청이 많습니다. 잠시 후 다시 검색하거나 입력한 제목으로 저장해 주세요.';
         return;
       }
@@ -876,7 +894,7 @@ export class AppController {
     } catch {
       if (!request.signal.aborted) {
         this.el.movieSearchStatus.textContent =
-          '영화를 검색하지 못했습니다. 다시 검색하거나 입력한 제목으로 저장해 주세요.';
+          '작품을 검색하지 못했습니다. 다시 검색하거나 입력한 제목으로 저장해 주세요.';
       }
     } finally {
       if (this.movieSearchRequest === request) {
@@ -888,10 +906,10 @@ export class AppController {
   private showMovieSearchResults(results: MovieSearchResult[]): void {
     this.el.movieSearchStatus.textContent = results.length === 0
       ? '검색 결과가 없습니다. 입력한 제목으로 저장할 수 있어요.'
-      : '영화를 선택하거나 입력한 제목으로 저장할 수 있어요.';
+      : '작품을 선택하거나 입력한 제목으로 저장할 수 있어요.';
     this.el.movieSearchResults.hidden = results.length === 0;
 
-    for (const { tmdbId, title, releaseYear, originalTitle, posterUrl } of results) {
+    for (const { mediaType, tmdbId, title, releaseYear, originalTitle, posterUrl } of results) {
       const item = document.createElement('li');
       const button = document.createElement('button');
       const label = releaseYear ? title + ' (' + releaseYear + ')' : title;
@@ -908,10 +926,11 @@ export class AppController {
       const titleLabel = document.createElement('span');
       titleLabel.textContent = label;
       description.appendChild(titleLabel);
-      if (originalTitle) {
+      const format = this.categoryId === 'animation' ? (mediaType === 'tv' ? 'TV 시리즈' : '영화') : '';
+      if (originalTitle || format) {
         const detail = document.createElement('span');
         detail.className = 'movie-search-result-detail';
-        detail.textContent = originalTitle;
+        detail.textContent = [format, originalTitle].filter(Boolean).join(' · ');
         description.appendChild(detail);
       }
       button.append(poster, description);
@@ -920,11 +939,11 @@ export class AppController {
         this.el.titleInput.value = title;
         this.resetMovieMetadata();
         const selection: MovieSelection = {
-          reference: { tmdbId, releaseYear, posterUrl },
+          reference: { mediaType, tmdbId, releaseYear, posterUrl },
           editedFields: new Set(),
         };
         this.selectedMovie = selection;
-        this.el.movieMetadataFields.hidden = false;
+        this.showMetadataFields(selection.reference);
         void this.fillMovieMetadata(selection);
         this.resetMovieSearch();
         this.el.movieSearchStatus.textContent = label + ' 선택됨. 아래에서 작품 정보를 수정할 수 있어요.';
@@ -1062,7 +1081,7 @@ export class AppController {
     this.setFieldError(
       this.el.movieRuntimeError,
       runtime,
-      invalidRuntime ? '상영시간을 1분 이상의 정수로 입력해 주세요.' : null,
+      invalidRuntime ? '시간을 1분 이상의 정수로 입력해 주세요.' : null,
     );
 
     const dateParts = parseWatchedDateParts(
@@ -1107,7 +1126,7 @@ export class AppController {
 
     const editing = this.editingRecord;
     const payload = {
-      categoryId: DEFAULT_MOVIE_CATEGORY.id,
+      categoryId: this.categoryId,
       title: validation.value.title,
       rating: validation.value.rating,
       watchedDate: validation.value.watchedDate,
@@ -1116,6 +1135,11 @@ export class AppController {
         ? this.readMovieMetadata(selection)
         : (editing && editing.movie === undefined ? editing.movieMetadata : undefined),
     };
+
+    if (!this.categories.canSaveRecord(this.categoryId)) {
+      this.setFormError('카테고리를 찾을 수 없어요. 새로고침 후 목록을 확인해 주세요.');
+      return;
+    }
 
     const saved = editing !== null
       ? this.store.update(editing.id, payload)

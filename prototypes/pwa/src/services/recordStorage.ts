@@ -149,6 +149,7 @@ function parseMovieReference(value: unknown): MovieReference | undefined {
   }
 
   const reference = {
+    ...(value.mediaType === 'tv' ? { mediaType: 'tv' as const } : {}),
     tmdbId,
     releaseYear: typeof releaseYear === 'string' && /^\d{4}$/.test(releaseYear)
       ? releaseYear
@@ -173,7 +174,7 @@ function parseStoredRecord(item: unknown): ArchiveRecord | null {
   if (typeof id !== 'string' || id.trim().length === 0) {
     return null;
   }
-  if (categoryId !== 'movie') {
+  if (typeof categoryId !== 'string' || !categoryId.trim()) {
     return null;
   }
   if (typeof title !== 'string' || title.trim().length === 0) {

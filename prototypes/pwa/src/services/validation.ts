@@ -114,7 +114,7 @@ export function validateNewRecord(draft: NewRecordDraft): RecordValidationResult
   const trimmedTitle = draft.title.trim();
 
   if (trimmedTitle.length === 0) {
-    errors.title = '영화 제목을 입력해 주세요.';
+    errors.title = '작품 제목을 입력해 주세요.';
   }
 
   if (!isValidRating(draft.rating)) {

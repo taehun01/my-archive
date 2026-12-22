@@ -23,35 +23,34 @@
         <header class="app-header home-header">
           <div class="header-inner">
             <h1 id="home-heading" class="app-title">내 기록</h1>
-            <p class="app-subtitle">카테고리를 골라 최근에 본 영화를 기록하세요.</p>
+            <p class="app-subtitle">카테고리를 골라 작품을 기록하세요.</p>
           </div>
         </header>
 
         <main class="view-main">
           <p id="home-storage-warning" class="banner-error" role="alert" hidden></p>
 
-          <ul class="category-list" aria-label="카테고리 목록">
-            <li>
-              <button
-                type="button"
-                id="open-movies-btn"
-                class="category-card"
-                aria-label="영화 기록 목록 열기"
-              >
-                <span class="category-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
-                    <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"></path>
-                  </svg>
-                </span>
-                <span class="category-text">
-                  <span class="category-name">영화</span>
-                  <span id="movie-count" class="category-count">기록 0편</span>
-                </span>
-                <span class="category-chevron" aria-hidden="true">›</span>
-              </button>
-            </li>
-          </ul>
+          <div class="category-tools">
+            <button class="ghost-btn" id="manage-categories" type="button" aria-pressed="false">편집</button>
+            <button class="secondary-btn compact-btn" id="add-category" type="button">＋ 카테고리 추가</button>
+          </div>
+          <p id="category-warning" class="banner-error" role="alert" hidden></p>
+          <ul id="categories" class="category-list" aria-label="카테고리 목록"></ul>
+          <dialog id="category-dialog" aria-labelledby="category-heading">
+            <form id="category-form">
+              <h2 id="category-heading"></h2>
+              <label for="category-name" class="field-label">이름</label>
+              <input id="category-name" class="text-input" required maxlength="24" autocomplete="off" />
+              <fieldset><legend>아이콘</legend><div id="category-icons"></div></fieldset>
+              <p id="category-hint" class="field-hint"></p>
+              <p id="category-error" class="field-error" role="alert"></p>
+              <div class="category-actions">
+                <button id="remove-category" type="button" class="danger-btn">삭제</button>
+                <button id="cancel-category" type="button" class="secondary-btn">취소</button>
+                <button type="submit" class="primary-btn">저장</button>
+              </div>
+            </form>
+          </dialog>
 
           <footer class="app-info" aria-labelledby="app-info-heading">
             <h2 id="app-info-heading">앱 정보</h2>
@@ -111,8 +110,8 @@
           </div>
 
           <div id="empty-state" class="empty-state" hidden>
-            <p class="empty-title">아직 기록한 영화가 없어요.</p>
-            <p class="empty-description">최근에 본 영화 제목과 별점을 첫 기록으로 남겨 보세요.</p>
+            <p class="empty-title">아직 기록이 없어요.</p>
+            <p class="empty-description">작품 제목과 별점을 첫 기록으로 남겨 보세요.</p>
             <button
               type="button"
               id="empty-add-btn"
@@ -122,16 +121,16 @@
             </button>
           </div>
 
-          <ul id="record-list" class="record-list" aria-label="영화 기록 목록"></ul>
+          <ul id="record-list" class="record-list" aria-label="기록 목록"></ul>
         </main>
       </section>
 
       <section id="record-detail-view" class="view" aria-labelledby="record-detail-title" hidden>
         <header class="app-header top-bar">
           <div class="top-bar-inner">
-            <button type="button" id="back-to-list-btn" class="ghost-btn back-btn" aria-label="영화 목록으로 돌아가기">
+            <button type="button" id="back-to-list-btn" class="ghost-btn back-btn" aria-label="기록 목록으로 돌아가기">
               <span aria-hidden="true">←</span>
-              <span>영화</span>
+              <span>목록</span>
             </button>
             <p class="top-bar-title">감상 기록</p>
             <span class="top-bar-spacer" aria-hidden="true"></span>
@@ -175,10 +174,10 @@
               type="button"
               id="cancel-form-btn"
               class="ghost-btn back-btn"
-              aria-label="영화 목록으로 돌아가기"
+              aria-label="기록 목록으로 돌아가기"
             >
               <span aria-hidden="true">←</span>
-              <span>영화</span>
+              <span>목록</span>
             </button>
             <h1 id="record-form-heading" class="top-bar-title">기록 추가</h1>
             <span class="top-bar-spacer" aria-hidden="true"></span>
@@ -189,7 +188,7 @@
           <form id="record-form" class="record-form" novalidate>
             <div class="form-field">
               <label for="title-input" class="field-label">
-                <span>영화 제목</span>
+                <span>작품 제목</span>
                 <span class="badge badge-required">필수</span>
               </label>
               <div class="input-action-row">
@@ -207,7 +206,7 @@
                   type="button"
                   id="movie-search-btn"
                   class="secondary-btn input-action-btn"
-                  aria-label="영화 검색"
+                  aria-label="작품 검색"
                   aria-controls="movie-search-results"
                 >
                   검색
@@ -215,7 +214,7 @@
               </div>
               <p id="title-error" class="field-error" role="alert" hidden></p>
               <p id="movie-search-status" class="field-hint movie-status" role="status"></p>
-              <ul id="movie-search-results" class="movie-search-results" aria-label="영화 검색 결과" hidden></ul>
+              <ul id="movie-search-results" class="movie-search-results" aria-label="작품 검색 결과" hidden></ul>
             </div>
 
             <fieldset class="form-field rating-fieldset">

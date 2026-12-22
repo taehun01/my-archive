@@ -1,10 +1,11 @@
 import type { MovieMetadata, MovieReference } from './movie';
 
-export type CategoryId = 'movie';
+export type CategoryId = string;
 
 export interface Category {
   readonly id: CategoryId;
   readonly label: string;
+  readonly icon: string;
 }
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
@@ -36,8 +37,3 @@ export interface NewRecordPayload {
   readonly movie?: MovieReference;
   readonly movieMetadata?: Partial<MovieMetadata>;
 }
-
-export const DEFAULT_MOVIE_CATEGORY: Category = {
-  id: 'movie',
-  label: '영화',
-};

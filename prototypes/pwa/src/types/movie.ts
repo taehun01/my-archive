@@ -2,6 +2,7 @@ export const TMDB_POSTER_BASE_URL = 'https://image.tmdb.org/t/p/w154';
 export const TMDB_POSTER_PATH_PATTERN = /^\/[\w-]+\.(?:jpe?g|png|webp)$/i;
 
 export interface MovieReference {
+  readonly mediaType?: 'tv' | 'movie';
   readonly tmdbId: number;
   readonly releaseYear: string | null;
   readonly posterUrl?: string | null;
