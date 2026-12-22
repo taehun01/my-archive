@@ -256,6 +256,9 @@ input:focus-visible {
 }
 
 .category-card {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   width: 100%;
   min-height: 76px;
   padding: 16px 18px;
@@ -280,6 +283,31 @@ input:focus-visible {
 .category-card:active {
   transform: scale(0.99);
   background-color: var(--surface-subtle);
+}
+
+.category-list .sortable-chosen .category-card,
+.sortable-fallback .category-card {
+  cursor: grabbing;
+  transform: translateY(-3px) scale(1.015);
+  background-color: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 20px rgba(28, 25, 23, 0.16);
+}
+
+.sortable-fallback {
+  list-style: none;
+  opacity: 1 !important;
+}
+
+.category-list .sortable-ghost {
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  outline: 2px dashed var(--border-strong);
+  outline-offset: -2px;
+}
+
+.category-list .sortable-ghost .category-card {
+  visibility: hidden;
 }
 
 .category-icon {
@@ -933,7 +961,7 @@ input:focus-visible {
 }
 #category-icons label { position: relative; }
 #category-icons input { position: absolute; opacity: 0; }
-#category-icons span {
+#category-icons label > span {
   display: grid;
   place-items: center;
   height: 44px;

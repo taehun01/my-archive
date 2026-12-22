@@ -1,3 +1,5 @@
+import Sortable from 'sortablejs';
+import { addCategoryIcon } from './themes';
 import type { ArchiveRecord, Category } from '../types/record';
 import type { RecordStore } from '../services/recordStorage';
 import { createRecordId } from '../services/id';
@@ -41,7 +43,8 @@ export class Categories {
   private readonly name = document.querySelector<HTMLInputElement>('#category-name')!;
   private readonly error = document.querySelector<HTMLElement>('#category-error')!;
   private readonly remove = document.querySelector<HTMLButtonElement>('#remove-category')!;
-  private readonly list = document.querySelector('#categories')!;
+  private readonly list = document.querySelector<HTMLUListElement>('#categories')!;
+  private readonly warning = document.querySelector<HTMLElement>('#category-warning')!;
   private readonly store: RecordStore;
   private readonly open: (id: string) => void;
 
@@ -53,11 +56,11 @@ export class Categories {
     try {
       this.snapshot = localStorage.getItem(key);
       this.items = readCategories(this.snapshot);
+      this.enableReordering();
     } catch {
       manage.disabled = add.disabled = true;
-      const warning = document.querySelector<HTMLElement>('#category-warning')!;
-      warning.textContent = '카테고리를 불러오지 못해 기본 목록만 표시합니다.';
-      warning.hidden = false;
+      this.warning.textContent = '카테고리를 불러오지 못해 기본 목록만 표시합니다.';
+      this.warning.hidden = false;
     }
     manage.onclick = () => {
       this.managing = !this.managing;
@@ -76,6 +79,38 @@ export class Categories {
     };
   }
 
+  private enableReordering(): void {
+    // Releasing a long press without moving can still generate a click.
+    let held = false;
+    this.list.addEventListener('pointerdown', () => { held = false; });
+    this.list.addEventListener('click', event => {
+      if (held && event.detail > 0) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+
+    new Sortable(this.list, {
+      delay: 400,
+      touchStartThreshold: 8,
+      forceFallback: true,
+      fallbackOnBody: true,
+      animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160,
+      onChoose: () => { held = true; },
+      onEnd: ({ oldIndex, newIndex }) => {
+        if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return;
+        const next = [...this.items];
+        next.splice(newIndex, 0, ...next.splice(oldIndex, 1));
+        const error = this.persist(next);
+        if (error) {
+          this.render(this.store.loadAll().records);
+          this.warning.textContent = error;
+          this.warning.hidden = false;
+        }
+      },
+    });
+  }
+
   canSaveRecord(id: string): boolean {
     if (!id.startsWith('custom-')) return true;
     try {
@@ -87,6 +122,8 @@ export class Categories {
 
   render(records: readonly ArchiveRecord[]): void {
     this.list.replaceChildren();
+    document.querySelector('#archive-summary')!.textContent =
+      `카테고리 ${this.items.length}개  ·  기록 ${records.length.toLocaleString('ko-KR')}건`;
     const counts = new Map<string, number>();
     for (const record of records) counts.set(record.categoryId, (counts.get(record.categoryId) ?? 0) + 1);
     for (const item of this.items) {
@@ -96,10 +133,11 @@ export class Categories {
       button.innerHTML = '<span class="category-icon" aria-hidden="true"></span>'
         + '<span class="category-text"><span class="category-name"></span><span class="category-count"></span></span>'
         + '<span class="category-chevron"></span>';
-      button.querySelector('.category-icon')!.textContent = item.icon;
+      addCategoryIcon(button.querySelector('.category-icon')!, item.icon);
       button.querySelector('.category-name')!.textContent = item.label;
       button.querySelector('.category-count')!.textContent = '기록 ' + (counts.get(item.id) ?? 0) + '건';
       button.querySelector('.category-chevron')!.textContent = this.managing ? '편집' : '›';
+      button.querySelector('.category-chevron')!.classList.toggle('editing', this.managing);
       button.onclick = () => {
         if (this.managing) return this.edit(item);
         document.querySelector('#movie-list-heading')!.textContent = item.label;
@@ -123,9 +161,10 @@ export class Categories {
       radio.type = 'radio';
       radio.name = 'icon';
       radio.value = icon;
+      radio.setAttribute('aria-label', icon);
       radio.checked = icon === (item?.icon ?? '⭐');
       const span = document.createElement('span');
-      span.textContent = icon;
+      addCategoryIcon(span, icon);
       label.append(radio, span);
       picker.append(label);
     }
@@ -157,20 +196,27 @@ export class Categories {
     const next = remove ? this.items.filter(c => c.id !== id)
       : this.editing ? this.items.map(c => c.id === id ? { id, label, icon } : c)
       : [...this.items, { id, label, icon }];
+    const error = this.persist(next);
+    if (error) {
+      this.error.textContent = error;
+      return;
+    }
+    this.dialog.close();
+    this.render(data.records);
+  }
+
+  private persist(next: Category[]): string | undefined {
     try {
       if (localStorage.getItem(key) !== this.snapshot) {
-        this.error.textContent = '다른 창에서 목록이 변경됐어요. 새로고침해 주세요.';
-        return;
+        return '다른 창에서 목록이 변경됐어요. 새로고침해 주세요.';
       }
       const raw = JSON.stringify(next);
       localStorage.setItem(key, raw);
       this.snapshot = raw;
       this.items = next;
     } catch {
-      this.error.textContent = '카테고리를 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';
-      return;
+      return '카테고리를 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';
     }
-    this.dialog.close();
-    this.render(data.records);
+    this.warning.hidden = true;
   }
 }
