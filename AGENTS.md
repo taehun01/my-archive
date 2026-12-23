@@ -2,8 +2,16 @@
 
 영화·드라마·책·게임 등의 감상을 기록하는 PWA. Vite + TypeScript, UI 프레임워크 없음. 코드는 모두 `prototypes/pwa/`에 있다.
 
-- 새 앱이나 주요 기능의 방향이 아직 열려 있으면, 시작하기 전에 [제품 인터뷰 지침](docs/product-interview.md)을 읽고 따른다.
-- 제품 목표와 범위는 [PRODUCT.md](PRODUCT.md), 진행 순서는 [ROADMAP.md](ROADMAP.md), 프로토타입 계획과 API 키 설정은 [prototypes/PWA.md](prototypes/PWA.md)에 있다. 필요할 때만 읽는다.
+## 문서
+
+필요한 문서만 읽는다. 코드만 고칠 때는 아래 코드 지도로 충분하다.
+
+| 필요할 때 | 문서 |
+| --- | --- |
+| 기능의 목표, 완료 기준, 제외 범위, 미결정 사항 | [PRODUCT.md](PRODUCT.md) |
+| 진행 상태, 다음에 할 일 | [ROADMAP.md](ROADMAP.md) |
+| API 키, 서버·배포 제약, 현재 동작 규칙 | [docs/development.md](docs/development.md) |
+| 새 앱이나 주요 기능의 방향이 열려 있을 때 (시작 전에 읽고 따른다) | [docs/product-interview.md](docs/product-interview.md) |
 
 ## 명령 (`prototypes/pwa/`에서 실행)
 
@@ -46,3 +54,9 @@
 - 스타일은 기존 규칙을 고친다. 뒤에서 덮어쓰는 규칙을 새로 쌓지 않는다. 한 화면에서만 쓰면 그 화면의 CSS에, 여러 화면에서 쓰면 `components.css`에 둔다.
 - 쓰지 않는 코드와 백업 파일은 남기지 않는다. 필요하면 Git 기록에서 찾는다. 예전 테마 5종은 커밋 `ae62e11`의 `prototypes/pwa/theme-archive/`에 있다.
 - 파일을 추가하거나 옮기거나 지우면 이 문서의 코드 지도도 함께 고친다.
+
+## 문서를 고칠 때
+
+- 같은 내용을 두 문서에 적지 않는다. 위 문서 표에서 맡은 문서 한 곳에만 쓰고 나머지는 링크한다.
+- 코드를 보면 알 수 있는 설명과 끝난 계획은 남기지 않는다. 동작이나 진행 상태가 바뀌면 해당 문서도 같은 작업에서 고친다.
+- 결론부터 짧은 목록이나 표로 쓴다. 확인하지 않은 일을 끝났다고 적지 않는다.
