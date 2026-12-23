@@ -3,41 +3,10 @@ import { addCategoryIcon } from './themes';
 import type { ArchiveRecord, Category } from '../types/record';
 import type { RecordStore } from '../services/recordStorage';
 import { createRecordId } from '../services/id';
-
-const defaults: Category[] = [
-  { id: 'movie', label: '영화', icon: '🎬' },
-  { id: 'drama', label: '드라마', icon: '📺' },
-  { id: 'animation', label: '애니메이션', icon: '🎨' },
-  { id: 'book', label: '책', icon: '📚' },
-  { id: 'game', label: '게임', icon: '🎮' },
-  { id: 'program', label: 'TV 프로그램', icon: '📡' },
-];
-const icons = [...defaults.map(item => item.icon), '🎵', '🎭', '🏆', '📷', '✈️', '⭐'];
-const key = 'my-archive:categories:v1';
-export const catalogs = new Map([
-  ['movie', 'movies'],
-  ['drama', 'tv'],
-  ['animation', 'animation'],
-  ['program', 'tv'],
-  ['book', 'books'],
-  ['game', 'games'],
-]);
-
-function readCategories(raw: string | null): Category[] {
-  if (raw === null) return defaults;
-  const items: unknown = JSON.parse(raw);
-  if (!Array.isArray(items) || !items.every(item => item && typeof item.id === 'string'
-    && (defaults.some(d => d.id === item.id) || item.id.startsWith('custom-'))
-    && typeof item.label === 'string' && item.label.trim() && icons.includes(item.icon))
-    || new Set(items.map(item => item.id)).size !== items.length
-    || defaults.some(d => !items.some(item => item.id === d.id))) {
-    throw new Error('Invalid category data');
-  }
-  return items;
-}
+import { CATEGORIES_KEY, catalogs, categoryIcons, defaultCategories, readCategories } from '../services/categoryData';
 
 export class Categories {
-  private items = defaults;
+  private items = defaultCategories;
   private snapshot: string | null = null;
   private managing = false;
   private editing?: Category;
@@ -56,7 +25,7 @@ export class Categories {
     const manage = document.querySelector<HTMLButtonElement>('#manage-categories')!;
     const add = document.querySelector<HTMLButtonElement>('#add-category')!;
     try {
-      this.snapshot = localStorage.getItem(key);
+      this.snapshot = localStorage.getItem(CATEGORIES_KEY);
       this.items = readCategories(this.snapshot);
       this.enableReordering();
     } catch {
@@ -116,7 +85,7 @@ export class Categories {
   canSaveRecord(id: string): boolean {
     if (!id.startsWith('custom-')) return true;
     try {
-      return readCategories(localStorage.getItem(key)).some(item => item.id === id);
+      return readCategories(localStorage.getItem(CATEGORIES_KEY)).some(item => item.id === id);
     } catch {
       return false;
     }
@@ -157,7 +126,7 @@ export class Categories {
     document.querySelector('#category-heading')!.textContent = item ? '카테고리 편집' : '카테고리 추가';
     const picker = document.querySelector('#category-icons')!;
     picker.replaceChildren();
-    for (const icon of icons) {
+    for (const icon of categoryIcons) {
       const label = document.createElement('label');
       const radio = document.createElement('input');
       radio.type = 'radio';
@@ -209,11 +178,11 @@ export class Categories {
 
   private persist(next: Category[]): string | undefined {
     try {
-      if (localStorage.getItem(key) !== this.snapshot) {
+      if (localStorage.getItem(CATEGORIES_KEY) !== this.snapshot) {
         return '다른 창에서 목록이 변경됐어요. 새로고침해 주세요.';
       }
       const raw = JSON.stringify(next);
-      localStorage.setItem(key, raw);
+      localStorage.setItem(CATEGORIES_KEY, raw);
       this.snapshot = raw;
       this.items = next;
     } catch {

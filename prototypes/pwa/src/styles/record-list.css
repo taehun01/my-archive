@@ -1,0 +1,114 @@
+/* 기록 목록: 정렬, 빈 목록, 기록 카드. */
+
+#movie-list-heading { white-space: normal; overflow-wrap: anywhere; }
+
+.list-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.sort-segmented {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding: 4px;
+  gap: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-pill-shadow);
+}
+
+.sort-btn {
+  min-height: 36px;
+  border: 0;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+  border-radius: var(--radius-pill);
+  padding: 0 16px;
+}
+
+.sort-btn.is-active {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--accent);
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.empty-state {
+  margin-top: 28px;
+  padding: 36px 20px;
+  text-align: center;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.empty-description {
+  margin: 8px 0 20px;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+
+.record-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: start;
+  padding: 15px 16px;
+  transition: transform 0.24s var(--spring), box-shadow 0.24s var(--spring), background 0.2s ease;
+}
+
+.record-card:hover {
+  background: var(--glass-bg-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.record-card:active {
+  transform: scale(0.98);
+}
+
+.record-card .movie-poster {
+  width: 56px;
+}
+
+.record-card-text {
+  display: grid;
+  gap: 6px;
+}
+
+.record-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.record-card-chevron {
+  color: var(--text-muted);
+  font-size: 1.3rem;
+}

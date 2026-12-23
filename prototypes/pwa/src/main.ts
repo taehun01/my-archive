@@ -1,10 +1,8 @@
-import './style.css';
-import './themes.css';
+import './styles/index.css';
 import { initThemes } from './ui/themes';
 import { LocalStorageRecordStore } from './services/recordStorage';
-import { AppController } from './ui/appController';
+import { App } from './ui/app';
 
 initThemes();
 const store = new LocalStorageRecordStore();
-const app = new AppController(store);
-app.init();
+new App(store).init();

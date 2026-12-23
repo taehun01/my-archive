@@ -1,0 +1,8 @@
+/* 순서가 중요하다. 화면별 파일이 공통 규칙을 덮어쓴다. */
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './home.css';
+@import './record-list.css';
+@import './record-detail.css';
+@import './record-form.css';

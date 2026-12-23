@@ -1,0 +1,106 @@
+/* 기록 상세: 요약, 삭제 확인, 작품 정보. */
+
+.record-detail-main {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.record-detail-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.record-detail-summary .movie-poster {
+  width: clamp(72px, 24vw, 112px);
+}
+
+.record-detail-summary .movie-poster[hidden] + .record-detail-summary-text {
+  grid-column: 1 / -1;
+}
+
+.record-detail-summary-text {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.record-detail-summary h1 {
+  margin: 0;
+  font-size: 1.375rem;
+  letter-spacing: -0.04em;
+}
+
+.record-detail-summary .record-meta {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.record-detail-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.delete-confirm-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--danger-border);
+  background-color: var(--danger-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.delete-confirm-text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.delete-confirm-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.record-detail-facts,
+.record-detail-overview {
+  margin: 0;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+.record-detail-facts {
+  display: grid;
+  gap: 12px;
+}
+
+.record-detail-facts div {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 12px;
+}
+
+.record-detail-facts dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.record-detail-facts dd {
+  margin: 0;
+}
+
+.record-detail-overview h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.record-detail-overview p {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.72;
+}

@@ -1,0 +1,74 @@
+/* 글꼴과 색·크기 변수. Liquid Glass 테마 값은 여기에서만 정한다. */
+
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  font-family:
+    'Pretendard Variable',
+    -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Display',
+    'SF Pro Text',
+    'Apple SD Gothic Neo',
+    sans-serif;
+  letter-spacing: -0.024em;
+
+  --bg: #eef3fb;
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-subtle: rgba(255, 255, 255, 0.42);
+  --text: #0b1220;
+  --text-muted: #4e5d78;
+  --accent: #007aff;
+  --accent-text: #ffffff;
+
+  --border: rgba(255, 255, 255, 0.86);
+  --border-strong: rgba(148, 163, 184, 0.34);
+  --star-active: #f59e0b;
+  --star-active-bg: rgba(254, 243, 199, 0.78);
+  --star-active-border: rgba(245, 158, 11, 0.5);
+  --star-inactive: #cbd5e1;
+  --danger: #e11d48;
+  --danger-bg: rgba(255, 228, 230, 0.78);
+  --danger-border: rgba(244, 63, 94, 0.36);
+
+  --max-width: 680px;
+  --radius-sm: 16px;
+  --radius-md: 22px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(255, 255, 255, 0.5) 54%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  --glass-bg-hover: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.66) 54%,
+    rgba(255, 255, 255, 0.82) 100%
+  );
+  --glass-blur: blur(26px) saturate(190%);
+  --glass-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.065),
+    0 2px 6px rgba(15, 23, 42, 0.035),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 1px rgba(148, 163, 184, 0.14);
+  --glass-shadow-hover:
+    0 18px 40px rgba(15, 23, 42, 0.11),
+    0 4px 10px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0.5px rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(148, 163, 184, 0.18);
+  --glass-pill-shadow:
+    0 6px 18px rgba(15, 23, 42, 0.06),
+    0 1px 3px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 1px rgba(148, 163, 184, 0.12);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
