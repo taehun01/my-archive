@@ -8,7 +8,7 @@ export interface Category {
   readonly icon: string;
 }
 
-export type Rating = 1 | 2 | 3 | 4 | 5;
+export type Rating = 0 | 1 | 2 | 3 | 4 | 5;
 
 export type SortOrder = 'recent' | 'rating';
 
@@ -19,6 +19,7 @@ export interface ArchiveRecord {
   readonly rating: Rating;
   readonly watchedDate: string | null;
   readonly createdAt: string;
+  readonly posterUrl?: string | null;
   readonly movie?: MovieReference;
   readonly movieMetadata?: Partial<MovieMetadata>;
 }
@@ -34,6 +35,7 @@ export interface NewRecordPayload {
   readonly title: string;
   readonly rating: Rating;
   readonly watchedDate: string | null;
+  readonly posterUrl?: string | null;
   readonly movie?: MovieReference;
   readonly movieMetadata?: Partial<MovieMetadata>;
 }

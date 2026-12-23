@@ -1,5 +1,6 @@
 import type { ArchiveRecord, Rating, SortOrder } from '../types/record';
-import type { MovieDetails, MovieMetadata, MovieReference, MovieSearchResult } from '../types/movie';
+import type { MediaType, MovieDetails, MovieMetadata, MovieReference, MovieSearchResult } from '../types/movie';
+import { isValidCustomPosterUrl } from '../types/movie';
 import { Categories, catalogs } from './categories';
 import type { RecordStore } from '../services/recordStorage';
 import { getCategoryRecordsSorted } from '../services/recordStorage';
@@ -7,12 +8,58 @@ import { parseWatchedDateParts, splitIsoDate, validateNewRecord } from '../servi
 
 type ViewName = 'home' | 'movie-list' | 'record-detail' | 'record-form';
 
-const MOVIE_METADATA_FIELDS = ['genres', 'runtime', 'overview', 'directors', 'cast'] as const;
+const ALL_METADATA_FIELDS = [
+  'genres',
+  'runtime',
+  'overview',
+  'directors',
+  'cast',
+  'authors',
+  'publisher',
+  'translators',
+  'developers',
+  'publishers',
+] as const;
+
+type MetadataFieldName = typeof ALL_METADATA_FIELDS[number];
+
+function getMetadataFieldsFor(mediaType?: MediaType): readonly MetadataFieldName[] {
+  if (mediaType === 'book') {
+    return ['authors', 'publisher', 'translators', 'overview'];
+  }
+  if (mediaType === 'game') {
+    return ['genres', 'developers', 'publishers', 'overview'];
+  }
+  return ['genres', 'runtime', 'overview', 'directors', 'cast'];
+}
+
+function getDetailEndpoint(reference: MovieReference): string | null {
+  if (reference.mediaType === 'book') {
+    return null;
+  }
+  if (reference.mediaType === 'game') {
+    return reference.externalId ? '/api/games/' + encodeURIComponent(reference.externalId) : null;
+  }
+  if (!reference.tmdbId) {
+    return null;
+  }
+  return (reference.mediaType === 'tv' ? '/api/tv/' : '/api/movies/') + reference.tmdbId;
+}
+
+function getOverviewHeading(mediaType?: MediaType): string {
+  if (mediaType === 'book') {
+    return '책 소개';
+  }
+  if (mediaType === 'game') {
+    return '게임 소개';
+  }
+  return '줄거리';
+}
 
 interface MovieSelection {
   reference: MovieReference;
-  editedFields: Set<keyof MovieMetadata>;
-  defaults?: MovieMetadata;
+  editedFields: Set<MetadataFieldName>;
+  defaults?: Partial<MovieMetadata>;
 }
 
 interface OpenRecord {
@@ -52,6 +99,7 @@ interface AppElements {
   detailRetryBtn: HTMLButtonElement;
   detailFacts: HTMLElement;
   detailOverview: HTMLElement;
+  detailOverviewHeading: HTMLElement;
   detailOverviewText: HTMLElement;
   cancelFormBtn: HTMLButtonElement;
   recordFormHeading: HTMLElement;
@@ -62,16 +110,33 @@ interface AppElements {
   movieSearchBtn: HTMLButtonElement;
   movieSearchStatus: HTMLElement;
   movieSearchResults: HTMLUListElement;
+  posterPicker: HTMLElement;
+  formPosterTrigger: HTMLButtonElement;
+  formPosterPreview: HTMLElement;
+  formPosterEmpty: HTMLElement;
+  posterFileInput: HTMLInputElement;
+  choosePosterBtn: HTMLButtonElement;
+  clearPosterBtn: HTMLButtonElement;
+  posterStatus: HTMLElement;
+  posterError: HTMLElement;
   movieMetadataFields: HTMLFieldSetElement;
+  movieMetadataLinesHint: HTMLElement;
+  movieOverviewLabel: HTMLElement;
   movieMetadataStatus: HTMLElement;
   movieMetadataRetryBtn: HTMLButtonElement;
   movieRuntimeError: HTMLElement;
+  movieFieldWrappers: Record<MetadataFieldName, HTMLElement>;
   movieFields: {
     genres: HTMLTextAreaElement;
     runtime: HTMLInputElement;
     overview: HTMLTextAreaElement;
     directors: HTMLTextAreaElement;
     cast: HTMLTextAreaElement;
+    authors: HTMLTextAreaElement;
+    publisher: HTMLInputElement;
+    translators: HTMLTextAreaElement;
+    developers: HTMLTextAreaElement;
+    publishers: HTMLTextAreaElement;
   };
   ratingStatus: HTMLElement;
   ratingError: HTMLElement;
@@ -126,6 +191,7 @@ function collectElements(): AppElements {
     detailRetryBtn: queryRequiredElement<HTMLButtonElement>('retry-record-detail-btn'),
     detailFacts: queryRequiredElement<HTMLElement>('record-detail-facts'),
     detailOverview: queryRequiredElement<HTMLElement>('record-detail-overview'),
+    detailOverviewHeading: queryRequiredElement<HTMLElement>('record-overview-heading'),
     detailOverviewText: queryRequiredElement<HTMLElement>('record-overview-text'),
     cancelFormBtn: queryRequiredElement<HTMLButtonElement>('cancel-form-btn'),
     recordFormHeading: queryRequiredElement<HTMLElement>('record-form-heading'),
@@ -136,16 +202,44 @@ function collectElements(): AppElements {
     movieSearchBtn: queryRequiredElement<HTMLButtonElement>('movie-search-btn'),
     movieSearchStatus: queryRequiredElement<HTMLElement>('movie-search-status'),
     movieSearchResults: queryRequiredElement<HTMLUListElement>('movie-search-results'),
+    posterPicker: queryRequiredElement<HTMLElement>('poster-picker'),
+    formPosterTrigger: queryRequiredElement<HTMLButtonElement>('form-poster-trigger'),
+    formPosterPreview: queryRequiredElement<HTMLElement>('form-poster-preview'),
+    formPosterEmpty: queryRequiredElement<HTMLElement>('form-poster-empty'),
+    posterFileInput: queryRequiredElement<HTMLInputElement>('poster-file-input'),
+    choosePosterBtn: queryRequiredElement<HTMLButtonElement>('choose-poster-btn'),
+    clearPosterBtn: queryRequiredElement<HTMLButtonElement>('clear-poster-btn'),
+    posterStatus: queryRequiredElement<HTMLElement>('poster-status'),
+    posterError: queryRequiredElement<HTMLElement>('poster-error'),
     movieMetadataFields: queryRequiredElement<HTMLFieldSetElement>('movie-metadata-fields'),
+    movieMetadataLinesHint: queryRequiredElement<HTMLElement>('movie-metadata-lines-hint'),
+    movieOverviewLabel: queryRequiredElement<HTMLElement>('movie-overview-label'),
     movieMetadataStatus: queryRequiredElement<HTMLElement>('movie-metadata-status'),
     movieMetadataRetryBtn: queryRequiredElement<HTMLButtonElement>('retry-movie-metadata-btn'),
     movieRuntimeError: queryRequiredElement<HTMLElement>('movie-runtime-error'),
+    movieFieldWrappers: {
+      genres: queryRequiredElement<HTMLElement>('meta-field-genres'),
+      runtime: queryRequiredElement<HTMLElement>('meta-field-runtime'),
+      overview: queryRequiredElement<HTMLElement>('meta-field-overview'),
+      directors: queryRequiredElement<HTMLElement>('meta-field-directors'),
+      cast: queryRequiredElement<HTMLElement>('meta-field-cast'),
+      authors: queryRequiredElement<HTMLElement>('meta-field-authors'),
+      publisher: queryRequiredElement<HTMLElement>('meta-field-publisher'),
+      translators: queryRequiredElement<HTMLElement>('meta-field-translators'),
+      developers: queryRequiredElement<HTMLElement>('meta-field-developers'),
+      publishers: queryRequiredElement<HTMLElement>('meta-field-publishers'),
+    },
     movieFields: {
       genres: queryRequiredElement<HTMLTextAreaElement>('movie-genres-input'),
       runtime: queryRequiredElement<HTMLInputElement>('movie-runtime-input'),
       overview: queryRequiredElement<HTMLTextAreaElement>('movie-overview-input'),
       directors: queryRequiredElement<HTMLTextAreaElement>('movie-directors-input'),
       cast: queryRequiredElement<HTMLTextAreaElement>('movie-cast-input'),
+      authors: queryRequiredElement<HTMLTextAreaElement>('book-authors-input'),
+      publisher: queryRequiredElement<HTMLInputElement>('book-publisher-input'),
+      translators: queryRequiredElement<HTMLTextAreaElement>('book-translators-input'),
+      developers: queryRequiredElement<HTMLTextAreaElement>('game-developers-input'),
+      publishers: queryRequiredElement<HTMLTextAreaElement>('game-publishers-input'),
     },
     ratingStatus: queryRequiredElement<HTMLElement>('rating-status'),
     ratingError: queryRequiredElement<HTMLElement>('rating-error'),
@@ -161,6 +255,50 @@ function collectElements(): AppElements {
 
 function readLines(value: string): string[] {
   return value.split('\n').map((line) => line.trim()).filter(Boolean);
+}
+
+function getRecordPosterUrl(record: ArchiveRecord): string | null | undefined {
+  return record.posterUrl !== undefined ? record.posterUrl : record.movie?.posterUrl;
+}
+
+const DEFAULT_POSTER_HINT = '기기의 사진을 선택하거나 끌어다 놓으세요.';
+
+async function resizeImageFileToDataUrl(file: File): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error('Image load failed'));
+      element.src = objectUrl;
+    });
+
+    const maxWidth = 360;
+    const maxHeight = 540;
+    const scale = Math.min(1, maxWidth / img.naturalWidth, maxHeight / img.naturalHeight);
+    const width = Math.max(1, Math.round(img.naturalWidth * scale));
+    const height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Canvas unavailable');
+    }
+    ctx.drawImage(img, 0, 0, width, height);
+
+    let dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+    if (!isValidCustomPosterUrl(dataUrl)) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+    }
+    if (!isValidCustomPosterUrl(dataUrl)) {
+      throw new Error('Image too large');
+    }
+    return dataUrl;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function formatWatchedDate(isoDate: string): string {
@@ -185,7 +323,15 @@ function setMoviePoster(container: HTMLElement, posterUrl: string | null | undef
   image.height = 72;
   image.loading = 'lazy';
   image.decoding = 'async';
-  image.addEventListener('error', () => image.remove(), { once: true });
+  let triedSteamFallback = false;
+  image.addEventListener('error', () => {
+    if (!triedSteamFallback && posterUrl.endsWith('/library_600x900.jpg')) {
+      triedSteamFallback = true;
+      image.src = posterUrl.replace('/library_600x900.jpg', '/header.jpg');
+      return;
+    }
+    image.remove();
+  });
   image.src = posterUrl;
   container.appendChild(image);
 }
@@ -258,7 +404,10 @@ export class AppController {
   private readonly sortOrders = new Map<string, SortOrder>();
   private sortOrder: SortOrder = 'recent';
   private storageWarning: string | null = null;
-  private selectedRating: Rating | null = null;
+  private selectedRating: Rating = 0;
+  private formPosterUrl: string | null = null;
+  private posterEdited = false;
+  private posterUploadVersion = 0;
   private selectedMovie: MovieSelection | undefined;
   private editingRecord: ArchiveRecord | null = null;
   private movieSearchRequest: AbortController | null = null;
@@ -268,7 +417,11 @@ export class AppController {
     for (const { isIntersecting, target } of entries) {
       if (isIntersecting && target instanceof HTMLElement) {
         observer.unobserve(target);
-        void this.getMovieDetails(Number(target.dataset.tmdbId), target.dataset.mediaType)
+        const mediaType = target.dataset.mediaType as MediaType | undefined;
+        const reference: MovieReference = mediaType === 'game'
+          ? { mediaType: 'game', externalId: target.dataset.externalId, releaseYear: null }
+          : { mediaType, tmdbId: Number(target.dataset.tmdbId), releaseYear: null };
+        void this.getMovieDetails(reference)
           .then((details) => setMoviePoster(target, details.posterUrl))
           .catch(() => {
             // The title and record remain usable when an older poster cannot be loaded.
@@ -344,7 +497,7 @@ export class AppController {
 
     this.el.detailRetryBtn.addEventListener('click', () => {
       if (this.openRecord?.record.movie) {
-        void this.loadRecordDetails(this.openRecord, this.openRecord.record.movie.tmdbId);
+        void this.loadRecordDetails(this.openRecord, this.openRecord.record.movie);
       }
     });
 
@@ -382,7 +535,7 @@ export class AppController {
       this.setFormError(null);
     });
 
-    for (const field of MOVIE_METADATA_FIELDS) {
+    for (const field of ALL_METADATA_FIELDS) {
       this.el.movieFields[field].addEventListener('input', () => {
         this.selectedMovie?.editedFields.add(field);
         if (field === 'runtime') {
@@ -408,11 +561,75 @@ export class AppController {
       }
     });
 
+    const openPosterPicker = (): void => {
+      this.el.posterFileInput.click();
+    };
+
+    const handlePosterFile = (file: File | undefined): void => {
+      if (!file) {
+        return;
+      }
+      if (!file.type.startsWith('image/')) {
+        this.setFieldError(this.el.posterError, null, '이미지 파일만 선택할 수 있어요.');
+        return;
+      }
+      const version = ++this.posterUploadVersion;
+      this.el.posterStatus.textContent = '사진을 불러오는 중입니다.';
+      this.setFieldError(this.el.posterError, null, null);
+      void resizeImageFileToDataUrl(file)
+        .then((dataUrl) => {
+          if (this.posterUploadVersion !== version) {
+            return;
+          }
+          this.setFormPoster(dataUrl, { edited: true, fromFile: true });
+          this.setFormError(null);
+        })
+        .catch(() => {
+          if (this.posterUploadVersion !== version) {
+            return;
+          }
+          this.el.posterStatus.textContent = DEFAULT_POSTER_HINT;
+          this.setFieldError(this.el.posterError, null, '사진을 불러오지 못했어요. 다른 사진을 선택해 주세요.');
+        });
+    };
+
+    this.el.choosePosterBtn.addEventListener('click', openPosterPicker);
+    this.el.formPosterTrigger.addEventListener('click', openPosterPicker);
+
+    this.el.posterFileInput.addEventListener('change', () => {
+      const file = this.el.posterFileInput.files?.[0];
+      this.el.posterFileInput.value = '';
+      handlePosterFile(file);
+    });
+
+    this.el.posterPicker.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      this.el.posterPicker.classList.add('is-dragover');
+    });
+
+    this.el.posterPicker.addEventListener('dragleave', (event) => {
+      if (!this.el.posterPicker.contains(event.relatedTarget as Node | null)) {
+        this.el.posterPicker.classList.remove('is-dragover');
+      }
+    });
+
+    this.el.posterPicker.addEventListener('drop', (event) => {
+      event.preventDefault();
+      this.el.posterPicker.classList.remove('is-dragover');
+      handlePosterFile(event.dataTransfer?.files?.[0]);
+    });
+
+    this.el.clearPosterBtn.addEventListener('click', () => {
+      this.posterUploadVersion += 1;
+      this.setFormPoster(null, { edited: true });
+      this.setFormError(null);
+    });
+
     for (const button of this.el.starButtons) {
       button.addEventListener('click', () => {
         const value = Number(button.dataset.rating);
         if (value >= 1 && value <= 5) {
-          this.setRating(value as Rating);
+          this.setRating(this.selectedRating === value ? 0 : (value as Rating));
         }
       });
 
@@ -540,10 +757,16 @@ export class AppController {
       const poster = document.createElement('span');
       poster.className = 'movie-poster';
       poster.setAttribute('aria-hidden', 'true');
-      setMoviePoster(poster, record.movie?.posterUrl);
-      if (record.movie && record.movie.posterUrl === undefined) {
+      const recordPosterUrl = getRecordPosterUrl(record);
+      setMoviePoster(poster, recordPosterUrl);
+      if (record.movie && recordPosterUrl === undefined && getDetailEndpoint(record.movie)) {
         poster.dataset.mediaType = record.movie.mediaType ?? 'movie';
-        poster.dataset.tmdbId = String(record.movie.tmdbId);
+        if (record.movie.tmdbId !== undefined) {
+          poster.dataset.tmdbId = String(record.movie.tmdbId);
+        }
+        if (record.movie.externalId !== undefined) {
+          poster.dataset.externalId = record.movie.externalId;
+        }
         this.posterObserver.observe(poster);
       }
 
@@ -568,8 +791,11 @@ export class AppController {
     this.el.recordList.appendChild(fragment);
   }
 
-  private getMovieDetails(tmdbId: number, mediaType?: string): Promise<MovieDetails> {
-    const url = (mediaType === 'tv' ? '/api/tv/' : '/api/movies/') + tmdbId;
+  private getMovieDetails(reference: MovieReference): Promise<MovieDetails> {
+    const url = getDetailEndpoint(reference);
+    if (!url) {
+      return Promise.reject(new Error('Details endpoint unavailable'));
+    }
     const cached = this.movieDetails.get(url);
     if (cached) {
       return cached;
@@ -592,23 +818,25 @@ export class AppController {
   private showRecordDetail(openRecord: OpenRecord): void {
     this.openRecord = openRecord;
     const { record, poster } = openRecord;
+    const detailPosterUrl = poster?.querySelector('img')?.getAttribute('src') ?? getRecordPosterUrl(record);
     setRecordTitle(this.el.detailTitle, record.title, record.movie?.releaseYear);
-    setMoviePoster(
-      this.el.detailPoster,
-      poster?.querySelector('img')?.getAttribute('src') ?? record.movie?.posterUrl,
-    );
-    this.el.detailPoster.hidden = record.movie === undefined;
+    setMoviePoster(this.el.detailPoster, detailPosterUrl);
+    this.el.detailPoster.hidden = !detailPosterUrl && record.movie === undefined;
     this.el.detailPersonal.replaceChildren(buildRecordMeta(record, true));
     this.el.deleteConfirmBox.hidden = true;
     this.setDetailError(null);
     this.el.detailStatus.textContent = '';
     this.el.detailRetryBtn.hidden = true;
-    this.renderRecordMetadata(record.movieMetadata);
+    this.renderRecordMetadata(record.movieMetadata, record.movie?.mediaType);
     this.showView('record-detail');
     this.el.detailTitle.focus({ preventScroll: true });
 
-    if (record.movie && MOVIE_METADATA_FIELDS.some((field) => record.movieMetadata?.[field] === undefined)) {
-      void this.loadRecordDetails(openRecord, record.movie.tmdbId);
+    if (
+      record.movie
+      && getDetailEndpoint(record.movie) !== null
+      && getMetadataFieldsFor(record.movie.mediaType).some((field) => record.movieMetadata?.[field] === undefined)
+    ) {
+      void this.loadRecordDetails(openRecord, record.movie);
     }
   }
 
@@ -619,6 +847,12 @@ export class AppController {
     this.el.saveRecordBtn.textContent = '수정 저장';
     this.el.titleInput.value = record.title;
     this.setRating(record.rating);
+
+    const existingPoster = getRecordPosterUrl(record) ?? null;
+    this.setFormPoster(existingPoster, {
+      edited: false,
+      fromFile: existingPoster?.startsWith('data:') ?? false,
+    });
 
     const { year, month, day } = splitIsoDate(record.watchedDate);
     this.el.watchedYearInput.value = year;
@@ -635,28 +869,13 @@ export class AppController {
       this.showMetadataFields(selection.reference);
       const saved = record.movieMetadata;
       if (saved) {
-        if (saved.genres !== undefined) {
-          this.el.movieFields.genres.value = saved.genres.join('\n');
-          selection.editedFields.add('genres');
-        }
-        if (saved.runtime !== undefined) {
-          this.el.movieFields.runtime.value = saved.runtime === null ? '' : String(saved.runtime);
-          selection.editedFields.add('runtime');
-        }
-        if (saved.overview !== undefined) {
-          this.el.movieFields.overview.value = saved.overview;
-          selection.editedFields.add('overview');
-        }
-        if (saved.directors !== undefined) {
-          this.el.movieFields.directors.value = saved.directors.join('\n');
-          selection.editedFields.add('directors');
-        }
-        if (saved.cast !== undefined) {
-          this.el.movieFields.cast.value = saved.cast.join('\n');
-          selection.editedFields.add('cast');
-        }
+        this.applyMetadataToInputs(saved, selection.editedFields, true);
       }
-      if (MOVIE_METADATA_FIELDS.some((field) => !selection.editedFields.has(field))) {
+      const activeFields = getMetadataFieldsFor(record.movie.mediaType);
+      if (
+        getDetailEndpoint(record.movie) !== null
+        && activeFields.some((field) => !selection.editedFields.has(field))
+      ) {
         void this.fillMovieMetadata(selection);
       }
     }
@@ -694,11 +913,11 @@ export class AppController {
     this.el.detailError.textContent = message;
   }
 
-  private async loadRecordDetails(openRecord: OpenRecord, tmdbId: number): Promise<void> {
+  private async loadRecordDetails(openRecord: OpenRecord, reference: MovieReference): Promise<void> {
     this.el.detailRetryBtn.hidden = true;
     this.el.detailStatus.textContent = '작품 정보를 불러오는 중입니다.';
     try {
-      const details = await this.getMovieDetails(tmdbId, openRecord.record.movie?.mediaType);
+      const details = await this.getMovieDetails(reference);
       if (this.openRecord !== openRecord) {
         return;
       }
@@ -708,7 +927,7 @@ export class AppController {
       if (openRecord.title) {
         setRecordTitle(openRecord.title, record.title, releaseYear);
       }
-      const posterUrl = details.posterUrl ?? record.movie?.posterUrl;
+      const posterUrl = getRecordPosterUrl(record) ?? details.posterUrl;
       setMoviePoster(this.el.detailPoster, posterUrl);
       if (poster) {
         setMoviePoster(poster, posterUrl);
@@ -721,7 +940,12 @@ export class AppController {
         overview: saved?.overview ?? details.overview,
         directors: saved?.directors ?? details.directors,
         cast: saved?.cast ?? details.cast,
-      });
+        authors: saved?.authors ?? details.authors,
+        publisher: saved?.publisher ?? details.publisher,
+        translators: saved?.translators ?? details.translators,
+        developers: saved?.developers ?? details.developers,
+        publishers: saved?.publishers ?? details.publishers,
+      }, record.movie?.mediaType);
       this.el.detailStatus.textContent = this.el.detailFacts.hidden && this.el.detailOverview.hidden
         ? '등록된 작품 정보가 없습니다.'
         : '';
@@ -733,13 +957,25 @@ export class AppController {
     }
   }
 
-  private renderRecordMetadata(metadata?: Partial<MovieMetadata>): void {
-    const facts: [string, string | undefined][] = [
-      ['장르', metadata?.genres?.join(', ')],
-      [this.openRecord?.record.movie?.mediaType === 'tv' ? '회당 시간' : '상영시간', metadata?.runtime ? metadata.runtime + '분' : ''],
-      ['감독', metadata?.directors?.join(', ')],
-      ['주요 출연진', metadata?.cast?.join(', ')],
-    ];
+  private renderRecordMetadata(metadata?: Partial<MovieMetadata>, mediaType?: MediaType): void {
+    const facts: [string, string | undefined][] = mediaType === 'book'
+      ? [
+        ['저자', metadata?.authors?.join(', ')],
+        ['출판사', metadata?.publisher],
+        ['번역', metadata?.translators?.join(', ')],
+      ]
+      : mediaType === 'game'
+        ? [
+          ['장르', metadata?.genres?.join(', ')],
+          ['개발사', metadata?.developers?.join(', ')],
+          ['배급사', metadata?.publishers?.join(', ')],
+        ]
+        : [
+          ['장르', metadata?.genres?.join(', ')],
+          [mediaType === 'tv' ? '회당 시간' : '상영시간', metadata?.runtime ? metadata.runtime + '분' : ''],
+          ['감독', metadata?.directors?.join(', ')],
+          ['주요 출연진', metadata?.cast?.join(', ')],
+        ];
     const rows = document.createDocumentFragment();
     for (const [label, value] of facts) {
       if (!value) {
@@ -755,19 +991,48 @@ export class AppController {
     }
     this.el.detailFacts.replaceChildren(rows);
     this.el.detailFacts.hidden = this.el.detailFacts.childElementCount === 0;
+    this.el.detailOverviewHeading.textContent = getOverviewHeading(mediaType);
     this.el.detailOverviewText.textContent = metadata?.overview ?? '';
     this.el.detailOverview.hidden = !metadata?.overview;
   }
 
+  private setFormPoster(
+    posterUrl: string | null,
+    options: { edited?: boolean; fromFile?: boolean } = {},
+  ): void {
+    this.formPosterUrl = posterUrl;
+    if (options.edited !== undefined) {
+      this.posterEdited = options.edited;
+    }
+    const hasImage = posterUrl !== null;
+    setMoviePoster(this.el.formPosterPreview, posterUrl);
+    this.el.formPosterEmpty.hidden = hasImage;
+    this.el.formPosterTrigger.classList.toggle('has-image', hasImage);
+    this.el.formPosterTrigger.setAttribute('aria-label', hasImage ? '사진 변경' : '사진 선택');
+    this.el.choosePosterBtn.textContent = hasImage ? '사진 변경' : '사진 선택';
+    this.el.clearPosterBtn.hidden = !hasImage;
+    this.setFieldError(this.el.posterError, null, null);
+
+    if (!hasImage) {
+      this.el.posterStatus.textContent = DEFAULT_POSTER_HINT;
+    } else if (options.fromFile || posterUrl.startsWith('data:')) {
+      this.el.posterStatus.textContent = '선택한 사진이 적용됐어요.';
+    } else {
+      this.el.posterStatus.textContent = '작품 이미지가 적용됐어요. 다른 사진으로 바꿀 수 있어요.';
+    }
+  }
+
   private resetForm(): void {
+    this.posterUploadVersion += 1;
     this.resetMovieMetadata();
     this.resetMovieSearch();
+    this.setFormPoster(null, { edited: false });
     this.el.titleInput.value = '';
     this.el.watchedYearInput.value = '';
     this.el.watchedMonthInput.value = '';
     this.el.watchedDayInput.value = '';
     this.el.clearDateBtn.disabled = true;
-    this.setRating(null);
+    this.setRating(0);
     this.setFieldError(this.el.titleError, this.el.titleInput, null);
     this.setFieldError(this.el.ratingError, null, null);
     this.setDateFieldError(null);
@@ -775,9 +1040,49 @@ export class AppController {
   }
 
   private showMetadataFields(reference: MovieReference): void {
+    const active = new Set(getMetadataFieldsFor(reference.mediaType));
     this.el.movieMetadataFields.hidden = false;
+    for (const field of ALL_METADATA_FIELDS) {
+      this.el.movieFieldWrappers[field].hidden = !active.has(field);
+    }
+    this.el.movieOverviewLabel.textContent = getOverviewHeading(reference.mediaType);
+    this.el.movieMetadataLinesHint.textContent = reference.mediaType === 'book'
+      ? '저자, 번역은 한 줄에 하나씩 입력하세요.'
+      : reference.mediaType === 'game'
+        ? '장르, 개발사, 배급사는 한 줄에 하나씩 입력하세요.'
+        : '장르, 감독, 주요 출연진은 한 줄에 하나씩 입력하세요.';
     document.querySelector('label[for="movie-runtime-input"]')!.textContent =
       reference.mediaType === 'tv' ? '회당 시간(분)' : '상영시간(분)';
+  }
+
+  private applyMetadataToInputs(
+    metadata: Partial<MovieMetadata>,
+    editedFields: Set<MetadataFieldName>,
+    markEdited: boolean,
+  ): void {
+    const entries: [MetadataFieldName, string | undefined][] = [
+      ['genres', metadata.genres?.join('\n')],
+      ['runtime', metadata.runtime === undefined ? undefined : (metadata.runtime === null ? '' : String(metadata.runtime))],
+      ['overview', metadata.overview],
+      ['directors', metadata.directors?.join('\n')],
+      ['cast', metadata.cast?.join('\n')],
+      ['authors', metadata.authors?.join('\n')],
+      ['publisher', metadata.publisher],
+      ['translators', metadata.translators?.join('\n')],
+      ['developers', metadata.developers?.join('\n')],
+      ['publishers', metadata.publishers?.join('\n')],
+    ];
+    for (const [field, value] of entries) {
+      if (value === undefined) {
+        continue;
+      }
+      if (markEdited) {
+        this.el.movieFields[field].value = value;
+        editedFields.add(field);
+      } else if (!editedFields.has(field)) {
+        this.el.movieFields[field].value = value;
+      }
+    }
   }
 
   private resetMovieMetadata(): void {
@@ -785,17 +1090,20 @@ export class AppController {
     this.el.movieMetadataFields.hidden = true;
     this.el.movieMetadataStatus.textContent = '';
     this.el.movieMetadataRetryBtn.hidden = true;
-    for (const field of MOVIE_METADATA_FIELDS) {
+    for (const field of ALL_METADATA_FIELDS) {
       this.el.movieFields[field].value = '';
     }
     this.setFieldError(this.el.movieRuntimeError, this.el.movieFields.runtime, null);
   }
 
   private async fillMovieMetadata(selection: MovieSelection): Promise<void> {
+    if (getDetailEndpoint(selection.reference) === null) {
+      return;
+    }
     this.el.movieMetadataRetryBtn.hidden = true;
     this.el.movieMetadataStatus.textContent = '작품 정보를 불러오는 중입니다.';
     try {
-      const details = await this.getMovieDetails(selection.reference.tmdbId, selection.reference.mediaType);
+      const details = await this.getMovieDetails(selection.reference);
       if (this.selectedMovie !== selection) {
         return;
       }
@@ -806,18 +1114,10 @@ export class AppController {
         releaseYear: selection.reference.releaseYear ?? details.releaseYear,
         posterUrl: selection.reference.posterUrl ?? details.posterUrl,
       };
-      const values = {
-        genres: details.genres.join('\n'),
-        runtime: details.runtime === null ? '' : String(details.runtime),
-        overview: details.overview,
-        directors: details.directors.join('\n'),
-        cast: details.cast.join('\n'),
-      };
-      for (const field of MOVIE_METADATA_FIELDS) {
-        if (!selection.editedFields.has(field)) {
-          this.el.movieFields[field].value = values[field];
-        }
+      if (!this.posterEdited && !this.formPosterUrl && details.posterUrl) {
+        this.setFormPoster(details.posterUrl, { edited: false });
       }
+      this.applyMetadataToInputs(details, selection.editedFields, false);
       this.el.movieMetadataStatus.textContent = '';
     } catch {
       if (this.selectedMovie === selection) {
@@ -828,14 +1128,30 @@ export class AppController {
   }
 
   private readMovieMetadata(selection: MovieSelection): Partial<MovieMetadata> {
-    const { editedFields, defaults } = selection;
-    const { genres, runtime, overview, directors, cast } = this.el.movieFields;
+    const { editedFields, defaults, reference } = selection;
+    const f = this.el.movieFields;
+    if (reference.mediaType === 'book') {
+      return {
+        authors: editedFields.has('authors') ? readLines(f.authors.value) : defaults?.authors,
+        publisher: editedFields.has('publisher') ? f.publisher.value.trim() : defaults?.publisher,
+        translators: editedFields.has('translators') ? readLines(f.translators.value) : defaults?.translators,
+        overview: editedFields.has('overview') ? f.overview.value.trim() : defaults?.overview,
+      };
+    }
+    if (reference.mediaType === 'game') {
+      return {
+        genres: editedFields.has('genres') ? readLines(f.genres.value) : defaults?.genres,
+        developers: editedFields.has('developers') ? readLines(f.developers.value) : defaults?.developers,
+        publishers: editedFields.has('publishers') ? readLines(f.publishers.value) : defaults?.publishers,
+        overview: editedFields.has('overview') ? f.overview.value.trim() : defaults?.overview,
+      };
+    }
     return {
-      genres: editedFields.has('genres') ? readLines(genres.value) : defaults?.genres,
-      runtime: editedFields.has('runtime') ? (runtime.value === '' ? null : runtime.valueAsNumber) : defaults?.runtime,
-      overview: editedFields.has('overview') ? overview.value.trim() : defaults?.overview,
-      directors: editedFields.has('directors') ? readLines(directors.value) : defaults?.directors,
-      cast: editedFields.has('cast') ? readLines(cast.value) : defaults?.cast,
+      genres: editedFields.has('genres') ? readLines(f.genres.value) : defaults?.genres,
+      runtime: editedFields.has('runtime') ? (f.runtime.value === '' ? null : f.runtime.valueAsNumber) : defaults?.runtime,
+      overview: editedFields.has('overview') ? f.overview.value.trim() : defaults?.overview,
+      directors: editedFields.has('directors') ? readLines(f.directors.value) : defaults?.directors,
+      cast: editedFields.has('cast') ? readLines(f.cast.value) : defaults?.cast,
     };
   }
 
@@ -909,7 +1225,8 @@ export class AppController {
       : '작품을 선택하거나 입력한 제목으로 저장할 수 있어요.';
     this.el.movieSearchResults.hidden = results.length === 0;
 
-    for (const { mediaType, tmdbId, title, releaseYear, originalTitle, posterUrl } of results) {
+    for (const result of results) {
+      const { mediaType, tmdbId, externalId, title, releaseYear, originalTitle, subtitle, posterUrl, metadata } = result;
       const item = document.createElement('li');
       const button = document.createElement('button');
       const label = releaseYear ? title + ' (' + releaseYear + ')' : title;
@@ -927,10 +1244,11 @@ export class AppController {
       titleLabel.textContent = label;
       description.appendChild(titleLabel);
       const format = this.categoryId === 'animation' ? (mediaType === 'tv' ? 'TV 시리즈' : '영화') : '';
-      if (originalTitle || format) {
+      const detailText = [format, subtitle ?? originalTitle].filter(Boolean).join(' · ');
+      if (detailText) {
         const detail = document.createElement('span');
         detail.className = 'movie-search-result-detail';
-        detail.textContent = [format, originalTitle].filter(Boolean).join(' · ');
+        detail.textContent = detailText;
         description.appendChild(detail);
       }
       button.append(poster, description);
@@ -938,15 +1256,22 @@ export class AppController {
       button.addEventListener('click', () => {
         this.el.titleInput.value = title;
         this.resetMovieMetadata();
+        this.setFormPoster(posterUrl ?? null, { edited: false });
         const selection: MovieSelection = {
-          reference: { mediaType, tmdbId, releaseYear, posterUrl },
+          reference: { mediaType, tmdbId, externalId, releaseYear, posterUrl },
           editedFields: new Set(),
+          defaults: metadata,
         };
         this.selectedMovie = selection;
         this.showMetadataFields(selection.reference);
-        void this.fillMovieMetadata(selection);
+        if (metadata) {
+          this.applyMetadataToInputs(metadata, selection.editedFields, false);
+        }
+        if (getDetailEndpoint(selection.reference) !== null) {
+          void this.fillMovieMetadata(selection);
+        }
         this.resetMovieSearch();
-        this.el.movieSearchStatus.textContent = label + ' 선택됨. 아래에서 작품 정보를 수정할 수 있어요.';
+        this.el.movieSearchStatus.textContent = label + ' 선택됨. 아래에서 이미지와 작품 정보를 수정할 수 있어요.';
         this.setFormError(null);
         this.el.movieSearchBtn.focus();
       });
@@ -955,14 +1280,14 @@ export class AppController {
     }
   }
 
-  private setRating(rating: Rating | null): void {
+  private setRating(rating: Rating): void {
     this.selectedRating = rating;
-    const tabbableRating = rating ?? 1;
+    const tabbableRating = rating === 0 ? 1 : rating;
 
     for (const button of this.el.starButtons) {
       const value = Number(button.dataset.rating);
-      const isFilled = rating !== null && value <= rating;
-      const isSelected = rating !== null && value === rating;
+      const isFilled = value <= rating;
+      const isSelected = value === rating;
 
       button.classList.toggle('is-filled', isFilled);
       button.classList.toggle('is-selected', isSelected);
@@ -970,13 +1295,9 @@ export class AppController {
       button.tabIndex = value === tabbableRating ? 0 : -1;
     }
 
-    this.el.ratingStatus.textContent =
-      rating === null ? '' : `${rating}점`;
-
-    if (rating !== null) {
-      this.setFieldError(this.el.ratingError, null, null);
-      this.setFormError(null);
-    }
+    this.el.ratingStatus.textContent = `${rating}점`;
+    this.setFieldError(this.el.ratingError, null, null);
+    this.setFormError(null);
   }
 
   private handleRatingKeydown(
@@ -1074,7 +1395,8 @@ export class AppController {
 
     const selection = this.selectedMovie;
     const runtime = this.el.movieFields.runtime;
-    const invalidRuntime = selection !== undefined && (
+    const usesRuntime = selection !== undefined && getMetadataFieldsFor(selection.reference.mediaType).includes('runtime');
+    const invalidRuntime = usesRuntime && (
       runtime.validity.badInput
       || (runtime.value !== '' && (!Number.isSafeInteger(runtime.valueAsNumber) || runtime.valueAsNumber < 1))
     );
@@ -1130,7 +1452,10 @@ export class AppController {
       title: validation.value.title,
       rating: validation.value.rating,
       watchedDate: validation.value.watchedDate,
-      movie: selection?.reference,
+      posterUrl: this.formPosterUrl,
+      movie: selection
+        ? { ...selection.reference, posterUrl: this.formPosterUrl }
+        : undefined,
       movieMetadata: selection
         ? this.readMovieMetadata(selection)
         : (editing && editing.movie === undefined ? editing.movieMetadata : undefined),

@@ -1,6 +1,6 @@
 import type { ArchiveRecord, CategoryId, NewRecordPayload, SortOrder } from '../types/record';
 import type { MovieMetadata, MovieReference } from '../types/movie';
-import { TMDB_POSTER_BASE_URL, TMDB_POSTER_PATH_PATTERN } from '../types/movie';
+import { TMDB_POSTER_BASE_URL, isValidCustomPosterUrl } from '../types/movie';
 import { createUniqueRecordId } from './id';
 import { isValidCalendarDate, isValidRating } from './validation';
 
@@ -143,26 +143,36 @@ function parseMovieReference(value: unknown): MovieReference | undefined {
     return undefined;
   }
 
-  const { tmdbId, releaseYear, posterUrl } = value;
+  const { mediaType, tmdbId, externalId, releaseYear, posterUrl } = value;
+  const normalizedYear = typeof releaseYear === 'string' && /^\d{4}$/.test(releaseYear)
+    ? releaseYear
+    : null;
+  const normalizedPoster = posterUrl === null || (typeof posterUrl === 'string' && isValidCustomPosterUrl(posterUrl))
+    ? { posterUrl }
+    : {};
+
+  if (mediaType === 'book' || mediaType === 'game') {
+    if (typeof externalId !== 'string' || externalId.trim().length === 0) {
+      return undefined;
+    }
+    return {
+      mediaType,
+      externalId: externalId.trim(),
+      releaseYear: normalizedYear,
+      ...normalizedPoster,
+    };
+  }
+
   if (typeof tmdbId !== 'number' || !Number.isSafeInteger(tmdbId) || tmdbId < 1) {
     return undefined;
   }
 
-  const reference = {
-    ...(value.mediaType === 'tv' ? { mediaType: 'tv' as const } : {}),
+  return {
+    ...(mediaType === 'tv' ? { mediaType: 'tv' as const } : {}),
     tmdbId,
-    releaseYear: typeof releaseYear === 'string' && /^\d{4}$/.test(releaseYear)
-      ? releaseYear
-      : null,
+    releaseYear: normalizedYear,
+    ...normalizedPoster,
   };
-  if (posterUrl === null || (
-    typeof posterUrl === 'string'
-    && posterUrl.startsWith(TMDB_POSTER_BASE_URL)
-    && TMDB_POSTER_PATH_PATTERN.test(posterUrl.slice(TMDB_POSTER_BASE_URL.length))
-  )) {
-    return { ...reference, posterUrl };
-  }
-  return reference;
 }
 
 function parseStoredRecord(item: unknown): ArchiveRecord | null {
@@ -200,6 +210,11 @@ function parseStoredRecord(item: unknown): ArchiveRecord | null {
       ? createdAt
       : new Date(0).toISOString();
 
+  const normalizedPosterUrl = item.posterUrl === null
+    || (typeof item.posterUrl === 'string' && isValidCustomPosterUrl(item.posterUrl))
+    ? item.posterUrl
+    : undefined;
+
   return {
     id,
     categoryId,
@@ -207,6 +222,7 @@ function parseStoredRecord(item: unknown): ArchiveRecord | null {
     rating,
     watchedDate: normalizedDate,
     createdAt: normalizedCreatedAt,
+    ...(normalizedPosterUrl !== undefined ? { posterUrl: normalizedPosterUrl } : {}),
     movie: parseMovieReference(item.movie),
     movieMetadata: parseMovieMetadata(item.movieMetadata),
   };
@@ -220,7 +236,18 @@ function parseMovieMetadata(value: unknown): Partial<MovieMetadata> | undefined 
   if (!isRecordObject(value)) {
     return undefined;
   }
-  const { genres, runtime, overview, directors, cast } = value;
+  const {
+    genres,
+    runtime,
+    overview,
+    directors,
+    cast,
+    authors,
+    publisher,
+    translators,
+    developers,
+    publishers,
+  } = value;
   return {
     genres: parseNames(genres),
     runtime: runtime === null || (typeof runtime === 'number' && Number.isSafeInteger(runtime) && runtime > 0)
@@ -229,6 +256,11 @@ function parseMovieMetadata(value: unknown): Partial<MovieMetadata> | undefined 
     overview: typeof overview === 'string' ? overview : undefined,
     directors: parseNames(directors),
     cast: parseNames(cast),
+    authors: parseNames(authors),
+    publisher: typeof publisher === 'string' ? publisher : undefined,
+    translators: parseNames(translators),
+    developers: parseNames(developers),
+    publishers: parseNames(publishers),
   };
 }
 
@@ -378,6 +410,7 @@ export class LocalStorageRecordStore implements RecordStore {
       rating: payload.rating,
       watchedDate: payload.watchedDate,
       createdAt: new Date().toISOString(),
+      ...(payload.posterUrl !== undefined ? { posterUrl: payload.posterUrl } : {}),
       movie: payload.movie,
       movieMetadata: payload.movieMetadata,
     };
@@ -419,6 +452,7 @@ export class LocalStorageRecordStore implements RecordStore {
       rating: payload.rating,
       watchedDate: payload.watchedDate,
       createdAt: current.createdAt,
+      ...(payload.posterUrl !== undefined ? { posterUrl: payload.posterUrl } : {}),
       movie: payload.movie,
       movieMetadata: payload.movieMetadata,
     };

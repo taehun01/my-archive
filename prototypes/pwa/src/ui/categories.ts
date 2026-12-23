@@ -19,6 +19,8 @@ export const catalogs = new Map([
   ['drama', 'tv'],
   ['animation', 'animation'],
   ['program', 'tv'],
+  ['book', 'books'],
+  ['game', 'games'],
 ]);
 
 function readCategories(raw: string | null): Category[] {

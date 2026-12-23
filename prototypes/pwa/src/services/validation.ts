@@ -26,7 +26,7 @@ export function isValidRating(value: unknown): value is Rating {
   return (
     typeof value === 'number' &&
     Number.isInteger(value) &&
-    value >= 1 &&
+    value >= 0 &&
     value <= 5
   );
 }
@@ -117,8 +117,9 @@ export function validateNewRecord(draft: NewRecordDraft): RecordValidationResult
     errors.title = '작품 제목을 입력해 주세요.';
   }
 
-  if (!isValidRating(draft.rating)) {
-    errors.rating = '별점을 1점에서 5점 사이로 선택해 주세요.';
+  const normalizedRating = draft.rating === null ? 0 : draft.rating;
+  if (!isValidRating(normalizedRating)) {
+    errors.rating = '별점을 0점에서 5점 사이로 선택해 주세요.';
   }
 
   const trimmedDate = draft.watchedDate.trim();
@@ -143,7 +144,7 @@ export function validateNewRecord(draft: NewRecordDraft): RecordValidationResult
     ok: true,
     value: {
       title: trimmedTitle,
-      rating: draft.rating as Rating,
+      rating: normalizedRating as Rating,
       watchedDate,
     },
   };
