@@ -86,8 +86,8 @@ export async function searchTmdb(
     return { status: 503, body: { error: 'search_not_configured' } };
   }
   const animation = catalog === 'animation';
-  const search = async (type: TmdbMediaType): Promise<MovieSearchResult[]> => {
-    const data = await request('search/' + type, token, { query, include_adult: 'false' });
+  const search = async (type: TmdbMediaType, text: string): Promise<MovieSearchResult[]> => {
+    const data = await request('search/' + type, token, { query: text, include_adult: 'false' });
     if (!isObject(data) || !Array.isArray(data.results)) throw new Error('invalid_search_response');
     return data.results
       // TMDB uses genre 16 for animation in both catalogs.
@@ -95,10 +95,18 @@ export async function searchTmdb(
       .map(item => normalizeMovie(item, type))
       .filter((item): item is MovieSearchResult => item !== null);
   };
+  const searchCatalog = async (text: string): Promise<MovieSearchResult[]> => (
+    animation
+      ? (await Promise.all([search('tv', text), search('movie', text)])).flat()
+      : (await search(catalog, text)).slice(0, 10)
+  );
   try {
-    const results = animation
-      ? (await Promise.all([search('tv'), search('movie')])).flat()
-      : (await search(catalog)).slice(0, 10);
+    let results = await searchCatalog(query);
+    // '어쩔 수가 없다'처럼 실제 제목보다 띄어 쓰면 결과가 없어, 붙여 쓴 제목으로 한 번 더 찾는다.
+    const joined = query.replace(/\s+/g, '');
+    if (!results.length && joined !== query) {
+      results = await searchCatalog(joined);
+    }
     return { status: 200, body: { results } };
   } catch (error) {
     return toFailure(error, 'tmdb_request_failed');
