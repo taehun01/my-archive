@@ -1,0 +1,159 @@
+/* 시트와 확인 창의 틀. 버전은 .sheet에 붙인 클래스에서 모양과 움직임(--sheet-in, --sheet-out)을 바꾼다. */
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - var(--safe-t) - 12px);
+  margin: 0;
+  padding: 0 0 max(var(--safe-b), var(--kb));
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  /* 스프링이 살짝 지나칠 때 아래가 비지 않게 한다. */
+  box-shadow: 0 60px 0 var(--surface);
+}
+
+.sheet[open] {
+  display: flex;
+  animation: var(--sheet-in, sheet-up) 0.5s var(--spring);
+}
+
+.sheet.is-closing {
+  animation: var(--sheet-out, sheet-down) 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.sheet::backdrop {
+  background: var(--scrim, rgba(0, 0, 0, 0.45));
+  animation: scrim-in 0.25s ease;
+  transition: opacity 0.22s ease;
+}
+
+.sheet.is-closing::backdrop {
+  opacity: 0;
+}
+
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+@keyframes sheet-pop { from { transform: scale(0.96) translateY(10px); opacity: 0; } }
+@keyframes sheet-fade { to { transform: scale(0.98); opacity: 0; } }
+@keyframes sheet-from-right { from { transform: translateX(100%); } }
+@keyframes sheet-to-right { to { transform: translateX(100%); } }
+@keyframes scrim-in { from { opacity: 0; } }
+
+.sheet-head {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 14px 12px 6px;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sheet-head::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink-2);
+  opacity: 0.45;
+}
+
+.sheet-title {
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sheet-trail {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 20px 20px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.sheet-foot {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 10px 20px 14px;
+}
+
+.sheet-foot:empty {
+  display: none;
+}
+
+.confirm-body {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px 24px 20px;
+  overflow: hidden auto;
+  text-align: center;
+}
+
+.confirm-visual {
+  margin-bottom: 12px;
+}
+
+.confirm-title {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.confirm-message {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 18px;
+}
+
+/* 넓은 화면에서는 가운데에 뜬다. */
+@media (min-width: 700px) {
+  .sheet {
+    --sheet-in: sheet-pop;
+    --sheet-out: sheet-fade;
+    inset: 0;
+    width: min(560px, 100vw - 48px);
+    height: fit-content;
+    max-height: min(860px, 100dvh - 48px);
+    margin: auto;
+    padding-bottom: 0;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+    border-radius: var(--radius-l);
+  }
+
+  .sheet-head::before {
+    display: none;
+  }
+
+  .sheet.confirm {
+    width: 380px;
+  }
+}

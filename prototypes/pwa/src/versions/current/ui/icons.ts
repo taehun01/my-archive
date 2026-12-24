@@ -1,15 +1,9 @@
 /** lucide 아이콘을 넣는다: 카테고리 아이콘과 index.html의 data-ui-icon 자리. */
 import {
-  BookOpen, Camera, Check, ChevronLeft, ChevronRight, Clapperboard, createElement, Ellipsis, Gamepad2,
-  Music, Palette, Pencil, Plane, Plus, RadioTower, Settings, Star, Theater, Trash2, Trophy, Tv, X,
+  Check, ChevronLeft, ChevronRight, createElement, Ellipsis, Pencil, Plus, Settings, Star, Trash2, X,
   type IconNode,
 } from 'lucide';
-
-const categoryIcons: Record<string, IconNode> = {
-  '🎬': Clapperboard, '📺': Tv, '🎨': Palette, '📚': BookOpen, '🎮': Gamepad2,
-  '📡': RadioTower, '🎵': Music, '🎭': Theater, '🏆': Trophy, '📷': Camera,
-  '✈️': Plane, '⭐': Star,
-};
+import { categoryIconNodes } from '../../../shared/categoryIcons';
 
 const uiIcons = {
   back: ChevronLeft, forward: ChevronRight, close: X, check: Check, plus: Plus, more: Ellipsis,
@@ -18,7 +12,7 @@ const uiIcons = {
 
 export function addCategoryIcon(container: Element, emoji: string): void {
   container.setAttribute('data-icon', emoji);
-  container.append(createElement(categoryIcons[emoji] ?? Star, { 'aria-hidden': 'true' }));
+  container.append(createElement(categoryIconNodes[emoji] ?? Star, { 'aria-hidden': 'true' }));
 }
 
 /** 아이콘 선이 빛나는 색을 넣는다. */

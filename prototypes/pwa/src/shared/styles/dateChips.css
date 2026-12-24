@@ -1,0 +1,58 @@
+.date-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.date-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--chip-radius, 22px);
+  background: var(--fill);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: scale 0.35s var(--spring), background-color 0.15s ease;
+}
+
+.date-chip:active {
+  scale: 0.95;
+}
+
+.date-chip .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.date-chip[aria-pressed='true'],
+.date-chip.is-selected {
+  background: var(--chip-on, var(--accent));
+  color: var(--on-chip, var(--on-accent));
+}
+
+.date-chip:focus-within {
+  outline: 2.5px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+
+/* 투명한 날짜 입력란이 버튼 전체를 덮어, 누르면 기기의 날짜 선택기가 열린다. */
+.date-chip-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.date-chip-input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}

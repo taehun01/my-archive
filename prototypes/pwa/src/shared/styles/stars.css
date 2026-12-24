@@ -1,0 +1,43 @@
+/* 별 다섯 개를 한 요소로 그린다. 수백 개를 늘어놓아도 가볍다. */
+.stars {
+  --star-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.6l2.55 5.35 5.85.78-4.28 4.06 1.06 5.81L10 14.8l-5.18 2.8 1.06-5.81L1.6 7.73l5.85-.78z'/%3E%3C/svg%3E");
+  display: inline-block;
+  flex: none;
+  width: calc(var(--star-size, 14px) * 5);
+  height: var(--star-size, 14px);
+  background: linear-gradient(90deg, var(--star) calc(var(--rating) * 20%), var(--star-off) 0);
+  -webkit-mask: var(--star-shape) 0 0 / 20% 100% repeat-x;
+  mask: var(--star-shape) 0 0 / 20% 100% repeat-x;
+}
+
+.star-input {
+  display: flex;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.star-input-btn {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 52px;
+  border-radius: var(--radius-s);
+}
+
+.star-input-btn .icon {
+  width: var(--star-input-size, 38px);
+  height: var(--star-input-size, 38px);
+  fill: var(--star-off);
+  stroke: none;
+  pointer-events: none;
+  transition: fill 0.12s ease, scale 0.4s var(--spring);
+}
+
+.star-input-btn.is-on .icon {
+  fill: var(--star);
+}
+
+.star-input:active .star-input-btn.is-on .icon {
+  scale: 1.14;
+}
