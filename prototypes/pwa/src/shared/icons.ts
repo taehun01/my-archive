@@ -1,13 +1,13 @@
 /** 화면에서 쓰는 lucide 아이콘. */
 import {
-  ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, createElement,
+  ArrowLeft, CalendarDays, ChevronRight, createElement,
   GripVertical, LayoutGrid, Library, Pencil, Plus, RotateCcw, Search, Settings2, Shuffle, Star, Trash2, X,
   type IconNode,
 } from 'lucide';
 import { categoryIconNodes } from './categoryIcons';
 
 const icons = {
-  back: ArrowLeft, left: ChevronLeft, right: ChevronRight, close: X, plus: Plus,
+  back: ArrowLeft, right: ChevronRight, close: X, plus: Plus,
   edit: Pencil, trash: Trash2, search: Search, settings: Settings2, again: RotateCcw,
   shuffle: Shuffle, grid: LayoutGrid, calendar: CalendarDays, grip: GripVertical,
   library: Library, star: Star,

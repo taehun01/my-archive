@@ -1,6 +1,5 @@
 /** 옆으로 넘기는 큰 포스터. 가운데 작품만 정면을 보고 양옆은 비스듬히 선다. 홈과 상세 화면이 함께 쓴다. */
 import { h, reducedMotion } from '../shared/dom';
-import { icon } from '../shared/icons';
 import type { ArchiveRecord } from '../types/record';
 
 /** 가운데에서 이만큼 떨어진 포스터까지만 만들고 움직인다. 수백 개를 넘겨도 가볍다. */
@@ -18,8 +17,6 @@ interface CoverflowOptions {
 export class Coverflow {
   readonly element: HTMLElement;
   private readonly track = h('ol', { class: 'lib-flow-track' });
-  private readonly prev = h('button', { class: 'lib-flow-arrow is-prev', 'aria-label': '이전 작품', onclick: () => this.scrollTo(this.index - 1) }, icon('left'));
-  private readonly next = h('button', { class: 'lib-flow-arrow is-next', 'aria-label': '다음 작품', onclick: () => this.scrollTo(this.index + 1) }, icon('right'));
   private readonly options: CoverflowOptions;
   private records: readonly ArchiveRecord[] = [];
   private index = 0;
@@ -27,7 +24,7 @@ export class Coverflow {
 
   constructor(options: CoverflowOptions) {
     this.options = options;
-    this.element = h('div', { class: 'lib-flow', role: 'group', 'aria-label': options.label }, this.track, this.prev, this.next);
+    this.element = h('div', { class: 'lib-flow', role: 'group', 'aria-label': options.label }, this.track);
     this.track.addEventListener('scroll', () => {
       cancelAnimationFrame(this.frame);
       this.frame = requestAnimationFrame(() => this.update());
@@ -113,8 +110,6 @@ export class Coverflow {
     this.index = index;
     this.build(index);
     this.button(index)?.setAttribute('tabindex', '0');
-    this.prev.disabled = index === 0;
-    this.next.disabled = index === this.records.length - 1;
     this.options.onChange(this.records[index], index);
   }
 
