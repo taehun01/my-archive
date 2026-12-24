@@ -9,6 +9,7 @@ import type { ArchiveRecord, Category, CategoryId } from '../types/record';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
 import { PosterGlow, preloadGlow } from './posterGlow';
+import { createShelfPicker } from './shelfPicker';
 
 const HERO_COUNT = 12;
 const SHELF_COUNT = 16;
@@ -51,7 +52,7 @@ export class Home {
     this.glow = new PosterGlow(archive);
     this.element.append(this.glow.element,
       h('header', { class: 'lib-home-intro' }, h('h1', {}, '내 서재'), this.summary),
-      this.notice, this.hero, this.shelves);
+      this.notice, this.hero, createShelfPicker(), this.shelves);
   }
 
   render(): void {
