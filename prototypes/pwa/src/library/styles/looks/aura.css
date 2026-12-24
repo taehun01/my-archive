@@ -6,6 +6,7 @@
   --line: rgba(255, 255, 255, 0.18);
   --ink: #fafafa;
   --ink-2: #c1c1c7;
+  --ink-2-lit: #e6e6ea;
   --accent: #fafafa;
   --on-accent: #0a0a0c;
   --accent-ink: #fafafa;
@@ -33,47 +34,13 @@
   --shadow-book: var(--shadow-poster);
   --shadow-shelf: none;
   --shadow-add: 0 8px 28px rgba(0, 0, 0, 0.5);
-  --glow: 0.7;
+  --glow-light: 0.52;
   --flow-tilt: 0deg;
   --flow-tuck: 4%;
   --flow-shrink: 0.16;
   --flow-dim: 0.5;
   --flow-shade: #0a0a0c;
   --flow-spill-b: 60px;
-
-  background-image: none;
-
-  .lib-backdrop {
-    display: none;
-  }
-
-  .lib-home {
-    position: relative;
-  }
-
-  :is(.lib-home-intro, .lib-hero) {
-    --ink-2: #e6e6ea;
-  }
-
-  .lib-home-glow {
-    position: absolute;
-    inset: 0 calc(50% - 50vw) auto;
-    z-index: -1;
-    display: block;
-    height: 860px;
-    overflow: hidden;
-    -webkit-mask: linear-gradient(#000 58%, transparent);
-    mask: linear-gradient(#000 58%, transparent);
-    pointer-events: none;
-  }
-
-  .lib-home-glow div {
-    position: absolute;
-    inset: -60px;
-    /* 대비를 줄여 어두운 포스터도 빛나고, 밝은 포스터에서도 글자가 읽히게 한다. */
-    filter: blur(64px) contrast(0.5) saturate(2.4) brightness(0.52);
-    animation: lib-glow-in 0.7s ease;
-  }
 
   .lib-poster,
   .lib-flow-item .lib-poster {
@@ -123,8 +90,4 @@
   .lib-shelves {
     gap: 12px;
   }
-}
-
-@keyframes lib-glow-in {
-  from { opacity: 0; }
 }

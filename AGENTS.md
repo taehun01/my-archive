@@ -1,6 +1,6 @@
 # 내 기록 (my-archive)
 
-영화·드라마·책·게임 등의 감상을 기록하는 PWA. 모은 작품을 선반에 꽂아 두고 구경하는 '서재' 화면이며, 지금은 스타일 두 개(그라데이션, 잔광)를 비교하는 중이다. Vite + TypeScript, UI 프레임워크 없음. 코드는 모두 `prototypes/pwa/`에 있다.
+영화·드라마·책·게임 등의 감상을 기록하는 PWA. 모은 작품을 선반에 꽂아 두고 구경하는 '서재' 화면이며, 지금은 스타일 두 개(서재, 잔광)를 비교하는 중이다. Vite + TypeScript, UI 프레임워크 없음. 코드는 모두 `prototypes/pwa/`에 있다.
 
 예전 화면(현재, 타임라인, 빠른 기록)과 지운 스타일은 `backup/timeline-current` 브랜치에 있다. 이 브랜치는 지우거나 고치지 않는다.
 
@@ -34,9 +34,9 @@
 | 상세, 삭제 | `detail.ts` |
 | 추가·수정 | `form/entryForm.ts` (표지 고르기 `coverSearch.ts`, 별점·날짜 `entryDetails.ts`) |
 | 포스터 없는 작품의 표지 | `cover.ts` |
-| 작품 색을 따라가는 그라데이션 배경 | `backdrop.ts` (포스터에서 색 뽑기 `posterColors.ts`, 모양 `styles/backdrop.css`) |
+| 포스터에서 번지는 빛 | `posterGlow.ts` (모습 `styles/glow.css`) |
 | 스타일 목록과 저장, 홈의 고르기 버튼 | `looks.ts`, `lookPicker.ts` |
-| 화면별 모습 | `styles/` (변수와 그라데이션 스타일 `tokens.css`, 잔광 `looks/aura.css`) |
+| 화면별 모습 | `styles/` (변수와 서재 스타일 `tokens.css`, 잔광 `looks/aura.css`) |
 
 ### 공용 부품 (`src/shared/`)
 
@@ -64,7 +64,6 @@
 | 정렬, 검증, 사진 줄이기 | `src/services/`의 `recordSort`, `validation`, `resizeImage` |
 | 데이터 형태 | `src/types/record.ts`, `src/types/movie.ts` |
 | 작품 검색 API | `server/movieApi.ts`(경로), `tmdb.ts`, `kakao.ts`, `steam.ts`, `shared.ts` |
-| 책 표지 전달 (배경색을 읽을 때만) | `server/cover.ts` |
 
 `Movie*` 타입과 `movie` 필드는 이름과 달리 드라마·책·게임에도 쓴다. 저장된 기록과 이어지므로 필드 이름을 바꾸지 않는다.
 
@@ -79,7 +78,7 @@
 - 서재의 클래스 이름은 `lib-`로 시작하고, 색·글꼴·모서리·그림자는 `tokens.css`의 변수로만 쓴다. 그래야 모든 스타일이 함께 따라온다.
 - 같은 코드를 다시 쓰기 전에 `src/shared/`, `src/services/`, `server/shared.ts`를 확인한다.
 - 서재의 스타일은 `:root[data-look='이름']` 안에서 변수를 먼저 바꾸고, 그 스타일에만 있는 장식만 규칙으로 더한다. 바탕색은 `looks.ts`와 `index.html`에도 같은 값으로 적는다.
-- 그라데이션의 밝기는 `posterColors.ts`의 `compose`에서만 정한다. 올리면 글자 대비를 다시 잰다.
+- 번지는 빛의 밝기(`--glow-light`)를 올리면 흰 포스터에서 글자 대비를 다시 잰다.
 - 서재에는 View Transitions를 쓰지 않는다. WebKit에서 페이지가 꺼진다.
 - 스타일은 기존 규칙을 고친다. 뒤에서 덮어쓰는 규칙을 새로 쌓지 않는다. 한 화면에서만 쓰면 그 화면의 CSS에 둔다.
 - 모든 스타일은 어두운 바탕이다. 글자 대비는 4.5:1을 넘긴다.

@@ -8,9 +8,9 @@ import { createStars } from '../shared/ui/stars';
 import { showToast } from '../shared/ui/toast';
 import { createWorkInfo } from '../shared/ui/workInfo';
 import type { ArchiveRecord } from '../types/record';
-import { preloadBackdrop } from './backdrop';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
+import { PosterGlow, preloadGlow } from './posterGlow';
 
 interface DetailHandlers {
   onBack(): void;
@@ -26,11 +26,11 @@ export class Detail {
   private readonly handlers: DetailHandlers;
   private readonly position = h('p', { class: 'lib-detail-position' });
   private readonly info = h('div', { class: 'lib-detail-info' });
-  private readonly glow = h('div', { class: 'lib-detail-glow', 'aria-hidden': 'true' });
+  private readonly glow: PosterGlow;
   private readonly flow = new Coverflow({
     label: '포스터',
     createPoster: (record) => {
-      preloadBackdrop(record);
+      preloadGlow(record);
       return createLibraryPoster(this.archive, record, 300, true);
     },
     onChange: (record, index) => this.handleMove(record, index),
@@ -42,7 +42,8 @@ export class Detail {
   constructor(archive: Archive, handlers: DetailHandlers) {
     this.archive = archive;
     this.handlers = handlers;
-    this.element.append(this.glow,
+    this.glow = new PosterGlow(archive);
+    this.element.append(this.glow.element,
       h('header', { class: 'lib-bar' },
         h('button', { class: 'round-btn', 'aria-label': '뒤로', onclick: () => handlers.onBack() }, icon('back')),
         this.position, h('span', {})),
@@ -98,8 +99,7 @@ export class Detail {
         h('button', { class: 'btn btn-quiet', onclick: () => this.handlers.onEdit(record) }, icon('edit'), '수정'),
         h('button', { class: 'btn btn-quiet', onclick: () => void this.remove(record) }, icon('trash'), '삭제')),
       this.createHistory(record), work);
-    const url = record.posterUrl ?? movie?.posterUrl;
-    this.glow.style.backgroundImage = url ? `url("${url}")` : '';
+    void this.glow.show(record);
   }
 
   /** 같은 작품을 여러 번 기록했으면 날짜별로 보여 준다. */

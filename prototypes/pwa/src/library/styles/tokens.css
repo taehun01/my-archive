@@ -1,13 +1,13 @@
-/* 서재의 변수와 그라데이션 스타일: 가운데 작품의 색이 번지는 방, 무채색 선반, 황동색 별과 상아색 글자.
-   --tone은 지금 배경의 어두운 색이고 backdrop.ts가 넣는다. 잔광은 looks/aura.css에서 이 변수를 바꾼다. */
+/* 서재의 변수와 기본 스타일: 포스터의 빛이 번지는 어두운 방, 무채색 선반, 황동색 별과 상아색 글자.
+   잔광은 looks/aura.css에서 이 변수를 바꾸고, 그 스타일에만 있는 장식을 더한다. */
 :root {
-  --tone: #141416;
   --bg: #141416;
-  --surface: color-mix(in oklab, var(--tone), #fff 7%);
+  --surface: #222224;
   --fill: rgba(241, 235, 222, 0.11);
   --line: rgba(241, 235, 222, 0.17);
   --ink: #f1ebde;
   --ink-2: #cdc8bd;
+  --ink-2-lit: #e9e4d9;
   --accent: #dcb265;
   --on-accent: #1f1708;
   --accent-ink: #e6c17c;
@@ -26,7 +26,7 @@
   --toast-ink: #1a1a1c;
   --toast-accent: #7c5511;
   --gutter: 20px;
-  --bar: color-mix(in srgb, var(--tone) 30%, transparent);
+  --bar: color-mix(in srgb, var(--bg) 50%, transparent);
   --segment-on: rgba(241, 235, 222, 0.16);
   --poster-bg: #333335;
   --cloth-base: #1d1d1e;
@@ -38,7 +38,7 @@
   --shadow-book: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 5px 0 9px -3px rgba(0, 0, 0, 0.6);
   --shadow-shelf: 0 12px 20px rgba(0, 0, 0, 0.34);
   --shadow-add: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --glow: 0;
+  --glow-light: 0.44;
   /* 큰 포스터 양옆이 기울고, 겹치고, 작아지고, 어두워지는 정도 */
   --flow-tilt: -44deg;
   --flow-tuck: -22%;

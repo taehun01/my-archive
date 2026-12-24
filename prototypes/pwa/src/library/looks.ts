@@ -1,4 +1,4 @@
-/** 서재의 스타일 목록과 고른 스타일의 저장. 그라데이션은 기본 스타일이고, 잔광의 모습은 styles/looks/aura.css에 있다. */
+/** 서재의 스타일 목록과 고른 스타일의 저장. 서재는 기본 스타일이고, 잔광의 모습은 styles/looks/aura.css에 있다. */
 import { setPageColor } from '../shared/dom';
 
 const KEY = 'my-archive:library:look';
@@ -7,12 +7,12 @@ interface Look {
   /** 저장하는 값이라 바꾸지 않는다. */
   id: string;
   label: string;
-  /** 상태 막대와 이어지는 첫 바탕색. index.html, 스타일의 --bg와 같게 둔다. 그라데이션은 backdrop.ts가 작품 색으로 바꾼다. */
+  /** 상태 막대와 이어지는 첫 바탕색. index.html, 스타일의 --bg와 같게 둔다. */
   color: string;
 }
 
 export const looks: readonly Look[] = [
-  { id: 'gradient', label: '그라데이션', color: '#141416' },
+  { id: 'gradient', label: '서재', color: '#141416' },
   { id: 'aura', label: '잔광', color: '#0a0a0c' },
 ];
 

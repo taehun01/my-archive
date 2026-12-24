@@ -1,4 +1,8 @@
 /* 서재 홈: 인사말, 큰 포스터, 카테고리 선반. */
+.lib-home {
+  position: relative;
+}
+
 .lib-home-tools {
   position: absolute;
   top: calc(var(--safe-t) + 14px);
@@ -51,10 +55,6 @@
   background: var(--segment-on);
   color: var(--ink);
   font-weight: 700;
-}
-
-.lib-home-glow {
-  display: none;
 }
 
 .lib-home .notice {

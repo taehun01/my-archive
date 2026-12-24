@@ -23,18 +23,18 @@ KAKAO_REST_API_KEY=발급받은_키
 ## 서버
 
 - `/api/*`는 Vite 플러그인이라 개발 서버와 `npm.cmd run preview`에서만 동작한다. 배포하려면 같은 주소에 이 API를 따로 제공하고, 키는 호스팅 서버의 환경 변수에 둔다.
-- 경로는 `/api/<movies|tv|animation|books|games>/search?q=`, `/api/<movies|tv|games>/<id>`, `/api/cover?url=`이다. 마지막은 카카오 책 표지만 전달하며, 없으면 책의 배경색이 카테고리 색으로 바뀐다.
+- 경로는 `/api/<movies|tv|animation|books|games>/search?q=`와 `/api/<movies|tv|games>/<id>`이다.
 - 기록은 브라우저의 주소별로 저장된다. `localhost:5183`과 `127.0.0.1:5183`, 포트가 다른 서버는 기록을 공유하지 않는다.
 
 ## 서재 스타일
 
-그라데이션은 홈에서는 가운데 작품, 상세 화면에서는 보고 있는 작품의 포스터 색으로 배경을 만든다. 포스터가 없거나 색을 읽지 못하면 카테고리 아이콘 색을 쓴다.
+홈은 가운데 작품, 상세 화면은 보고 있는 작품의 포스터를 크게 흐려 뒤에 비춘다. 포스터가 없으면 카테고리 아이콘 색을 쓴다.
 
 홈의 버튼으로 고르며 `my-archive:library:look`에 저장한다. 진열장의 정렬·크기는 `my-archive:library:v1`에 저장한다. 둘 다 기록과는 따로다.
 
 스타일을 하나로 정했을 때:
 
-1. 잔광이면 `looks/aura.css`를 `src/library/styles/tokens.css`와 화면별 스타일에 합치고 `backdrop.ts`, `posterColors.ts`, `server/cover.ts`를 지운다. 그라데이션이면 `styles/looks/`와 `home.ts`의 `glow`를 지운다.
+1. 잔광이면 `looks/aura.css`를 `src/library/styles/tokens.css`와 화면별 스타일에 합치고, 서재면 그대로 둔 뒤 `styles/looks/`를 지운다.
 2. `looks.ts`, `lookPicker.ts`와 `home.ts`에서 부르는 줄을 지우고, `main.ts`에서 바탕색과 글꼴을 정한다.
 3. `index.html`의 바탕색과 `<script>`, `public/manifest.webmanifest`의 색을 맞춘다.
 

@@ -5,13 +5,11 @@ import { h } from '../shared/dom';
 import { categoryIcon, icon } from '../shared/icons';
 import { createStars } from '../shared/ui/stars';
 import { getCategoryRecordsSorted } from '../services/recordSort';
-import { getIconColor } from '../services/iconColors';
-import { getRecordPosterUrl } from '../services/workDetails';
 import type { ArchiveRecord, Category, CategoryId } from '../types/record';
-import { preloadBackdrop } from './backdrop';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
 import { createLookPicker } from './lookPicker';
+import { PosterGlow, preloadGlow } from './posterGlow';
 
 const HERO_COUNT = 12;
 const SHELF_COUNT = 16;
@@ -20,17 +18,13 @@ interface HomeHandlers {
   onOpen(record: ArchiveRecord, context: readonly ArchiveRecord[], source: HTMLElement | null): void;
   onWall(categoryId: CategoryId | 'all'): void;
   onAdd(categoryId?: CategoryId): void;
-  /** 크게 보이는 작품이 바뀌었을 때 부른다. */
-  onFeature(): void;
-  onLook(): void;
 }
 
 export class Home {
   readonly element = h('main', { class: 'lib-home' });
   private readonly archive: Archive;
   private readonly handlers: HomeHandlers;
-  /** 가운데 작품의 색이 뒤로 번지는 빛. 잔광 스타일에서만 보인다. */
-  private readonly glow = h('div', { class: 'lib-home-glow', 'aria-hidden': 'true' });
+  private readonly glow: PosterGlow;
   private readonly summary = h('p', { class: 'lib-home-summary' });
   private readonly notice = h('p', { class: 'notice', role: 'alert', hidden: true });
   private readonly hero = h('section', { class: 'lib-hero', 'aria-label': '새로 꽂은 작품' });
@@ -42,7 +36,7 @@ export class Home {
     createPoster: (record) => {
       const poster = createLibraryPoster(this.archive, record, 250, true);
       poster.dataset.id = record.id;
-      preloadBackdrop(record);
+      preloadGlow(record);
       return poster;
     },
     onChange: (record) => this.showCaption(record),
@@ -51,14 +45,13 @@ export class Home {
   private heroRecords: readonly ArchiveRecord[] = [];
   /** 마지막으로 누른 포스터. 같은 작품이 위와 선반에 모두 있어도 누른 자리로 돌아간다. */
   private opened: HTMLElement | null = null;
-  /** 지금 가운데에 크게 보이는 작품. */
-  featured: ArchiveRecord | undefined;
 
   constructor(archive: Archive, handlers: HomeHandlers) {
     this.archive = archive;
     this.handlers = handlers;
-    this.element.append(this.glow,
-      h('header', { class: 'lib-home-intro' }, h('h1', {}, '내 서재'), this.summary, createLookPicker(() => handlers.onLook())),
+    this.glow = new PosterGlow(archive);
+    this.element.append(this.glow.element,
+      h('header', { class: 'lib-home-intro' }, h('h1', {}, '내 서재'), this.summary, createLookPicker()),
       this.notice, this.hero, this.shelves);
   }
 
@@ -76,9 +69,7 @@ export class Home {
         this.flow.element, this.caption);
       this.showNewest();
     } else {
-      this.glow.replaceChildren();
-      this.featured = undefined;
-      this.handlers.onFeature();
+      this.glow.clear();
       this.hero.replaceChildren(h('div', { class: 'lib-hero-empty' },
         h('div', { class: 'lib-empty-frame', 'aria-hidden': 'true' }, icon('library')),
         h('p', {}, '첫 작품을 꽂아 보세요'),
@@ -128,14 +119,7 @@ export class Home {
   }
 
   private showCaption(record: ArchiveRecord): void {
-    this.featured = record;
-    this.handlers.onFeature();
-    const url = getRecordPosterUrl(record);
-    const light = h('div', {});
-    const { icon: categoryEmoji, color } = this.archive.getCategory(record.categoryId);
-    light.style.background = url ? `center / cover url("${url}")` : getIconColor(categoryEmoji, color).color;
-    // 앞의 빛 위로 새 빛이 스며든 뒤 앞의 것을 지운다.
-    this.glow.replaceChildren(...[this.glow.lastElementChild, light].filter((item) => item !== null));
+    void this.glow.show(record);
     this.caption.replaceChildren(
       h('p', { class: 'lib-hero-name' }, record.title),
       h('p', { class: 'lib-hero-meta' }, createStars(record.rating),

@@ -1,27 +1,12 @@
 /* 작품 상세: 포스터 한 점을 조명 아래 걸고 그 밑에 설명을 붙인다. */
 .lib-detail {
+  /* 상단 바가 번지는 빛을 가리지 않게 흐림만 남긴다. */
+  --bar: transparent;
   position: relative;
 }
 
 .lib-detail .lib-bar {
   background: none;
-}
-
-.lib-detail-glow {
-  position: absolute;
-  top: -10%;
-  left: 50%;
-  z-index: -1;
-  width: min(100vw, 900px);
-  height: 620px;
-  background-position: center;
-  background-size: cover;
-  filter: blur(70px) saturate(1.3);
-  opacity: var(--glow);
-  translate: -50% 0;
-  -webkit-mask: linear-gradient(#000 40%, transparent);
-  mask: linear-gradient(#000 40%, transparent);
-  pointer-events: none;
 }
 
 .lib-detail-position {

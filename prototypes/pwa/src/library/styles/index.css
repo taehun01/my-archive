@@ -1,7 +1,7 @@
 @import './tokens.css';
 @import '../../shared/styles/base.css';
-@import './backdrop.css';
 @import './screens.css';
+@import './glow.css';
 @import './home.css';
 @import './coverflow.css';
 @import './wall.css';

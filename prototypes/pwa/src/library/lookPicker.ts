@@ -2,12 +2,11 @@
 import { h } from '../shared/dom';
 import { getSavedLook, looks, selectLook } from './looks';
 
-export function createLookPicker(onChange: () => void): HTMLElement {
+export function createLookPicker(): HTMLElement {
   const buttons = looks.map((look) => h('button', {
     'data-id': look.id, 'aria-pressed': look === getSavedLook(),
     onclick: () => {
       selectLook(look);
-      onChange();
       for (const button of buttons) {
         button.setAttribute('aria-pressed', String(button.dataset.id === look.id));
       }
