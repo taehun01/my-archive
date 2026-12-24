@@ -1,4 +1,4 @@
-/** 서재의 스타일 목록과 고른 스타일의 저장. 화면 구성은 같고 벽, 선반, 빛, 글꼴이 다르다. 모습은 styles/looks/에 있다. */
+/** 서재의 스타일 목록과 고른 스타일의 저장. 그라데이션은 기본 스타일이고, 잔광의 모습은 styles/looks/aura.css에 있다. */
 import { setPageColor } from '../shared/dom';
 
 const KEY = 'my-archive:library:look';
@@ -7,17 +7,12 @@ interface Look {
   /** 저장하는 값이라 바꾸지 않는다. */
   id: string;
   label: string;
-  /** 상태 막대와 이어지는 바탕색. index.html의 첫 바탕색, 스타일의 --bg와 같게 둔다. */
+  /** 상태 막대와 이어지는 첫 바탕색. index.html, 스타일의 --bg와 같게 둔다. 그라데이션은 backdrop.ts가 작품 색으로 바꾼다. */
   color: string;
 }
 
 export const looks: readonly Look[] = [
-  { id: 'green', label: '녹색', color: '#15201c' },
-  { id: 'glass', label: '유리', color: '#000000' },
-  { id: 'greenglass', label: '녹유리', color: '#07130f' },
-  { id: 'midnight', label: '남색', color: '#0d1524' },
-  { id: 'walnut', label: '호두', color: '#19100a' },
-  { id: 'stone', label: '먹', color: '#1b1c1e' },
+  { id: 'gradient', label: '그라데이션', color: '#141416' },
   { id: 'aura', label: '잔광', color: '#0a0a0c' },
 ];
 
@@ -48,8 +43,8 @@ export function selectLook(look: Look): void {
 function applyLook({ id, color }: Look): void {
   document.documentElement.dataset.look = id;
   setPageColor(color);
-  // 유리와 잔광은 앱 글꼴만 쓴다. 글꼴을 받지 못하면 기본 명조로 보여 준다.
-  if (id !== 'glass' && id !== 'aura') {
+  // 잔광은 앱 글꼴만 쓴다. 글꼴을 받지 못하면 기본 명조로 보여 준다.
+  if (id !== 'aura') {
     import('@fontsource-variable/hahmlet').catch(() => {});
   }
 }

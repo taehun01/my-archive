@@ -1,35 +1,35 @@
-/* 서재의 변수와 처음 스타일(녹색 서재): 불을 낮춘 짙은 녹색 벽, 황동 조명, 상아색 글자.
-   다른 스타일은 looks/에서 이 변수를 바꾸고, 그 스타일에만 있는 장식을 더한다. */
+/* 서재의 변수와 그라데이션 스타일: 가운데 작품의 색이 번지는 방, 무채색 선반, 황동색 별과 상아색 글자.
+   --tone은 지금 배경의 어두운 색이고 backdrop.ts가 넣는다. 잔광은 looks/aura.css에서 이 변수를 바꾼다. */
 :root {
-  --bg: #15201c;
-  --surface: #1d2a25;
-  --fill: rgba(241, 235, 222, 0.09);
-  --line: rgba(241, 235, 222, 0.13);
+  --tone: #141416;
+  --bg: #141416;
+  --surface: color-mix(in oklab, var(--tone), #fff 7%);
+  --fill: rgba(241, 235, 222, 0.11);
+  --line: rgba(241, 235, 222, 0.17);
   --ink: #f1ebde;
-  --ink-2: #aab5aa;
+  --ink-2: #cdc8bd;
   --accent: #dcb265;
   --on-accent: #1f1708;
   --accent-ink: #e6c17c;
   --danger: #c9402f;
   --danger-ink: #ff9d8d;
   --star: #e2b866;
-  --star-off: rgba(241, 235, 222, 0.2);
+  --star-off: rgba(241, 235, 222, 0.24);
   --radius-s: 8px;
   --radius-m: 10px;
   --radius-l: 18px;
   --font: 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', sans-serif;
   --font-display: 'Hahmlet Variable', 'AppleMyungjo', serif;
-  --shelf-top: #6a4e38;
-  --shelf-front: #45311f;
+  --shelf-top: #a3a3a5;
+  --shelf-front: #4a4a4c;
   --toast-bg: #f1ebde;
-  --toast-ink: #15201c;
+  --toast-ink: #1a1a1c;
   --toast-accent: #7c5511;
   --gutter: 20px;
-  --wall: radial-gradient(120% 60% at 50% 0, #26372f, transparent 75%);
-  --bar: #1d2b25;
+  --bar: color-mix(in srgb, var(--tone) 30%, transparent);
   --segment-on: rgba(241, 235, 222, 0.16);
-  --poster-bg: #2a3a33;
-  --cloth-base: #1c1f1d;
+  --poster-bg: #333335;
+  --cloth-base: #1d1d1e;
   --cloth-tint: 34%;
   --cover-ink: #f6f0e2;
   --shadow-poster: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 6px 14px rgba(0, 0, 0, 0.38);
@@ -38,13 +38,13 @@
   --shadow-book: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 5px 0 9px -3px rgba(0, 0, 0, 0.6);
   --shadow-shelf: 0 12px 20px rgba(0, 0, 0, 0.34);
   --shadow-add: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --glow: 0.34;
+  --glow: 0;
   /* 큰 포스터 양옆이 기울고, 겹치고, 작아지고, 어두워지는 정도 */
   --flow-tilt: -44deg;
   --flow-tuck: -22%;
   --flow-shrink: 0.13;
   --flow-dim: 0.45;
-  --flow-shade: #0e1613;
+  --flow-shade: #0d0d0e;
   /* 큰 포스터의 그림자나 빛이 잘리지 않게 띠를 위아래로 넓히는 폭. 자리는 그대로다. */
   --flow-gap-t: 14px;
   --flow-gap-b: 30px;

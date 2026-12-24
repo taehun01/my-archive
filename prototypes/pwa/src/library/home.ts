@@ -19,6 +19,9 @@ interface HomeHandlers {
   onOpen(record: ArchiveRecord, context: readonly ArchiveRecord[], source: HTMLElement | null): void;
   onWall(categoryId: CategoryId | 'all'): void;
   onAdd(categoryId?: CategoryId): void;
+  /** 크게 보이는 작품이 바뀌었을 때 부른다. */
+  onFeature(): void;
+  onLook(): void;
 }
 
 export class Home {
@@ -46,12 +49,14 @@ export class Home {
   private heroRecords: readonly ArchiveRecord[] = [];
   /** 마지막으로 누른 포스터. 같은 작품이 위와 선반에 모두 있어도 누른 자리로 돌아간다. */
   private opened: HTMLElement | null = null;
+  /** 지금 가운데에 크게 보이는 작품. */
+  featured: ArchiveRecord | undefined;
 
   constructor(archive: Archive, handlers: HomeHandlers) {
     this.archive = archive;
     this.handlers = handlers;
     this.element.append(this.glow,
-      h('header', { class: 'lib-home-intro' }, h('h1', {}, '내 서재'), this.summary, createLookPicker()),
+      h('header', { class: 'lib-home-intro' }, h('h1', {}, '내 서재'), this.summary, createLookPicker(() => handlers.onLook())),
       this.notice, this.hero, this.shelves);
   }
 
@@ -70,6 +75,8 @@ export class Home {
       this.showNewest();
     } else {
       this.glow.replaceChildren();
+      this.featured = undefined;
+      this.handlers.onFeature();
       this.hero.replaceChildren(h('div', { class: 'lib-hero-empty' },
         h('div', { class: 'lib-empty-frame', 'aria-hidden': 'true' }, icon('library')),
         h('p', {}, '첫 작품을 꽂아 보세요'),
@@ -119,6 +126,8 @@ export class Home {
   }
 
   private showCaption(record: ArchiveRecord): void {
+    this.featured = record;
+    this.handlers.onFeature();
     const url = getRecordPosterUrl(record);
     const light = h('div', {});
     const { icon: categoryEmoji, color } = this.archive.getCategory(record.categoryId);

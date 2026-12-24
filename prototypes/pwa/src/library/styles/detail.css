@@ -1,15 +1,10 @@
 /* 작품 상세: 포스터 한 점을 조명 아래 걸고 그 밑에 설명을 붙인다. */
 .lib-detail {
   position: relative;
-  overflow: clip;
 }
 
 .lib-detail .lib-bar {
   background: none;
-}
-
-.lib-detail .lib-bar::before {
-  background: linear-gradient(color-mix(in srgb, var(--bar) 90%, transparent), transparent);
 }
 
 .lib-detail-glow {

@@ -1,4 +1,5 @@
 import type { Connect, Plugin } from 'vite';
+import { getCover } from './cover.ts';
 import { searchBooks } from './kakao.ts';
 import { getGameDetails, searchGames } from './steam.ts';
 import type { ApiResponse } from './shared.ts';
@@ -9,7 +10,7 @@ export interface CatalogApiOptions {
   readonly kakaoRestApiKey?: string;
 }
 
-/** /api/<catalog>/search?q= 와 /api/<catalog>/<id> 요청을 작품 API별 파일로 넘긴다. */
+/** /api/<catalog>/search?q=, /api/<catalog>/<id>, /api/cover?url= 요청을 맡은 파일로 넘긴다. */
 export function movieApiPlugin({ tmdbToken, kakaoRestApiKey }: CatalogApiOptions): Plugin {
   const search = (catalog: string, query: string): Promise<ApiResponse> => {
     switch (catalog) {
@@ -28,6 +29,15 @@ export function movieApiPlugin({ tmdbToken, kakaoRestApiKey }: CatalogApiOptions
   const middleware: Connect.NextHandleFunction = async (req, res, next) => {
     const requestUrl = req.url ?? '/';
     const path = requestUrl.split('?', 1)[0];
+    if (path === '/api/cover' && req.method === 'GET') {
+      const { status, type, bytes } = await getCover(new URL(requestUrl, 'http://localhost').searchParams.get('url') ?? '');
+      res.writeHead(status, bytes
+        ? { 'Content-Type': type, 'Cache-Control': 'private, max-age=604800', 'X-Content-Type-Options': 'nosniff' }
+        : { 'Cache-Control': 'no-store' });
+      res.end(bytes);
+      return;
+    }
+
     const route = /^\/api\/(movies|tv|animation|books|games)\/(search|[1-9]\d*)$/.exec(path);
     const catalog = route?.[1] ?? '';
     const action = route?.[2] ?? '';

@@ -9,6 +9,7 @@ import { openSettings } from '../shared/ui/settingsSheet';
 import { showToast } from '../shared/ui/toast';
 import { sortRecords } from '../services/recordSort';
 import type { ArchiveRecord, CategoryId } from '../types/record';
+import { Backdrop } from './backdrop';
 import { Detail } from './detail';
 import { openEntryForm } from './form/entryForm';
 import { Home } from './home';
@@ -22,6 +23,7 @@ type Route =
 
 export class LibraryApp {
   private readonly archive: Archive;
+  private readonly backdrop = new Backdrop();
   private readonly home: Home;
   private readonly wall: Wall;
   private readonly detail: Detail;
@@ -48,6 +50,8 @@ export class LibraryApp {
       onOpen: open,
       onWall: (categoryId) => this.router.go({ screen: 'wall', categoryId }),
       onAdd: (categoryId) => this.add(categoryId),
+      onFeature: () => this.updateBackdrop(),
+      onLook: () => this.backdrop.applyPageColor(),
     });
     this.wall = new Wall(archive, {
       onOpen: open,
@@ -66,13 +70,14 @@ export class LibraryApp {
         if (this.router.current.screen === 'detail') {
           this.router.replace({ screen: 'detail', id });
         }
+        this.updateBackdrop();
       },
     });
     archive.onChange(() => this.refresh());
   }
 
   start(): void {
-    document.body.append(this.homeTools, this.home.element, this.wall.element, this.detail.element, this.addBtn);
+    document.body.append(this.backdrop.element, this.homeTools, this.home.element, this.wall.element, this.detail.element, this.addBtn);
     this.home.render();
     this.router.start();
   }
@@ -95,7 +100,14 @@ export class LibraryApp {
       }
       this.detail.show(route.id, this.context);
     }
+    this.updateBackdrop();
     window.scrollTo(0, scrollY);
+  }
+
+  /** 상세 화면에서는 보고 있는 작품, 나머지에서는 홈의 가운데 작품 색을 쓴다. */
+  private updateBackdrop(): void {
+    const record = this.router.current.screen === 'detail' ? this.detail.current : this.home.featured;
+    void this.backdrop.show(record, record && this.archive.getCategory(record.categoryId));
   }
 
   /** 누른 포스터가 다음 화면의 포스터 자리로 이어지게 한다. */

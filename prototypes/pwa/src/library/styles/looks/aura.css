@@ -21,7 +21,6 @@
   --toast-ink: #0a0a0c;
   --toast-accent: #0a0a0c;
   --scrim: rgba(0, 0, 0, 0.6);
-  --wall: none;
   --bar: #0a0a0c;
   --segment-on: rgba(255, 255, 255, 0.24);
   --poster-bg: #232327;
@@ -41,6 +40,12 @@
   --flow-dim: 0.5;
   --flow-shade: #0a0a0c;
   --flow-spill-b: 60px;
+
+  background-image: none;
+
+  .lib-backdrop {
+    display: none;
+  }
 
   .lib-home {
     position: relative;
