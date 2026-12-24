@@ -136,7 +136,7 @@
   align-items: center;
   gap: 9px;
   min-height: 44px;
-  padding: 0 var(--gutter);
+  padding: 0 calc(var(--gutter) - var(--shelf-inset));
 }
 
 .lib-shelf-head .icon {
@@ -165,6 +165,7 @@
 .lib-shelf {
   position: relative;
   isolation: isolate;
+  margin-inline: var(--shelf-inset);
   padding-bottom: var(--shelf-edge);
 }
 
@@ -197,10 +198,10 @@
   align-items: flex-end;
   gap: 9px;
   min-height: calc(var(--book) * 1.5 + 10px + var(--shelf-foot));
-  padding: 10px var(--gutter) var(--shelf-foot);
+  padding: 10px calc(var(--gutter) - var(--shelf-inset)) var(--shelf-foot);
   overflow: auto hidden;
   scrollbar-width: none;
-  scroll-padding-inline: var(--gutter);
+  scroll-padding-inline: calc(var(--gutter) - var(--shelf-inset));
 }
 
 .lib-book {

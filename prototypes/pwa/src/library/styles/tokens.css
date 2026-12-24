@@ -23,6 +23,8 @@
   /* 선반 앞면의 두께와, 포스터 발 앞으로 보이는 윗면의 폭 */
   --shelf-edge: 9px;
   --shelf-foot: 12px;
+  /* 선반과 화면 양옆 사이의 틈. 넓은 화면에서는 --gutter가 대신한다. */
+  --shelf-inset: 12px;
   --shelf-top: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.13));
   --shelf-front: linear-gradient(rgba(255, 255, 255, 0.3) 0 1px, rgba(255, 255, 255, 0.17) 1px, rgba(255, 255, 255, 0.07) 8px, rgba(255, 255, 255, 0.14) 8px);
   --toast-bg: #fafafa;
@@ -67,5 +69,6 @@
 @media (min-width: 900px) {
   :root {
     --gutter: 48px;
+    --shelf-inset: 0px;
   }
 }
