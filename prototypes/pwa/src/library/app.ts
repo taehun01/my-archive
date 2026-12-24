@@ -11,6 +11,7 @@ import { sortRecords } from '../services/recordSort';
 import type { ArchiveRecord, CategoryId } from '../types/record';
 import { Detail } from './detail';
 import { openEntryForm } from './form/entryForm';
+import { createHeroViewSetting } from './heroView';
 import { Home } from './home';
 import { flyPoster } from './posterFlight';
 import { Wall } from './wall';
@@ -28,7 +29,7 @@ export class LibraryApp {
   private readonly addBtn = h('button', { class: 'lib-add', 'aria-label': '작품 꽂기', onclick: () => this.add() }, icon('plus'));
   private readonly homeTools = h('div', { class: 'lib-home-tools' },
     h('button', { class: 'round-btn', 'aria-label': '서재에서 찾기', onclick: () => this.openSearch() }, icon('search')),
-    h('button', { class: 'round-btn', 'aria-label': '카테고리 관리', onclick: () => openSettings(this.archive) }, icon('settings')));
+    h('button', { class: 'round-btn', 'aria-label': '설정', onclick: () => openSettings(this.archive, createHeroViewSetting) }, icon('settings')));
   private context: readonly string[] = [];
   /** 다음 화면 전환에서 이어질 포스터. */
   private source: HTMLElement | null = null;

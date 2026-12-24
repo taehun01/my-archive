@@ -8,7 +8,6 @@ import { getCategoryRecordsSorted } from '../services/recordSort';
 import type { ArchiveRecord, Category, CategoryId } from '../types/record';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
-import { createLookPicker } from './lookPicker';
 import { PosterGlow, preloadGlow } from './posterGlow';
 
 const HERO_COUNT = 12;
@@ -51,7 +50,7 @@ export class Home {
     this.handlers = handlers;
     this.glow = new PosterGlow(archive);
     this.element.append(this.glow.element,
-      h('header', { class: 'lib-home-intro' }, h('h1', {}, '내 서재'), this.summary, createLookPicker()),
+      h('header', { class: 'lib-home-intro' }, h('h1', {}, '내 서재'), this.summary),
       this.notice, this.hero, this.shelves);
   }
 

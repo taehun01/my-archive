@@ -36,12 +36,6 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-/** 바탕색을 상태 막대와 스크롤 여백에도 맞춘다. */
-export function setPageColor(color: string): void {
-  document.documentElement.style.backgroundColor = color;
-  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = color;
-}
-
 /** 한글 조합 중에 누른 Enter는 검색이나 저장으로 보지 않는다. */
 export function isPlainEnter(event: KeyboardEvent): boolean {
   return event.key === 'Enter' && !event.isComposing && event.keyCode !== 229;

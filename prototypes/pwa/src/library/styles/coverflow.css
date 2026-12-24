@@ -36,14 +36,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-hero);
   background: var(--flow-shade);
   opacity: calc(var(--away, 0) * var(--flow-dim));
   pointer-events: none;
 }
 
 .lib-flow-item .lib-poster {
-  border-radius: 4px;
+  border-radius: var(--radius-hero);
   box-shadow: var(--shadow-hero);
 }
 

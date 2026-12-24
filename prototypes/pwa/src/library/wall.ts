@@ -87,13 +87,13 @@ export class Wall {
 
   private setSort(order: SortOrder): void {
     this.prefs.sort = order;
-    savePrefs(this.prefs);
+    savePrefs({ sort: order });
     this.render();
   }
 
   private toggleSize(): void {
     this.prefs.isLarge = !this.prefs.isLarge;
-    savePrefs(this.prefs);
+    savePrefs({ isLarge: this.prefs.isLarge });
     this.render();
   }
 

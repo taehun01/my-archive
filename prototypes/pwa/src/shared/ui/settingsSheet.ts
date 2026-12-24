@@ -1,4 +1,4 @@
-/** 카테고리 관리(추가·편집·순서 변경)와 앱 정보 시트. */
+/** 설정 시트: 화면이 넘겨준 보기 설정, 카테고리 관리(추가·편집·순서 변경), 앱 정보. */
 import '../styles/settings.css';
 import Sortable from 'sortablejs';
 import type { Archive } from '../archive';
@@ -9,15 +9,15 @@ import { getIconColor } from '../../services/iconColors';
 import { createCategoryEditor } from './categoryEditor';
 import { Sheet } from './sheet';
 
-export function openSettings(archive: Archive): void {
+export function openSettings(archive: Archive, createViewSetting: () => HTMLElement): void {
   const sheet = new Sheet({ class: 'settings' });
-  const back = h('button', { class: 'round-btn', 'aria-label': '카테고리 목록으로', onclick: () => showList() }, icon('back'));
+  const back = h('button', { class: 'round-btn', 'aria-label': '설정으로', onclick: () => showList() }, icon('back'));
 
   const showList = (focusId?: string): void => {
-    sheet.heading.textContent = '카테고리';
+    sheet.heading.textContent = '설정';
     sheet.lead.replaceChildren();
     sheet.foot.replaceChildren();
-    sheet.body.replaceChildren(createCategoryList(archive, edit), createAppInfo());
+    sheet.body.replaceChildren(createViewSetting(), createCategoryList(archive, edit), createAppInfo());
     if (focusId) {
       sheet.body.querySelector<HTMLElement>(`[data-id="${CSS.escape(focusId)}"] .category-edit`)?.focus();
     }
@@ -96,7 +96,7 @@ function createCategoryList(archive: Archive, onEdit: (category?: Category) => v
       },
     });
   }
-  return h('section', { class: 'settings-categories' }, list, error,
+  return h('section', { class: 'settings-categories' }, h('h3', { class: 'settings-title' }, '카테고리'), list, error,
     h('button', { class: 'btn btn-quiet', disabled: categories.isBroken, onclick: () => onEdit() }, icon('plus'), '카테고리 추가'));
 }
 

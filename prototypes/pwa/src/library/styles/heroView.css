@@ -1,0 +1,64 @@
+/* 설정의 큰 포스터 보기: 작은 그림으로 두 모습을 보여 주고 고르게 한다. */
+.lib-hero-setting {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.lib-hero-setting > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lib-hero-choice {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 8px 12px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lib-hero-choice[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+}
+
+.lib-hero-sample {
+  display: flex;
+  align-items: center;
+  height: 54px;
+}
+
+.lib-hero-sample i {
+  width: 34px;
+  height: 51px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.lib-hero-sample i:nth-child(2) {
+  z-index: 1;
+}
+
+.lib-hero-sample i:first-child {
+  opacity: 0.45;
+  transform: translateX(5px) scale(0.87) perspective(140px) rotateY(44deg);
+}
+
+.lib-hero-sample i:last-child {
+  opacity: 0.45;
+  transform: translateX(-5px) scale(0.87) perspective(140px) rotateY(-44deg);
+}
+
+.lib-hero-sample.is-flat i:first-child {
+  transform: translateX(-2px) scale(0.84);
+}
+
+.lib-hero-sample.is-flat i:last-child {
+  transform: translateX(2px) scale(0.84);
+}

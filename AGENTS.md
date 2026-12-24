@@ -1,6 +1,6 @@
 # 내 기록 (my-archive)
 
-영화·드라마·책·게임 등의 감상을 기록하는 PWA. 모은 작품을 선반에 꽂아 두고 구경하는 '서재' 화면이며, 지금은 스타일 두 개(서재, 잔광)를 비교하는 중이다. Vite + TypeScript, UI 프레임워크 없음. 코드는 모두 `prototypes/pwa/`에 있다.
+영화·드라마·책·게임 등의 감상을 기록하는 PWA. 모은 작품을 선반에 꽂아 두고 구경하는 '서재' 화면이다. Vite + TypeScript, UI 프레임워크 없음. 코드는 모두 `prototypes/pwa/`에 있다.
 
 예전 화면(현재, 타임라인, 빠른 기록)과 지운 스타일은 `backup/timeline-current` 브랜치에 있다. 이 브랜치는 지우거나 고치지 않는다.
 
@@ -30,13 +30,14 @@
 | 앱의 시작점 | `src/main.ts` |
 | 화면 연결 | `app.ts` (포스터가 이어지는 움직임 `posterFlight.ts`) |
 | 홈의 큰 포스터와 선반 | `home.ts` (넘기는 포스터 `coverflow.ts`) |
-| 진열장(전체·카테고리, 찾기, 정렬, 크기) | `wall.ts` (보기 설정 저장 `prefs.ts`) |
+| 진열장(전체·카테고리, 찾기, 정렬, 크기) | `wall.ts`  |
 | 상세, 삭제 | `detail.ts` |
 | 추가·수정 | `form/entryForm.ts` (표지 고르기 `coverSearch.ts`, 별점·날짜 `entryDetails.ts`) |
 | 포스터 없는 작품의 표지 | `cover.ts` |
 | 포스터에서 번지는 빛 | `posterGlow.ts` (모습 `styles/glow.css`) |
-| 스타일 목록과 저장, 홈의 고르기 버튼 | `looks.ts`, `lookPicker.ts` |
-| 화면별 모습 | `styles/` (변수와 서재 스타일 `tokens.css`, 잔광 `looks/aura.css`) |
+| 큰 포스터를 사선·반듯이로 보는 설정 | `heroView.ts` |
+| 보기 설정 저장 | `prefs.ts` |
+| 화면별 모습 | `styles/` (변수 `tokens.css`) |
 
 ### 공용 부품 (`src/shared/`)
 
@@ -50,7 +51,7 @@
 | 화면 이동과 뒤로 가기, 키보드 높이 | `router.ts`, `keyboard.ts` |
 | 시트, 확인 창, 알림 | `ui/sheet.ts`, `ui/confirm.ts`, `ui/toast.ts` |
 | 별점, 날짜 버튼, 포스터, 사진 선택, 작품 정보 | `ui/`의 `stars`, `dateChips`, `poster`, `photo`, `workInfo` |
-| 카테고리 관리와 앱 정보 시트 | `ui/settingsSheet.ts`, `ui/categoryEditor.ts` |
+| 설정 시트(카테고리 관리, 앱 정보) | `ui/settingsSheet.ts`, `ui/categoryEditor.ts` |
 | 부품의 모습 | `styles/` (초기화·버튼·입력란 `base.css`, 나머지는 부품 이름과 같다) |
 
 ### 저장·검색·서버
@@ -75,13 +76,13 @@
 - 파일 하나는 화면이나 기능 하나만 맡는다. 새 기능은 새 파일로 만들고, 기존 파일이 약 300줄을 넘거나 두 가지 일을 하게 되면 나눈다. 짧은 코드를 억지로 쪼개지는 않는다.
 - 파일 이름만 보고 내용을 알 수 있게 짓는다. 여러 역할이 섞인 파일은 첫 줄에 맡은 일을 한 줄로 적는다.
 - 화면끼리는 직접 부르지 않고 `app.ts`에서 콜백으로 잇는다. 화면 요소는 `shared/dom.ts`의 `h`로 만든다.
-- 서재의 클래스 이름은 `lib-`로 시작하고, 색·글꼴·모서리·그림자는 `tokens.css`의 변수로만 쓴다. 그래야 모든 스타일이 함께 따라온다.
+- 서재의 클래스 이름은 `lib-`로 시작하고, 색·글꼴·모서리·그림자는 `tokens.css`의 변수로만 쓴다.
 - 같은 코드를 다시 쓰기 전에 `src/shared/`, `src/services/`, `server/shared.ts`를 확인한다.
-- 서재의 스타일은 `:root[data-look='이름']` 안에서 변수를 먼저 바꾸고, 그 스타일에만 있는 장식만 규칙으로 더한다. 바탕색은 `looks.ts`와 `index.html`에도 같은 값으로 적는다.
+- 바탕색 `--bg`는 `index.html`과 `public/manifest.webmanifest`에도 같은 값으로 적는다.
 - 번지는 빛의 밝기(`--glow-light`)를 올리면 흰 포스터에서 글자 대비를 다시 잰다.
 - 서재에는 View Transitions를 쓰지 않는다. WebKit에서 페이지가 꺼진다.
 - 스타일은 기존 규칙을 고친다. 뒤에서 덮어쓰는 규칙을 새로 쌓지 않는다. 한 화면에서만 쓰면 그 화면의 CSS에 둔다.
-- 모든 스타일은 어두운 바탕이다. 글자 대비는 4.5:1을 넘긴다.
+- 어두운 화면만 지원한다. 황동색은 별점에만 쓴다. 글자 대비는 4.5:1을 넘긴다.
 - 쓰지 않는 코드와 백업 파일은 남기지 않는다. 필요하면 Git 기록에서 찾는다. 예전 테마 5종은 커밋 `ae62e11`의 `prototypes/pwa/theme-archive/`에 있다.
 - 파일을 추가하거나 옮기거나 지우면 이 문서의 코드 지도도 함께 고친다.
 

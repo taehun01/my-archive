@@ -15,7 +15,7 @@ html {
 }
 
 .lib-poster {
-  border-radius: 3px;
+  border-radius: var(--radius-poster);
   background: var(--poster-bg);
   box-shadow: var(--shadow-poster);
 }
@@ -40,9 +40,8 @@ html {
 .lib-cover-title {
   display: -webkit-box;
   overflow: hidden;
-  font-family: var(--font-display);
   font-size: clamp(11px, 13.5cqw, 48px);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.32;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;

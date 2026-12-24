@@ -17,16 +17,6 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <title>내 기록</title>
-    <!-- 화면을 불러오는 동안 잔광의 바탕색을 맞춘다. 색은 src/library/looks.ts와 같게 둔다. -->
-    <script>
-      try {
-        if (localStorage.getItem('my-archive:library:look') === 'aura') {
-          const color = '#0a0a0c';
-          document.documentElement.style.backgroundColor = color;
-          document.querySelector('meta[name="theme-color"]').content = color;
-        }
-      } catch {}
-    </script>
   </head>
   <body>
     <script type="module" src="/src/main.ts"></script>

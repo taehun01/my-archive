@@ -1,3 +1,8 @@
+.settings-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .settings-categories {
   display: grid;
   gap: 14px;

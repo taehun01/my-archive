@@ -9,9 +9,8 @@
 
 .lib-bar-title h1 {
   overflow: hidden;
-  font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -52,7 +51,7 @@
 .lib-segment button {
   min-height: 42px;
   padding: 0 11px;
-  border-radius: 7px;
+  border-radius: calc(var(--radius-m) - 3px);
   color: var(--ink-2);
   font-size: 14px;
   font-weight: 600;
@@ -121,9 +120,8 @@
   display: -webkit-box;
   margin-top: 10px;
   overflow: hidden;
-  font-family: var(--font-display);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -141,13 +139,8 @@
   gap: 18px;
   padding: 72px 12px;
   color: var(--ink-2);
-  font-family: var(--font-display);
   font-size: 18px;
   text-align: center;
-}
-
-.lib-wall-empty .btn {
-  font-family: var(--font);
 }
 
 @media (hover: hover) {

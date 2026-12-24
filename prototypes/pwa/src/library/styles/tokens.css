@@ -1,37 +1,37 @@
-/* 서재의 변수와 기본 스타일: 포스터의 빛이 번지는 어두운 방, 무채색 선반, 황동색 별과 상아색 글자.
-   잔광은 looks/aura.css에서 이 변수를 바꾸고, 그 스타일에만 있는 장식을 더한다. */
+/* 서재의 변수: 포스터의 빛이 번지는 어두운 방, 흰 글자와 버튼, 황동색 별, 어두운 무채색 선반. */
 :root {
   --bg: #141416;
   --surface: #222224;
-  --fill: rgba(241, 235, 222, 0.11);
-  --line: rgba(241, 235, 222, 0.17);
-  --ink: #f1ebde;
-  --ink-2: #cdc8bd;
-  --ink-2-lit: #e9e4d9;
-  --accent: #dcb265;
-  --on-accent: #1f1708;
-  --accent-ink: #e6c17c;
+  --fill: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.17);
+  --ink: #fafafa;
+  --ink-2: #c3c3c9;
+  --ink-2-lit: #e6e6ea;
+  --accent: #fafafa;
+  --on-accent: #141416;
+  --accent-ink: #fafafa;
   --danger: #c9402f;
   --danger-ink: #ff9d8d;
   --star: #e2b866;
-  --star-off: rgba(241, 235, 222, 0.24);
-  --radius-s: 8px;
-  --radius-m: 10px;
-  --radius-l: 18px;
+  --star-off: rgba(255, 255, 255, 0.26);
+  --radius-s: 12px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --radius-poster: 6px;
+  --radius-hero: 9px;
   --font: 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', sans-serif;
-  --font-display: 'Hahmlet Variable', 'AppleMyungjo', serif;
-  --shelf-top: #a3a3a5;
-  --shelf-front: #4a4a4c;
-  --toast-bg: #f1ebde;
-  --toast-ink: #1a1a1c;
-  --toast-accent: #7c5511;
+  --shelf-top: #5e5e62;
+  --shelf-front: #29292b;
+  --toast-bg: #fafafa;
+  --toast-ink: #141416;
+  --toast-accent: #141416;
   --gutter: 20px;
   --bar: color-mix(in srgb, var(--bg) 50%, transparent);
-  --segment-on: rgba(241, 235, 222, 0.16);
+  --segment-on: rgba(255, 255, 255, 0.2);
   --poster-bg: #333335;
   --cloth-base: #1d1d1e;
   --cloth-tint: 34%;
-  --cover-ink: #f6f0e2;
+  --cover-ink: #fafafa;
   --shadow-poster: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 6px 14px rgba(0, 0, 0, 0.38);
   --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 12px 26px rgba(0, 0, 0, 0.55);
   --shadow-hero: 0 18px 34px rgba(0, 0, 0, 0.5), 0 2px 5px rgba(0, 0, 0, 0.35);
@@ -49,8 +49,16 @@
   --flow-gap-t: 14px;
   --flow-gap-b: 30px;
   --flow-spill-t: 0px;
-  --flow-spill-b: 0px;
+  --flow-spill-b: 30px;
   color-scheme: dark;
+}
+
+/* 설정에서 큰 포스터를 '반듯이'로 골랐을 때 (heroView.ts) */
+:root[data-hero='flat'] {
+  --flow-tilt: 0deg;
+  --flow-tuck: 4%;
+  --flow-shrink: 0.16;
+  --flow-dim: 0.5;
 }
 
 @media (min-width: 900px) {

@@ -18,9 +18,8 @@
 }
 
 .lib-home-intro h1 {
-  font-family: var(--font-display);
   font-size: 32px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1.25;
 }
@@ -28,33 +27,6 @@
 .lib-home-summary {
   color: var(--ink-2);
   font-size: 15px;
-}
-
-/* 스타일 고르기 (lookPicker.ts) */
-.lib-looks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  width: fit-content;
-  margin-top: 12px;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.lib-looks button {
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: 9px;
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.lib-looks button[aria-pressed='true'] {
-  background: var(--segment-on);
-  color: var(--ink);
-  font-weight: 700;
 }
 
 .lib-home .notice {
@@ -113,9 +85,8 @@
 .lib-hero-name {
   max-width: 100%;
   overflow: hidden;
-  font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -133,12 +104,7 @@
   justify-items: center;
   gap: 18px;
   padding: 24px var(--gutter) 12px;
-  font-family: var(--font-display);
   font-size: 20px;
-}
-
-.lib-hero-empty .btn {
-  font-family: var(--font);
 }
 
 .lib-empty-frame {
@@ -180,9 +146,8 @@
 }
 
 .lib-shelf-name {
-  font-family: var(--font-display);
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .lib-shelf-count {
@@ -232,7 +197,7 @@
 }
 
 .lib-book .lib-poster {
-  border-radius: 3px 3px 1px 1px;
+  border-radius: var(--radius-poster) var(--radius-poster) 2px 2px;
   box-shadow: var(--shadow-book);
 }
 
@@ -258,16 +223,14 @@
 .lib-shelf-empty {
   border: 1.5px dashed var(--line);
   border-bottom: 0;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--radius-poster) var(--radius-poster) 0 0;
 }
 
 .lib-shelf-more {
-  font-family: var(--font-display);
   font-size: 22px;
 }
 
 .lib-shelf-more span {
-  font-family: var(--font);
   font-size: 14px;
 }
 

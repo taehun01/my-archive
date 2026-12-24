@@ -1,6 +1,6 @@
 /* 공통 바탕: 초기화, 버튼, 입력란. 색과 글꼴은 src/library/styles/tokens.css가 아래 변수로 정한다.
    --bg --surface --fill --line --ink --ink-2 --accent --on-accent --accent-ink --danger --star --star-off
-   --radius-s --radius-m --radius-l --font --font-display --spring */
+   --radius-s --radius-m --radius-l --font --spring */
 
 *,
 *::before,
