@@ -1,0 +1,263 @@
+/* 날짜 흐름. 왼쪽 날짜 줄(--rail)과 오른쪽 기록이 나란히 간다. */
+.tl-feed {
+  --rail: 58px;
+  padding: 0 var(--gutter);
+}
+
+.tl-month {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 12px 10px;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 40px var(--gutter) 22px;
+}
+
+.tl-month h2 {
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.tl-year {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.tl-month-count {
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* 한 달 눈금: 기록한 날만 길고 진하다. */
+.tl-ticks {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 14px;
+}
+
+.tl-ticks i {
+  width: 2px;
+  height: 5px;
+  background: var(--star-off);
+}
+
+.tl-ticks i.is-on {
+  width: 3px;
+  height: 14px;
+  background: var(--accent);
+}
+
+.tl-day {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+}
+
+.tl-date {
+  position: sticky;
+  top: calc(var(--safe-t) + 64px);
+  display: grid;
+  align-self: start;
+  justify-items: center;
+  width: 42px;
+  padding: 6px 0 4px;
+  background: var(--bg);
+  font-weight: 400;
+}
+
+.tl-date-day {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.tl-date-week {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.tl-date.is-sunday,
+.tl-date.is-sunday .tl-date-week { color: var(--accent-ink); }
+
+.tl-date.is-saturday,
+.tl-date.is-saturday .tl-date-week { color: var(--saturday); }
+
+.tl-date.is-today {
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.tl-date.is-today .tl-date-week {
+  color: inherit;
+}
+
+.tl-gap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--gap);
+  margin: 5px 0;
+}
+
+.tl-gap::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 20px;
+  width: 1.5px;
+  background: var(--line);
+}
+
+.tl-gap span {
+  position: relative;
+  width: 42px;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 12px;
+  text-align: center;
+}
+
+.tl-month-gap {
+  margin-top: 30px;
+  padding: 13px 0;
+  border-block: 1px dashed var(--line);
+  color: var(--ink-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+.tl-day-entries {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tl-day-entries.is-flat {
+  margin-left: -10px;
+}
+
+.tl-entry {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.tl-entry:active,
+.tl-entry.is-selected {
+  background: var(--fill);
+}
+
+.tl-entry.is-new {
+  animation: tl-new 1.8s ease;
+}
+
+@keyframes tl-new {
+  0% { background: var(--highlight); translate: 0 -10px; opacity: 0; }
+  20%, 55% { background: var(--highlight); translate: 0 0; opacity: 1; }
+}
+
+.tl-poster {
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(19, 22, 27, 0.08);
+}
+
+.tl-tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--cat) 38%, #fff);
+}
+
+.tl-tile .icon {
+  width: 44%;
+  height: 44%;
+  stroke-width: 1.7;
+}
+
+.tl-entry-text {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tl-entry-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tl-entry-meta {
+  --star-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 9px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.tl-again {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tl-empty {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 72px 0;
+  color: var(--ink-2);
+  font-size: 17px;
+}
+
+.tl-empty-day {
+  color: var(--accent);
+  font-size: 128px;
+  font-weight: 700;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+@media (hover: hover) {
+  .tl-entry:hover {
+    background: var(--fill);
+  }
+}
+
+@media (min-width: 1100px) {
+  .tl-feed {
+    --rail: 76px;
+  }
+
+  .tl-month {
+    padding-top: 52px;
+  }
+
+  .tl-month h2 {
+    font-size: 60px;
+  }
+}

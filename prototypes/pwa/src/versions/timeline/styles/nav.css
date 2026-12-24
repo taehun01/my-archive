@@ -1,0 +1,123 @@
+/* 시간 이동표: 해마다 열두 칸, 기록이 많을수록 진하다. */
+.tl-nav {
+  display: grid;
+  gap: 24px;
+}
+
+.tl-shortcuts {
+  display: flex;
+  gap: 6px;
+}
+
+.tl-shortcut {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tl-shortcut.is-wide {
+  width: 100%;
+}
+
+.tl-shortcut:disabled {
+  color: var(--ink-2);
+  opacity: 0.55;
+}
+
+.tl-nav h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+.tl-nav h3 button {
+  min-height: 40px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.tl-nav h3 span {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.tl-months {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+
+.tl-months button {
+  height: 44px;
+  border-radius: var(--radius-s);
+  background: var(--fill);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-months button:disabled { background: none; color: #8b929c; font-weight: 400; }
+.tl-months button[data-level='1'] { background: #fbdcda; }
+.tl-months button[data-level='2'] { background: #f5b3af; }
+.tl-months button[data-level='3'] { background: #ec8480; }
+.tl-months button[data-level='4'] { background: var(--accent); color: #fff; }
+
+.tl-months button[aria-current],
+.tl-shortcut[aria-current] {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
+}
+
+.tl-shortcut:active:not(:disabled),
+.tl-months button:active:not(:disabled) {
+  opacity: 0.6;
+}
+
+.tl-scores button {
+  --star-size: 15px;
+  display: grid;
+  grid-template-columns: auto 1fr 32px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 8px;
+  border-radius: var(--radius-s);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-scores button:disabled {
+  opacity: 0.45;
+}
+
+.tl-scores button[aria-current] {
+  background: var(--fill);
+}
+
+.tl-score-bar {
+  height: 10px;
+  background: linear-gradient(90deg, var(--accent) var(--share), var(--fill) 0);
+  border-radius: 2px;
+}
+
+@media (min-width: 1100px) {
+  .tl-months button {
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .tl-shortcut {
+    min-height: 38px;
+    font-size: 13px;
+  }
+}

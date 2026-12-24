@@ -1,0 +1,258 @@
+/* 새 기록: 언제, 무엇을, 별점 순서로 적는다. */
+.tl-form {
+  height: 100dvh;
+}
+
+.tl-form-part {
+  padding-bottom: 24px;
+}
+
+.tl-form-part h3 {
+  margin-bottom: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tl-form.is-picking :is(.tl-form-rating, .work-fields, .sheet-foot) {
+  display: none;
+}
+
+.tl-days-head {
+  display: flex;
+  align-items: center;
+}
+
+.tl-days-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-right: auto;
+  padding-right: 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.tl-days-title:focus-within {
+  outline: 2.5px solid var(--focus);
+}
+
+.tl-days-title .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.tl-days-jump {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tl-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  justify-items: center;
+  margin: 0 -6px;
+  transition: opacity 0.2s ease;
+}
+
+.is-off .tl-days-grid {
+  opacity: 0.45;
+}
+
+.tl-days-week {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.tl-days-grid button {
+  position: relative;
+  width: 100%;
+  max-width: 52px;
+  height: 46px;
+  border-radius: var(--radius-m);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-days-grid .is-sunday { color: var(--accent-ink); }
+.tl-days-grid .is-saturday { color: var(--saturday); }
+.tl-days-grid .is-today { box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+.tl-days-grid .is-marked::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.tl-days-grid button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.tl-days-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.tl-days-foot .text-btn {
+  min-height: 44px;
+  color: var(--ink-2);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.tl-picker-status:not(.sr-only) {
+  padding: 14px 2px 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.tl-picker-list {
+  margin-top: 8px;
+  transition: opacity 0.2s ease;
+}
+
+.tl-picker-list.is-stale {
+  opacity: 0.45;
+}
+
+.tl-picker-hit,
+.tl-picker-direct {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: calc(100% + 16px);
+  min-height: 56px;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-m);
+  text-align: left;
+}
+
+.tl-picker-hit:active,
+.tl-picker-direct:active {
+  background: var(--fill);
+}
+
+.tl-picker-direct .icon {
+  justify-self: center;
+  color: var(--ink-2);
+}
+
+.tl-picker-direct span,
+.tl-picker-title {
+  font-weight: 600;
+}
+
+.tl-picker-title,
+.tl-picker-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-picker-note {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.tl-picker-wait {
+  height: 60px;
+  margin: 8px 0;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  animation: poster-wait 1.2s ease-in-out infinite alternate;
+}
+
+.tl-work-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.tl-work-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.tl-work-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+
+.tl-work-actions .text-btn {
+  color: var(--ink-2);
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.tl-work.is-dragover {
+  outline: 2px dashed var(--ink);
+  outline-offset: 8px;
+}
+
+.tl-form .tl-chip:not([aria-pressed='true']) {
+  background: var(--fill);
+}
+
+.tl-form-rating {
+  --star-input-size: 40px;
+  position: relative;
+}
+
+.tl-form-rating .star-input {
+  max-width: 360px;
+  margin-left: -10px;
+}
+
+.tl-form-score {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .tl-picker-hit:hover,
+  .tl-picker-direct:hover,
+  .tl-days-grid button:hover:not([aria-pressed='true']) {
+    background: var(--fill);
+  }
+}
+
+@media (min-width: 700px) {
+  .sheet.tl-form {
+    width: min(600px, 100vw - 48px);
+    height: min(820px, 100dvh - 48px);
+  }
+
+  .tl-form .sheet-body {
+    padding-inline: 32px;
+  }
+
+  .tl-form .sheet-foot {
+    padding-inline: 32px;
+  }
+}

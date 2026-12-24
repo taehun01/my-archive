@@ -1,0 +1,28 @@
+/* 타임라인: 벽걸이 달력처럼 흰 종이, 검은 숫자, 일요일 빨강과 토요일 파랑. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --fill: #f0f2f5;
+  --line: #dfe3e8;
+  --ink: #13161b;
+  --ink-2: #5a626e;
+  --accent: #d6292a;
+  --on-accent: #ffffff;
+  --accent-ink: #c22122;
+  --saturday: #1d5bcf;
+  --danger: #d6292a;
+  --star: #13161b;
+  --star-off: #d3d8df;
+  --highlight: #ffe9a8;
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 16px;
+  --chip-radius: 6px;
+  --focus: #1d5bcf;
+  --font: 'IBM Plex Sans KR', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --font-display: var(--font);
+  --badge-tint: 42%;
+  --scrim: rgba(19, 22, 27, 0.4);
+  --gutter: 20px;
+  color-scheme: light;
+}

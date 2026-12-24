@@ -67,7 +67,7 @@ export class Archive {
 }
 
 /** 검색으로 고른 작품은 작품 번호로, 직접 입력한 작품은 카테고리와 제목으로 구분한다. */
-function getWorkKey({ movie, categoryId, title }: ArchiveRecord): string {
+export function getWorkKey({ movie, categoryId, title }: ArchiveRecord): string {
   const id = movie?.externalId ?? movie?.tmdbId;
   return id !== undefined
     ? `${movie?.mediaType ?? 'movie'}:${id}`

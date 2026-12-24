@@ -1,0 +1,368 @@
+/* 화면 틀: 아이폰은 한 줄, 넓은 화면은 시간표 | 흐름 | 기록 세 칸. */
+html {
+  background: var(--bg);
+}
+
+.tl-main {
+  min-width: 0;
+  max-width: 720px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--safe-t) env(safe-area-inset-right) calc(var(--safe-b) + 120px) env(safe-area-inset-left);
+}
+
+.tl-intro {
+  display: grid;
+  gap: 2px;
+  padding: 16px 8px 14px var(--gutter);
+}
+
+.tl-intro-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tl-intro h1 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.tl-summary {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.tl-intro .version-switcher {
+  margin-top: 12px;
+}
+
+.tl-main > .notice {
+  margin: 0 var(--gutter) 14px;
+}
+
+.tl-memory {
+  padding: 0 var(--gutter) 14px;
+}
+
+.tl-memory button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.tl-memory button:active {
+  background: var(--fill);
+}
+
+.tl-memory .poster {
+  width: 36px;
+}
+
+.tl-memory > button > .icon {
+  width: 18px;
+  color: var(--ink-2);
+}
+
+.tl-memory-when,
+.tl-memory-title {
+  display: block;
+}
+
+.tl-memory-when {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.tl-memory-title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-memory button > span:nth-child(2) {
+  min-width: 0;
+}
+
+/* 거르기 줄 */
+.tl-filter {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: calc(var(--safe-t) * -1);
+  padding: calc(var(--safe-t) + 6px) 0 6px 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.tl-chips {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.tl-filter .tl-chips {
+  padding-right: var(--gutter);
+}
+
+.tl-chips.is-wrapped {
+  flex-wrap: wrap;
+}
+
+.tl-chip,
+.tl-order {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-s);
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tl-chip .icon,
+.tl-order .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.tl-chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.tl-chip:active,
+.tl-order:active {
+  opacity: 0.6;
+}
+
+.tl-chip:focus-visible {
+  outline-offset: -3px;
+}
+
+.tl-order {
+  color: var(--ink);
+}
+
+.tl-order::after {
+  content: '';
+  width: 1px;
+  height: 18px;
+  margin-left: 10px;
+  background: var(--line);
+}
+
+.tl-filter.is-searching > :not(.tl-search) {
+  display: none;
+}
+
+.tl-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+}
+
+.tl-filter .tl-search {
+  min-height: 44px;
+  margin-right: 12px;
+}
+
+.tl-search > .icon {
+  color: var(--ink-2);
+}
+
+.tl-search input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tl-search .tl-direct-btn {
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.tl-search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.tl-search .text-btn {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+/* 아래쪽 시간 이동과 기록 버튼 */
+.tl-dock,
+.tl-add {
+  position: fixed;
+  bottom: calc(max(var(--safe-b), 12px) + 8px);
+  z-index: 30;
+  box-shadow: 0 6px 22px rgba(19, 22, 27, 0.2), 0 0 0 1px rgba(19, 22, 27, 0.07);
+}
+
+.tl-dock {
+  left: calc(16px + env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 4px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.tl-dock .round-btn:disabled {
+  opacity: 0.25;
+}
+
+.tl-dock-here {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 124px;
+  height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tl-dock-here .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.tl-dock-here:active {
+  opacity: 0.55;
+}
+
+.tl-add {
+  right: calc(16px + env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 16px 0 12px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 16px;
+  font-weight: 700;
+  transition: scale 0.35s var(--spring);
+}
+
+.tl-add:active {
+  scale: 0.94;
+}
+
+.is-keyboard-open :is(.tl-dock, .tl-add) {
+  visibility: hidden;
+}
+
+@media (max-width: 359px) {
+  .tl-add span { display: none; }
+  .tl-add { padding: 0; }
+}
+
+.tl-side,
+.tl-pane {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .tl-app {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr) 420px;
+    max-width: 1560px;
+    margin: 0 auto;
+  }
+
+  .tl-main {
+    width: 100%;
+    max-width: 760px;
+    padding-inline: 28px;
+  }
+
+  .tl-side,
+  .tl-pane {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100dvh;
+    padding: 28px 28px 40px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  .tl-side {
+    padding-top: 112px;
+    border-right: 1px solid var(--line);
+  }
+
+  .tl-pane {
+    border-left: 1px solid var(--line);
+  }
+
+  .tl-dock {
+    display: none;
+  }
+
+  /* 왼쪽 칸 맨 위에 붙는다. */
+  .tl-add {
+    top: 32px;
+    right: auto;
+    bottom: auto;
+    left: calc(max(0px, (100vw - 1560px) / 2) + 28px);
+    width: 244px;
+    box-shadow: none;
+  }
+}
+
+@media (hover: hover) {
+  .tl-chip:hover:not([aria-pressed='true']),
+  .tl-order:hover {
+    background: var(--fill);
+  }
+
+  .tl-memory button:hover {
+    background: var(--fill);
+  }
+
+  .tl-order:hover::after {
+    opacity: 0;
+  }
+}

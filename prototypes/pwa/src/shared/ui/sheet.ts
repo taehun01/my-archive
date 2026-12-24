@@ -30,7 +30,7 @@ export class Sheet {
 
   constructor(options: SheetOptions = {}) {
     this.options = options;
-    this.dialog = h('dialog', { class: 'sheet ' + (options.class ?? ''), 'aria-label': options.label },
+    this.dialog = h('dialog', { class: 'sheet ' + (options.class ?? ''), 'aria-label': options.label, tabindex: -1 },
       this.head, this.body, this.foot);
     const { dialog } = this;
     dialog.addEventListener('cancel', (event) => {
@@ -65,6 +65,8 @@ export class Sheet {
     this.dialog.classList.remove('is-closing');
     this.dialog.style.translate = '';
     this.dialog.showModal();
+    // 닫기 버튼에 초점 테두리가 생기지 않게 시트 자체에 초점을 둔다.
+    this.dialog.focus({ preventScroll: true });
     this.body.scrollTop = 0;
   }
 
