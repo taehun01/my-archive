@@ -20,6 +20,9 @@
   --radius-poster: 6px;
   --radius-hero: 9px;
   --font: 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  /* 선반 앞면의 두께와, 포스터 발 앞으로 보이는 윗면의 폭 */
+  --shelf-edge: 8px;
+  --shelf-foot: 7px;
   --shelf-top: linear-gradient(#0c0c0e, #38383d);
   --shelf-front: linear-gradient(#77777d 0 1px, #333337 1px, #1d1d20);
   --toast-bg: #fafafa;

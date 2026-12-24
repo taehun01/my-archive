@@ -1,0 +1,117 @@
+/* 비교 중인 선반 재질. shelfPicker.ts가 html의 data-shelf를 바꾼다. 형태는 home.css에 있고, '지금' 재질은 tokens.css의 기본값이다. */
+.lib-shelf-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  margin: 30px var(--gutter) 0;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+
+.lib-shelf-picker button {
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: calc(var(--radius-s) - 3px);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lib-shelf-picker button:focus-visible {
+  outline-offset: -3px;
+}
+
+.lib-shelf-picker button[aria-pressed='true'] {
+  background: var(--segment-on);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* 윗면은 벽 쪽이 그늘지고, 앞면은 위 모서리에 빛이 닿은 뒤 아래로 어두워진다. */
+
+/* 흑목: 검게 물들인 원목. 가로로 긴 나뭇결. */
+[data-shelf='wood'] {
+  --shelf-edge: 15px;
+  --shelf-foot: 10px;
+  --shelf-top: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.1)), url('../textures/wood.svg') 0 -20px;
+  --shelf-front: linear-gradient(rgba(255, 255, 255, 0.3) 0 1px, transparent 1px, rgba(0, 0, 0, 0.55)), url('../textures/wood.svg');
+}
+
+/* 대리석: 검은 돌에 흰 줄무늬. 가장 두껍고 매끈해서 포스터가 옅게 비친다. */
+[data-shelf='marble'] {
+  --shelf-edge: 18px;
+  --shelf-foot: 11px;
+  --shelf-top: linear-gradient(rgba(0, 0, 0, 0.8), rgba(255, 255, 255, 0.06)), url('../textures/marble.svg') 0 100%;
+  --shelf-front: linear-gradient(rgba(255, 255, 255, 0.5) 0 1px, rgba(255, 255, 255, 0.05) 1px, rgba(0, 0, 0, 0.5)), url('../textures/marble.svg');
+  --shelf-mirror: 0.2;
+}
+
+/* 콘크리트: 거칠고 구멍이 난 두꺼운 판. 반짝임이 없다. */
+[data-shelf='concrete'] {
+  --shelf-edge: 18px;
+  --shelf-foot: 10px;
+  --shelf-top: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.05)), url('../textures/concrete.svg') 0 100%;
+  --shelf-front: linear-gradient(rgba(255, 255, 255, 0.16) 0 1px, rgba(0, 0, 0, 0.12) 1px, rgba(0, 0, 0, 0.6)), url('../textures/concrete.svg');
+}
+
+/* 금속: 가로로 결을 낸 얇은 철판. 빛이 가운데와 양쪽에 길게 맺힌다. */
+[data-shelf='metal'] {
+  --shelf-edge: 7px;
+  --shelf-foot: 10px;
+  --metal-sheen: linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent 22%, rgba(0, 0, 0, 0.5) 44%, rgba(255, 255, 255, 0.16) 66%, rgba(0, 0, 0, 0.55));
+  --shelf-top: linear-gradient(rgba(0, 0, 0, 0.8), transparent), var(--metal-sheen), url('../textures/metal.svg');
+  --shelf-front: linear-gradient(rgba(255, 255, 255, 0.6) 0 1px, transparent 1px, rgba(0, 0, 0, 0.5)), var(--metal-sheen), url('../textures/metal.svg');
+  --shelf-mirror: 0.16;
+}
+
+/* 유광: 검은 칠을 두껍게 올린 판. 포스터가 가장 또렷하게 비친다. */
+[data-shelf='gloss'] {
+  --shelf-edge: 12px;
+  --shelf-foot: 14px;
+  --shelf-top: linear-gradient(#050506, #17171a);
+  --shelf-front: linear-gradient(rgba(255, 255, 255, 0.75) 0 1px, #2c2c30 1px, #0d0d0f 45%, #050506 46%, #131315);
+  --shelf-mirror: 0.85;
+}
+
+/* 유리: 투명한 판. 뒤의 빛이 그대로 지나가고 모서리만 밝다. */
+[data-shelf='glass'] {
+  --shelf-edge: 9px;
+  --shelf-foot: 12px;
+  --shelf-top: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.13));
+  --shelf-front: linear-gradient(rgba(255, 255, 255, 0.7) 0 1px, rgba(255, 255, 255, 0.24) 1px, rgba(255, 255, 255, 0.08) 7px, rgba(255, 255, 255, 0.34) 8px);
+  --shadow-shelf: 0 14px 22px rgba(0, 0, 0, 0.3);
+  --shelf-mirror: 0.34;
+}
+
+/* 가죽: 검은 가죽으로 감싸고 앞면을 따라 박음질했다. */
+[data-shelf='leather'] {
+  --shelf-edge: 18px;
+  --shelf-foot: 10px;
+  --shelf-top: linear-gradient(rgba(0, 0, 0, 0.8), transparent), url('../textures/leather.svg') 0 100%;
+  --shelf-front:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.42) 0 6px, transparent 6px 10px) 0 5px / 100% 1px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.2), transparent 4px, rgba(0, 0, 0, 0.7)),
+    url('../textures/leather.svg');
+
+  .lib-shelf::after {
+    border-radius: 3px 3px 6px 6px;
+  }
+}
+
+/* 매끈한 재질에는 포스터의 아랫단이 윗면에 비친다. 앞면 앞에서 잘린다. */
+:is([data-shelf='marble'], [data-shelf='metal'], [data-shelf='gloss'], [data-shelf='glass']) .lib-book {
+  -webkit-box-reflect: below 1px linear-gradient(transparent 80%, rgba(0, 0, 0, var(--shelf-mirror)));
+}
+
+@media (min-width: 900px) {
+  .lib-shelf-picker {
+    display: flex;
+    width: fit-content;
+  }
+
+  .lib-shelf-picker button {
+    padding: 0 16px;
+  }
+}
