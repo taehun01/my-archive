@@ -1,5 +1,5 @@
 /** 폼의 감상 날짜(년·월·일) 입력. */
-import { type DatePartsResult, parseWatchedDateParts, splitIsoDate } from '../../services/validation';
+import { type DatePartsResult, parseWatchedDateParts, splitIsoDate } from '../../../../services/validation';
 import { requireElement, setError } from '../dom';
 
 export class DateField {

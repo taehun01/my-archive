@@ -1,0 +1,42 @@
+/* 버전 전환 버튼. 글자색을 물려받아 어느 버전에서나 조용히 보인다. */
+.version-switcher {
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 2px;
+  border: 1px dashed color-mix(in srgb, currentColor 34%, transparent);
+  border-radius: 12px;
+}
+
+.version-switcher[data-for='current'] {
+  margin: 24px auto 0;
+}
+
+.version-switcher button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.78;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.version-switcher button:active {
+  opacity: 0.5;
+}
+
+.version-switcher button[aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-weight: 700;
+  opacity: 1;
+}

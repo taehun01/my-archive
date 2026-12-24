@@ -1,18 +1,19 @@
 /** 기록 상세 화면: 작품 정보 표시와 불러오기, 삭제 확인. */
-import type { ArchiveRecord } from '../types/record';
-import type { MediaType, MovieMetadata, MovieReference } from '../types/movie';
+import type { ArchiveRecord } from '../../../types/record';
+import type { MediaType, MovieMetadata, MovieReference } from '../../../types/movie';
 import {
-  getDetailEndpoint,
-  getMetadataFieldsFor,
   getOverviewHeading,
+  getRecordPosterUrl,
   getWorkDetails,
+  getWorkFacts,
+  hasMissingDetails,
   mergeMetadata,
-} from '../services/workDetails';
+} from '../../../services/workDetails';
 import { confirmAction } from './confirmDialog';
 import { requireElement, setError } from './dom';
 import { showView } from './navigation';
 import type { OpenRecord } from './recordList';
-import { buildRecordMeta, getRecordPosterUrl, setMoviePoster, setRecordTitle } from './recordView';
+import { buildRecordMeta, setMoviePoster, setRecordTitle } from './recordView';
 
 interface RecordDetailHandlers {
   onBack(closed: OpenRecord | null): void;
@@ -20,29 +21,6 @@ interface RecordDetailHandlers {
   onEdit(record: ArchiveRecord, source: HTMLElement): void;
   /** 삭제하지 못하면 표시할 오류 문구를 돌려준다. */
   onDelete(record: ArchiveRecord): string | null;
-}
-
-function getFacts(metadata?: Partial<MovieMetadata>, mediaType?: MediaType): [string, string | undefined][] {
-  if (mediaType === 'book') {
-    return [
-      ['저자', metadata?.authors?.join(', ')],
-      ['출판사', metadata?.publisher],
-      ['번역', metadata?.translators?.join(', ')],
-    ];
-  }
-  if (mediaType === 'game') {
-    return [
-      ['장르', metadata?.genres?.join(', ')],
-      ['개발사', metadata?.developers?.join(', ')],
-      ['배급사', metadata?.publishers?.join(', ')],
-    ];
-  }
-  return [
-    ['장르', metadata?.genres?.join(', ')],
-    [mediaType === 'tv' ? '회당 시간' : '상영시간', metadata?.runtime ? metadata.runtime + '분' : ''],
-    ['감독', metadata?.directors?.join(', ')],
-    ['주요 출연진', metadata?.cast?.join(', ')],
-  ];
 }
 
 export class RecordDetail {
@@ -100,11 +78,7 @@ export class RecordDetail {
     this.renderMetadata(record.movieMetadata, record.movie?.mediaType);
     void showView('detail').then(() => this.title.focus({ preventScroll: true }));
 
-    if (
-      record.movie
-      && getDetailEndpoint(record.movie) !== null
-      && getMetadataFieldsFor(record.movie.mediaType).some((field) => record.movieMetadata?.[field] === undefined)
-    ) {
+    if (record.movie && hasMissingDetails(record)) {
       void this.loadDetails(openRecord, record.movie);
     }
   }
@@ -169,7 +143,7 @@ export class RecordDetail {
   }
 
   private renderMetadata(metadata?: Partial<MovieMetadata>, mediaType?: MediaType): void {
-    const rows = getFacts(metadata, mediaType)
+    const rows = getWorkFacts(metadata, mediaType)
       .filter(([, value]) => value)
       .map(([label, value]) => {
         const row = document.createElement('div');

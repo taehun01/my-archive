@@ -1,9 +1,5 @@
 /** 목록·상세·검색 결과가 함께 쓰는 포스터, 제목, 별점·날짜 표시. */
-import type { ArchiveRecord } from '../types/record';
-
-export function getRecordPosterUrl(record: ArchiveRecord): string | null | undefined {
-  return record.posterUrl !== undefined ? record.posterUrl : record.movie?.posterUrl;
-}
+import type { ArchiveRecord } from '../../../types/record';
 
 function formatWatchedDate(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);

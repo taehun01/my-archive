@@ -2,36 +2,34 @@
 import Sortable from 'sortablejs';
 import { CategoryEditor } from './categoryEditor';
 import { addCategoryIcon, createUiIcon, setIconColor } from './icons';
-import type { ArchiveRecord, Category } from '../types/record';
-import type { RecordStore } from '../services/recordStorage';
-import { type ColorPair, getCategoryColors, getIconColor } from '../services/backgroundData';
-import { CATEGORIES_KEY, defaultCategories, readCategories } from '../services/categoryData';
+import type { ArchiveRecord } from '../../../types/record';
+import type { RecordStore } from '../../../services/recordStorage';
+import { type ColorPair, getCategoryColors, getIconColor } from '../../../services/backgroundData';
+import { CategoryStore } from '../../../services/categoryStore';
 
 export class Categories {
-  private items = defaultCategories;
-  private snapshot: string | null = null;
   private managing = false;
   private readonly editor = new CategoryEditor({
-    hasRecords: (id) => this.store.loadAll().records.some((record) => record.categoryId === id),
-    onSave: (category) => this.saveItem(category),
-    onRemove: (category) => this.removeItem(category),
+    hasRecords: (id) => this.categories.hasRecords(id),
+    onSave: (category) => this.applyChange(this.categories.save(category)),
+    onRemove: (category) => this.applyChange(this.categories.remove(category)),
     onSaved: () => this.render(this.store.loadAll().records),
   });
   private readonly list = document.querySelector<HTMLUListElement>('#categories')!;
   private readonly warning = document.querySelector<HTMLElement>('#category-warning')!;
   private readonly store: RecordStore;
+  private readonly categories: CategoryStore;
   private readonly open: (id: string) => void;
 
   constructor(store: RecordStore, open: (id: string) => void) {
     this.store = store;
+    this.categories = new CategoryStore(store);
     this.open = open;
     const manage = document.querySelector<HTMLButtonElement>('#manage-categories')!;
     const add = document.querySelector<HTMLButtonElement>('#add-category')!;
-    try {
-      this.snapshot = localStorage.getItem(CATEGORIES_KEY);
-      this.items = readCategories(this.snapshot);
+    if (!this.categories.isBroken) {
       this.enableReordering();
-    } catch {
+    } else {
       manage.disabled = add.disabled = true;
       this.warning.textContent = '카테고리를 불러오지 못해 기본 목록만 표시합니다.';
       this.warning.hidden = false;
@@ -70,9 +68,7 @@ export class Categories {
       onChoose: () => { held = true; },
       onEnd: ({ oldIndex, newIndex }) => {
         if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return;
-        const next = [...this.items];
-        next.splice(newIndex, 0, ...next.splice(oldIndex, 1));
-        const error = this.persist(next);
+        const error = this.applyChange(this.categories.move(oldIndex, newIndex));
         if (error) {
           this.render(this.store.loadAll().records);
           this.warning.textContent = error;
@@ -83,25 +79,20 @@ export class Categories {
   }
 
   getColors(id: string): ColorPair {
-    return getCategoryColors(this.items.find((item) => item.id === id) ?? { icon: '⭐' });
+    return getCategoryColors(this.categories.items.find((item) => item.id === id) ?? { icon: '⭐' });
   }
 
   canSaveRecord(id: string): boolean {
-    if (!id.startsWith('custom-')) return true;
-    try {
-      return readCategories(localStorage.getItem(CATEGORIES_KEY)).some(item => item.id === id);
-    } catch {
-      return false;
-    }
+    return this.categories.canSaveRecord(id);
   }
 
   render(records: readonly ArchiveRecord[]): void {
     this.list.replaceChildren();
     document.querySelector('#archive-summary')!.textContent =
-      `카테고리 ${this.items.length}개  ·  기록 ${records.length.toLocaleString('ko-KR')}건`;
+      `카테고리 ${this.categories.items.length}개  ·  기록 ${records.length.toLocaleString('ko-KR')}건`;
     const counts = new Map<string, number>();
     for (const record of records) counts.set(record.categoryId, (counts.get(record.categoryId) ?? 0) + 1);
-    for (const item of this.items) {
+    for (const item of this.categories.items) {
       const row = document.createElement('li');
       const button = document.createElement('button');
       button.className = 'glass glass-card category-card';
@@ -124,40 +115,9 @@ export class Categories {
     }
   }
 
-  private saveItem(category: Category): string | undefined {
-    const { id, label } = category;
-    if (!label) {
-      return '이름을 입력해 주세요.';
-    }
-    if (this.items.some((item) => item.id !== id && item.label.toLowerCase() === label.toLowerCase())) {
-      return '이미 사용 중인 이름이에요.';
-    }
-    const exists = this.items.some((item) => item.id === id);
-    return this.persist(exists
-      ? this.items.map((item) => (item.id === id ? category : item))
-      : [...this.items, category]);
-  }
-
-  private removeItem({ id }: Category): string | undefined {
-    const { ok, records } = this.store.loadAll();
-    if (!id.startsWith('custom-') || !ok || records.some((record) => record.categoryId === id)) {
-      return '기록이 없는 사용자 카테고리만 삭제할 수 있어요.';
-    }
-    return this.persist(this.items.filter((item) => item.id !== id));
-  }
-
-  private persist(next: Category[]): string | undefined {
-    try {
-      if (localStorage.getItem(CATEGORIES_KEY) !== this.snapshot) {
-        return '다른 창에서 목록이 변경됐어요. 새로고침해 주세요.';
-      }
-      const raw = JSON.stringify(next);
-      localStorage.setItem(CATEGORIES_KEY, raw);
-      this.snapshot = raw;
-      this.items = next;
-    } catch {
-      return '카테고리를 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';
-    }
-    this.warning.hidden = true;
+  /** 저장했으면 앞서 띄운 경고를 지운다. */
+  private applyChange(error: string | undefined): string | undefined {
+    if (!error) this.warning.hidden = true;
+    return error;
   }
 }

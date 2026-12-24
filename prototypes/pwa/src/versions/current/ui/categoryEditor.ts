@@ -1,8 +1,8 @@
 /** 카테고리 추가·편집 시트: 이름, 아이콘, 아이콘 색, 배경. 고르는 동안 뒤의 홈 화면에 배경을 미리 보여 준다. */
-import { catalogs, categoryIcons } from '../services/categoryData';
-import { getCategoryColors, getHomePalette, getIconColor, iconColors } from '../services/backgroundData';
-import { createRecordId } from '../services/id';
-import type { Category } from '../types/record';
+import { catalogs, categoryIcons } from '../../../services/categoryData';
+import { getCategoryColors, getHomePalette, getIconColor, iconColors } from '../../../services/backgroundData';
+import { createRecordId } from '../../../services/id';
+import type { Category } from '../../../types/record';
 import { confirmAction } from './confirmDialog';
 import { requireElement } from './dom';
 import { addCategoryIcon, setIconColor } from './icons';

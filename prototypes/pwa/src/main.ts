@@ -1,19 +1,6 @@
-import './styles/index.css';
-import { LocalStorageRecordStore } from './services/recordStorage';
-import { App } from './ui/app';
-import { initGlassLens } from './ui/glassLens';
-import { initGlassPress } from './ui/glassPress';
-import { initHomeMenu } from './ui/homeMenu';
-import { initUiIcons } from './ui/icons';
-import { initLargeTitles } from './ui/navigation';
-import { initSettings } from './ui/settingsSheet';
-import { trackKeyboard } from './ui/sheetGestures';
+/** 고른 버전의 화면만 불러온다. */
+import { mountSwitcher } from './versions/switcher/switcher';
+import { getVersion } from './versions/switcher/versions';
 
-initUiIcons();
-new App(new LocalStorageRecordStore()).init();
-initHomeMenu();
-initSettings();
-initLargeTitles();
-initGlassPress();
-initGlassLens();
-trackKeyboard();
+const version = getVersion();
+void version.load().then(() => mountSwitcher(version));

@@ -21,22 +21,9 @@ function compareByRecent(
   return b.index - a.index;
 }
 
-/**
- * Returns records for a category sorted by recent date or rating.
- */
-export function getCategoryRecordsSorted(
-  records: readonly ArchiveRecord[],
-  categoryId: CategoryId,
-  sortOrder: SortOrder,
-): ArchiveRecord[] {
-  const indexed: { record: ArchiveRecord; index: number }[] = [];
-  for (let index = 0; index < records.length; index += 1) {
-    const record = records[index];
-    if (record.categoryId === categoryId) {
-      indexed.push({ record, index });
-    }
-  }
-
+/** 최근순은 감상 날짜순이고 날짜 없는 기록은 뒤에 온다. 점수나 날짜가 같으면 나중에 저장한 기록이 앞선다. */
+export function sortRecords(records: readonly ArchiveRecord[], sortOrder: SortOrder): ArchiveRecord[] {
+  const indexed = records.map((record, index) => ({ record, index }));
   indexed.sort((a, b) => {
     if (sortOrder === 'rating') {
       const ratingDiff = b.record.rating - a.record.rating;
@@ -46,6 +33,13 @@ export function getCategoryRecordsSorted(
     }
     return compareByRecent(a, b);
   });
-
   return indexed.map((entry) => entry.record);
+}
+
+export function getCategoryRecordsSorted(
+  records: readonly ArchiveRecord[],
+  categoryId: CategoryId,
+  sortOrder: SortOrder,
+): ArchiveRecord[] {
+  return sortRecords(records.filter((record) => record.categoryId === categoryId), sortOrder);
 }

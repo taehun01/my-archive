@@ -1,5 +1,5 @@
 /** 설정 시트: 홈 배경. 고르는 즉시 저장하고 뒤의 홈 화면에 보여 준다. */
-import { getHomePalette, saveHomePalette } from '../services/backgroundData';
+import { getHomePalette, saveHomePalette } from '../../../services/backgroundData';
 import { requireElement } from './dom';
 import { applyMesh } from './meshGradient';
 import { Modal } from './modal';

@@ -1,7 +1,8 @@
 /** 폼의 작품 제목 입력란과 작품 검색 결과. */
-import type { CategoryId } from '../../types/record';
-import type { MovieSearchResult } from '../../types/movie';
-import { catalogs } from '../../services/categoryData';
+import type { CategoryId } from '../../../../types/record';
+import type { MovieSearchResult } from '../../../../types/movie';
+import { catalogs } from '../../../../services/categoryData';
+import { MAX_QUERY_LENGTH, searchWorks } from '../../../../services/workSearch';
 import { requireElement, setError } from '../dom';
 import { setMoviePoster } from '../recordView';
 
@@ -9,6 +10,12 @@ interface TitleSearchHandlers {
   onInput(): void;
   onSelect(result: MovieSearchResult): void;
 }
+
+const failureMessages = {
+  unset: '작품 검색이 아직 설정되지 않았습니다. 입력한 제목으로 저장할 수 있어요.',
+  busy: '검색 요청이 많습니다. 잠시 후 다시 검색하거나 입력한 제목으로 저장해 주세요.',
+  failed: '작품을 검색하지 못했습니다. 다시 검색하거나 입력한 제목으로 저장해 주세요.',
+};
 
 export class TitleSearch {
   private readonly input = requireElement<HTMLInputElement>('title-input');
@@ -73,14 +80,13 @@ export class TitleSearch {
   }
 
   private async search(): Promise<void> {
-    const catalog = catalogs.get(this.categoryId);
-    if (!catalog) {
+    if (!catalogs.has(this.categoryId)) {
       this.input.blur();
       return;
     }
     this.resetSearch();
     const query = this.input.value.trim();
-    if (!query || query.length > 120) {
+    if (!query || query.length > MAX_QUERY_LENGTH) {
       this.setError(query ? '검색할 제목을 120자 이내로 입력해 주세요.' : '작품 제목을 입력해 주세요.');
       this.input.focus();
       return;
@@ -92,35 +98,15 @@ export class TitleSearch {
     this.request = request;
     this.status.textContent = '작품을 검색하는 중입니다.';
 
-    try {
-      const params = new URLSearchParams({ q: query });
-      const response = await fetch('/api/' + catalog + '/search?' + params, { signal: request.signal });
-      if (request.signal.aborted) {
-        return;
-      }
-      if (response.status === 503 || response.status === 429) {
-        this.status.textContent = response.status === 503
-          ? '작품 검색이 아직 설정되지 않았습니다. 입력한 제목으로 저장할 수 있어요.'
-          : '검색 요청이 많습니다. 잠시 후 다시 검색하거나 입력한 제목으로 저장해 주세요.';
-        return;
-      }
-      if (!response.ok) {
-        throw new Error('Movie search failed');
-      }
-
-      const { results } = await response.json() as { results: MovieSearchResult[] };
-      if (!request.signal.aborted) {
-        this.showResults(results);
-      }
-    } catch {
-      if (!request.signal.aborted) {
-        this.status.textContent =
-          '작품을 검색하지 못했습니다. 다시 검색하거나 입력한 제목으로 저장해 주세요.';
-      }
-    } finally {
-      if (this.request === request) {
-        this.request = null;
-      }
+    const outcome = await searchWorks(this.categoryId, query, request.signal);
+    if (outcome === null) {
+      return;
+    }
+    this.request = null;
+    if (outcome.status === 'ok') {
+      this.showResults(outcome.results);
+    } else {
+      this.status.textContent = failureMessages[outcome.status];
     }
   }
 

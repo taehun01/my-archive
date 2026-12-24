@@ -1,10 +1,10 @@
 /** 기록 추가·수정 시트: 입력란을 묶고, 검증한 값을 저장 요청으로 넘긴다. */
-import type { ArchiveRecord, CategoryId, NewRecordPayload } from '../../types/record';
-import { validateNewRecord } from '../../services/validation';
+import type { ArchiveRecord, CategoryId, NewRecordPayload } from '../../../../types/record';
+import { validateNewRecord } from '../../../../services/validation';
 import { confirmAction } from '../confirmDialog';
 import { requireElement, setError } from '../dom';
 import { Modal } from '../modal';
-import { getRecordPosterUrl } from '../recordView';
+import { getRecordPosterUrl } from '../../../../services/workDetails';
 import { enableDragToClose } from '../sheetGestures';
 import { DateField } from './dateField';
 import { PosterField } from './posterField';

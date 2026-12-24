@@ -1,5 +1,5 @@
 /** 폼의 작품 정보 입력란(장르, 상영시간, 저자 등). 작품을 선택했을 때만 보인다. */
-import type { MovieMetadata, MovieReference } from '../../types/movie';
+import type { MovieMetadata, MovieReference } from '../../../../types/movie';
 import {
   ALL_METADATA_FIELDS,
   type MetadataFieldName,
@@ -7,7 +7,7 @@ import {
   getMetadataFieldsFor,
   getOverviewHeading,
   getWorkDetails,
-} from '../../services/workDetails';
+} from '../../../../services/workDetails';
 import { requireElement, setError } from '../dom';
 
 interface WorkSelection {

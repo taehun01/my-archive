@@ -1,5 +1,5 @@
 /** 폼의 별점 선택. 같은 별을 다시 누르면 0점이 된다. */
-import type { Rating } from '../../types/record';
+import type { Rating } from '../../../../types/record';
 import { requireElement, setError } from '../dom';
 
 export class RatingField {

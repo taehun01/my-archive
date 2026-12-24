@@ -1,5 +1,5 @@
 /** 색 2개로 배경 조합을 만들거나 고치는 창. */
-import { type ColorPair, type Palette, removeCustomPalette, saveCustomPalette } from '../services/backgroundData';
+import { type ColorPair, type Palette, removeCustomPalette, saveCustomPalette } from '../../../services/backgroundData';
 import { confirmAction } from './confirmDialog';
 import { requireElement } from './dom';
 import { applyMesh } from './meshGradient';

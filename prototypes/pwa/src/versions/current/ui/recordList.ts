@@ -1,11 +1,11 @@
 /** 카테고리 기록 목록 화면: 정렬, 빈 목록, 기록 카드, 포스터 지연 로딩. */
-import type { ArchiveRecord, CategoryId, SortOrder } from '../types/record';
-import type { MediaType, MovieReference } from '../types/movie';
-import { getCategoryRecordsSorted } from '../services/recordSort';
-import { getDetailEndpoint, getWorkDetails } from '../services/workDetails';
+import type { ArchiveRecord, CategoryId, SortOrder } from '../../../types/record';
+import type { MediaType, MovieReference } from '../../../types/movie';
+import { getCategoryRecordsSorted } from '../../../services/recordSort';
+import { getDetailEndpoint, getRecordPosterUrl, getWorkDetails } from '../../../services/workDetails';
 import { requireElement } from './dom';
 import { createUiIcon } from './icons';
-import { buildRecordMeta, getRecordPosterUrl, setMoviePoster, setRecordTitle } from './recordView';
+import { buildRecordMeta, setMoviePoster, setRecordTitle } from './recordView';
 
 /** 상세 화면에 열린 기록과, 돌아갈 목록 카드. 수정 직후에는 카드 요소가 null이다. */
 export interface OpenRecord {

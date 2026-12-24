@@ -1,4 +1,4 @@
-import { isValidCustomPosterUrl } from '../../types/movie';
+import { isValidCustomPosterUrl } from '../types/movie';
 
 /** 사진을 360×540 안으로 줄여 저장 가능한 크기의 data URL로 바꾼다. */
 export async function resizeImageFileToDataUrl(file: File): Promise<string> {

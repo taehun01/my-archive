@@ -1,4 +1,5 @@
 /** 작품 유형별 정보 항목과 상세 정보 요청. */
+import type { ArchiveRecord } from '../types/record';
 import type { MediaType, MovieDetails, MovieMetadata, MovieReference } from '../types/movie';
 
 export const ALL_METADATA_FIELDS = [
@@ -57,6 +58,42 @@ export function mergeMetadata(
   return Object.fromEntries(
     ALL_METADATA_FIELDS.map((field) => [field, saved?.[field] === undefined ? details[field] : saved[field]]),
   );
+}
+
+/** 상세 화면에 보여 줄 [이름, 값] 목록. 값이 없는 항목도 들어 있다. */
+export function getWorkFacts(metadata?: Partial<MovieMetadata>, mediaType?: MediaType): [string, string | undefined][] {
+  if (mediaType === 'book') {
+    return [
+      ['저자', metadata?.authors?.join(', ')],
+      ['출판사', metadata?.publisher],
+      ['번역', metadata?.translators?.join(', ')],
+    ];
+  }
+  if (mediaType === 'game') {
+    return [
+      ['장르', metadata?.genres?.join(', ')],
+      ['개발사', metadata?.developers?.join(', ')],
+      ['배급사', metadata?.publishers?.join(', ')],
+    ];
+  }
+  return [
+    ['장르', metadata?.genres?.join(', ')],
+    [mediaType === 'tv' ? '회당 시간' : '상영시간', metadata?.runtime ? metadata.runtime + '분' : ''],
+    ['감독', metadata?.directors?.join(', ')],
+    ['주요 출연진', metadata?.cast?.join(', ')],
+  ];
+}
+
+/** null은 사용자가 포스터를 뺀 것이고, undefined는 아직 확인하지 않은 것이다. */
+export function getRecordPosterUrl(record: ArchiveRecord): string | null | undefined {
+  return record.posterUrl !== undefined ? record.posterUrl : record.movie?.posterUrl;
+}
+
+/** 저장하지 않은 작품 정보가 있고 서버에서 불러올 수 있는지. */
+export function hasMissingDetails({ movie, movieMetadata }: ArchiveRecord): boolean {
+  return movie !== undefined
+    && getDetailEndpoint(movie) !== null
+    && getMetadataFieldsFor(movie.mediaType).some((field) => movieMetadata?.[field] === undefined);
 }
 
 const cache = new Map<string, Promise<MovieDetails>>();

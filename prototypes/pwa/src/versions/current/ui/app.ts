@@ -1,6 +1,6 @@
 /** 화면들을 연결하고, 기록 저장·삭제 뒤 어느 화면으로 갈지 정한다. */
-import type { ArchiveRecord, CategoryId, NewRecordPayload } from '../types/record';
-import type { RecordStore } from '../services/recordStorage';
+import type { ArchiveRecord, CategoryId, NewRecordPayload } from '../../../types/record';
+import type { RecordStore } from '../../../services/recordStorage';
 import { Categories } from './categories';
 import { requireElement, setError } from './dom';
 import { RecordForm } from './form/recordForm';

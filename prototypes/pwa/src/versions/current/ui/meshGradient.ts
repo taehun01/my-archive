@@ -1,5 +1,5 @@
 /** 고른 색을 흰 글자가 읽히는 밝기로 바꿔 메시 그라데이션 변수로 넣는다. 모양은 background.css에 있다. */
-import type { ColorPair } from '../services/backgroundData';
+import type { ColorPair } from '../../../services/backgroundData';
 
 const toLinear = (value: number): number => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
 const toGamma = (value: number): number => (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);

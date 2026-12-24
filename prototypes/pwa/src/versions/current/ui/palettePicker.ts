@@ -1,5 +1,5 @@
 /** 배경 조합 고르기: 추천 조합, 직접 만든 조합, 새로 만들기. 설정 시트와 카테고리 편집 시트가 함께 쓴다. */
-import { type ColorPair, getCustomPalettes, type Palette, presetPalettes } from '../services/backgroundData';
+import { type ColorPair, getCustomPalettes, type Palette, presetPalettes } from '../../../services/backgroundData';
 import { createUiIcon } from './icons';
 import { createSwatch } from './meshGradient';
 import { editPalette } from './paletteEditor';

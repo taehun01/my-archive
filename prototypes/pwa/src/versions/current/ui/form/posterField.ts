@@ -1,7 +1,7 @@
 /** 폼의 이미지 선택: 기기 사진 선택, 끌어다 놓기, 작품 포스터 표시. */
 import { requireElement, setError } from '../dom';
 import { setMoviePoster } from '../recordView';
-import { resizeImageFileToDataUrl } from './resizeImage';
+import { resizeImageFileToDataUrl } from '../../../../services/resizeImage';
 
 const DEFAULT_HINT = '기기의 사진을 선택하거나 끌어다 놓으세요.';
 
