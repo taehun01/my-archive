@@ -6,7 +6,8 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#eef3fb" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -20,99 +21,51 @@
   <body>
     <div id="app" class="app-shell">
       <section id="home-view" class="view" aria-labelledby="home-heading">
-        <header class="app-header home-header">
-          <div class="header-inner">
-            <div class="archive-brand" aria-hidden="true">MY ARCHIVE</div>
-            <h1 id="home-heading" class="app-title">내 기록</h1>
-            <p class="app-subtitle">카테고리를 골라 작품을 기록하세요.</p>
-            <p id="archive-summary"></p>
+        <div class="mesh view-backdrop" aria-hidden="true"></div>
+        <header class="top-bar">
+          <span></span>
+          <p class="top-bar-title" aria-hidden="true">내 기록</p>
+          <div class="top-bar-trailing">
+            <button type="button" id="home-menu-btn" class="glass glass-press glass-lens icon-btn" aria-label="메뉴" aria-expanded="false">
+              <i data-ui-icon="more"></i>
+            </button>
+            <button type="button" id="finish-managing" class="glass glass-press glass-lens glass-prominent icon-btn" aria-label="카테고리 편집 완료" hidden>
+              <i data-ui-icon="check"></i>
+            </button>
           </div>
         </header>
+        <div id="home-menu" class="glass glass-panel" popover aria-label="메뉴">
+          <div class="menu-items">
+            <button type="button" id="add-category"><i data-ui-icon="plus"></i>카테고리 추가</button>
+            <button type="button" id="manage-categories"><i data-ui-icon="edit"></i>카테고리 편집</button>
+            <button type="button" id="open-settings"><i data-ui-icon="settings"></i>설정</button>
+          </div>
+        </div>
 
         <main class="view-main">
+          <h1 id="home-heading" class="large-title">내 기록</h1>
+          <p id="archive-summary"></p>
           <p id="home-storage-warning" class="banner-error" role="alert" hidden></p>
-
-          <div class="category-tools">
-            <h2>카테고리</h2>
-            <button class="ghost-btn" id="manage-categories" type="button" aria-pressed="false">편집</button>
-            <button class="secondary-btn compact-btn" id="add-category" type="button">＋ 카테고리 추가</button>
-          </div>
           <p id="category-warning" class="banner-error" role="alert" hidden></p>
           <ul id="categories" class="category-list" aria-label="카테고리 목록"></ul>
-          <dialog id="category-dialog" aria-labelledby="category-heading">
-            <form id="category-form">
-              <h2 id="category-heading"></h2>
-              <label for="category-name" class="field-label">이름</label>
-              <input id="category-name" class="text-input" required maxlength="24" autocomplete="off" />
-              <fieldset><legend>아이콘</legend><div id="category-icons"></div></fieldset>
-              <p id="category-hint" class="field-hint"></p>
-              <p id="category-error" class="field-error" role="alert"></p>
-              <div class="category-actions">
-                <button id="remove-category" type="button" class="danger-btn">삭제</button>
-                <button id="cancel-category" type="button" class="secondary-btn">취소</button>
-                <button type="submit" class="primary-btn">저장</button>
-              </div>
-            </form>
-          </dialog>
-
-          <footer class="app-info" aria-labelledby="app-info-heading">
-            <h2 id="app-info-heading">앱 정보</h2>
-            <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
-              <img src="./icons/tmdb-logo.svg" alt="TMDB" width="52" height="38" />
-            </a>
-            <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-          </footer>
         </main>
       </section>
 
       <section id="movie-list-view" class="view" aria-labelledby="movie-list-heading" hidden>
-        <header class="app-header top-bar">
-          <div class="top-bar-inner">
-            <button
-              type="button"
-              id="back-to-home-btn"
-              class="ghost-btn back-btn"
-              aria-label="홈으로 돌아가기"
-            >
-              <span aria-hidden="true">←</span>
-              <span>홈</span>
-            </button>
-            <h1 id="movie-list-heading" class="top-bar-title">영화</h1>
-            <button
-              type="button"
-              id="open-add-form-btn"
-              class="primary-btn compact-btn"
-            >
-              기록 추가
-            </button>
-          </div>
+        <div class="mesh view-backdrop" aria-hidden="true"></div>
+        <header class="top-bar">
+          <button type="button" id="back-to-home-btn" class="glass glass-press glass-lens icon-btn" aria-label="홈으로 돌아가기">
+            <i data-ui-icon="back"></i>
+          </button>
+          <p id="movie-list-bar-title" class="top-bar-title" aria-hidden="true">영화</p>
+          <span></span>
         </header>
 
-        <main class="view-main">
+        <main class="view-main list-main">
+          <h1 id="movie-list-heading" class="large-title">영화</h1>
           <p id="list-storage-warning" class="banner-error" role="alert" hidden></p>
 
-          <div id="list-toolbar" class="list-toolbar" hidden>
-            <div class="sort-segmented" role="group" aria-label="정렬 기준">
-              <button
-                type="button"
-                id="sort-recent-btn"
-                class="sort-btn is-active"
-                aria-pressed="true"
-              >
-                최근순
-              </button>
-              <button
-                type="button"
-                id="sort-rating-btn"
-                class="sort-btn"
-                aria-pressed="false"
-              >
-                평점순
-              </button>
-            </div>
-          </div>
-
-          <div id="empty-state" class="empty-state" hidden>
+          <div id="empty-state" class="glass glass-card empty-state" hidden>
             <p class="empty-title">아직 기록이 없어요.</p>
             <p class="empty-description">작품 제목과 별점을 첫 기록으로 남겨 보세요.</p>
             <button
@@ -124,70 +77,62 @@
             </button>
           </div>
 
-          <ul id="record-list" class="record-list" aria-label="기록 목록"></ul>
+          <ul id="record-list" class="glass glass-card record-list" aria-label="기록 목록"></ul>
         </main>
+
+        <div class="bottom-bar">
+          <div id="sort-control" class="glass glass-press glass-lens sort-segmented" role="group" aria-label="정렬 기준">
+            <button type="button" id="sort-recent-btn" class="sort-btn is-active" aria-pressed="true">최근순</button>
+            <button type="button" id="sort-rating-btn" class="sort-btn" aria-pressed="false">평점순</button>
+          </div>
+          <button type="button" id="open-add-form-btn" class="glass glass-press glass-lens glass-prominent icon-btn" aria-label="기록 추가">
+            <i data-ui-icon="plus"></i>
+          </button>
+        </div>
       </section>
 
       <section id="record-detail-view" class="view" aria-labelledby="record-detail-title" hidden>
-        <header class="app-header top-bar">
-          <div class="top-bar-inner">
-            <button type="button" id="back-to-list-btn" class="ghost-btn back-btn" aria-label="기록 목록으로 돌아가기">
-              <span aria-hidden="true">←</span>
-              <span>목록</span>
-            </button>
-            <p class="top-bar-title">감상 기록</p>
-            <span class="top-bar-spacer" aria-hidden="true"></span>
+        <div class="mesh view-backdrop" aria-hidden="true"></div>
+        <div id="record-detail-backdrop" class="poster-backdrop" aria-hidden="true"></div>
+        <header class="top-bar">
+          <button type="button" id="back-to-list-btn" class="glass glass-press glass-lens icon-btn" aria-label="기록 목록으로 돌아가기">
+            <i data-ui-icon="back"></i>
+          </button>
+          <p id="record-detail-bar-title" class="top-bar-title" aria-hidden="true"></p>
+          <div id="record-detail-actions" class="glass glass-press glass-lens icon-group">
+            <button type="button" id="edit-record-btn" class="icon-btn" aria-label="기록 수정"><i data-ui-icon="edit"></i></button>
+            <button type="button" id="delete-record-btn" class="icon-btn" aria-label="기록 삭제"><i data-ui-icon="trash"></i></button>
           </div>
         </header>
 
         <main class="view-main record-detail-main">
           <div class="record-detail-summary">
             <span id="record-detail-poster" class="movie-poster" aria-hidden="true"></span>
-            <div class="record-detail-summary-text">
-              <h1 id="record-detail-title" tabindex="-1"></h1>
-              <div id="record-detail-personal"></div>
-            </div>
-          </div>
-          <div class="record-detail-actions">
-            <button type="button" id="edit-record-btn" class="secondary-btn">수정</button>
-            <button type="button" id="delete-record-btn" class="danger-btn">삭제</button>
-          </div>
-          <div id="delete-confirm-box" class="delete-confirm-box" hidden>
-            <p class="delete-confirm-text">이 기록을 삭제할까요?</p>
-            <div class="delete-confirm-actions">
-              <button type="button" id="cancel-delete-btn" class="secondary-btn">취소</button>
-              <button type="button" id="confirm-delete-btn" class="danger-solid-btn">삭제</button>
-            </div>
+            <h1 id="record-detail-title" class="large-title" tabindex="-1"></h1>
+            <div id="record-detail-personal"></div>
           </div>
           <p id="detail-error" class="banner-error" role="alert" hidden></p>
           <p id="record-detail-status" class="field-hint movie-status" role="status"></p>
           <button type="button" id="retry-record-detail-btn" class="secondary-btn" hidden>다시 시도</button>
-          <dl id="record-detail-facts" class="record-detail-facts" hidden></dl>
-          <section id="record-detail-overview" class="record-detail-overview" aria-labelledby="record-overview-heading" hidden>
+          <dl id="record-detail-facts" class="glass glass-card record-detail-facts" hidden></dl>
+          <section id="record-detail-overview" class="glass glass-card record-detail-overview" aria-labelledby="record-overview-heading" hidden>
             <h2 id="record-overview-heading">줄거리</h2>
             <p id="record-overview-text"></p>
           </section>
         </main>
       </section>
 
-      <section id="record-form-view" class="view" aria-labelledby="record-form-heading" hidden>
-        <header class="app-header top-bar">
-          <div class="top-bar-inner">
-            <button
-              type="button"
-              id="cancel-form-btn"
-              class="ghost-btn back-btn"
-              aria-label="기록 목록으로 돌아가기"
-            >
-              <span aria-hidden="true">←</span>
-              <span>목록</span>
+      <dialog id="record-form-sheet" class="sheet" aria-labelledby="record-form-heading">
+        <div id="record-form-scroll" class="sheet-scroll">
+          <header id="record-form-header" class="top-bar sheet-header">
+            <button type="button" id="cancel-form-btn" class="glass glass-press glass-lens icon-btn" aria-label="닫기">
+              <i data-ui-icon="close"></i>
             </button>
             <h1 id="record-form-heading" class="top-bar-title">기록 추가</h1>
-            <span class="top-bar-spacer" aria-hidden="true"></span>
-          </div>
-        </header>
-
-        <main class="view-main form-main">
+            <button type="submit" form="record-form" id="save-record-btn" class="glass glass-press glass-lens glass-prominent icon-btn" aria-label="저장">
+              <i data-ui-icon="check"></i>
+            </button>
+          </header>
           <form id="record-form" class="record-form" novalidate>
             <div class="form-field">
               <label for="title-input" class="field-label">
@@ -217,7 +162,7 @@
               </div>
               <p id="title-error" class="field-error" role="alert" hidden></p>
               <p id="movie-search-status" class="field-hint movie-status" role="status"></p>
-              <ul id="movie-search-results" class="movie-search-results" aria-label="작품 검색 결과" hidden></ul>
+              <ul id="movie-search-results" class="glass glass-card movie-search-results" aria-label="작품 검색 결과" hidden></ul>
             </div>
 
             <fieldset class="form-field">
@@ -225,7 +170,7 @@
                 <span>이미지</span>
                 <span class="badge badge-optional">선택</span>
               </legend>
-              <div id="poster-picker" class="poster-picker">
+              <div id="poster-picker" class="glass glass-card poster-picker">
                 <input
                   id="poster-file-input"
                   type="file"
@@ -274,7 +219,7 @@
 
               <div
                 id="rating-group"
-                class="star-picker"
+                class="glass glass-card star-picker"
                 role="radiogroup"
                 aria-label="별점 0점에서 5점"
                 aria-describedby="rating-error"
@@ -407,7 +352,7 @@
               <p id="watched-date-error" class="field-error" role="alert" hidden></p>
             </fieldset>
 
-            <fieldset id="movie-metadata-fields" class="form-field movie-metadata-fields" hidden>
+            <fieldset id="movie-metadata-fields" class="glass glass-card form-field movie-metadata-fields" hidden>
               <legend class="field-label">작품 정보</legend>
               <p id="movie-metadata-status" class="field-hint movie-status" role="status"></p>
               <button type="button" id="retry-movie-metadata-btn" class="secondary-btn" hidden>작품 정보 다시 불러오기</button>
@@ -466,15 +411,92 @@
             </fieldset>
 
             <p id="form-error" class="banner-error" role="alert" hidden></p>
-
-            <div class="form-actions">
-              <button type="submit" id="save-record-btn" class="primary-btn submit-btn">
-                저장
-              </button>
-            </div>
           </form>
-        </main>
-      </section>
+        </div>
+      </dialog>
+
+      <dialog id="category-dialog" class="sheet sheet-compact" aria-labelledby="category-heading">
+        <form id="category-form" class="sheet-scroll" novalidate>
+          <header id="category-header" class="top-bar sheet-header">
+            <button type="button" id="cancel-category" class="glass glass-press glass-lens icon-btn" aria-label="닫기">
+              <i data-ui-icon="close"></i>
+            </button>
+            <h2 id="category-heading" class="top-bar-title"></h2>
+            <button type="submit" id="save-category" class="glass glass-press glass-lens glass-prominent icon-btn" aria-label="저장">
+              <i data-ui-icon="check"></i>
+            </button>
+          </header>
+          <div class="sheet-fields">
+            <div class="form-field">
+              <label for="category-name" class="field-label">이름</label>
+              <input id="category-name" class="text-input" maxlength="24" autocomplete="off" />
+              <p id="category-error" class="field-error" role="alert"></p>
+              <p id="category-hint" class="field-hint"></p>
+            </div>
+            <fieldset class="form-field"><legend class="field-label">아이콘</legend><div id="category-icons" class="icon-choices"></div></fieldset>
+            <fieldset class="form-field"><legend class="field-label">아이콘 색</legend><div id="category-colors" class="color-choices"></div></fieldset>
+            <fieldset class="form-field"><legend class="field-label">목록 배경</legend><div id="category-palettes" class="palette-grid"></div></fieldset>
+            <button id="remove-category" type="button" class="danger-btn">카테고리 삭제</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="settings-sheet" class="sheet sheet-compact" aria-labelledby="settings-heading">
+        <div class="sheet-scroll">
+          <header id="settings-header" class="top-bar sheet-header">
+            <button type="button" id="close-settings" class="glass glass-press glass-lens icon-btn" aria-label="닫기">
+              <i data-ui-icon="close"></i>
+            </button>
+            <h2 id="settings-heading" class="top-bar-title">설정</h2>
+            <span></span>
+          </header>
+          <div class="sheet-fields">
+            <fieldset class="form-field">
+              <legend class="field-label">홈 배경</legend>
+              <div id="home-palettes" class="palette-grid"></div>
+              <p id="settings-error" class="field-error" role="alert"></p>
+              <p class="field-hint">카테고리 목록의 배경은 카테고리 편집에서 바꿀 수 있어요.</p>
+            </fieldset>
+            <section class="form-field" aria-labelledby="app-info-heading">
+              <h3 id="app-info-heading" class="field-label">앱 정보</h3>
+              <div class="app-info">
+                <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+                  <img src="./icons/tmdb-logo.svg" alt="TMDB" width="52" height="38" />
+                </a>
+                <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="palette-dialog" class="glass glass-panel dialog-card" aria-labelledby="palette-heading">
+        <form id="palette-form">
+          <h2 id="palette-heading"></h2>
+          <div id="palette-preview" class="mesh" aria-hidden="true"></div>
+          <div id="palette-colors">
+            <input id="palette-color-1" type="color" aria-label="첫 번째 색" />
+            <input id="palette-color-2" type="color" aria-label="두 번째 색" />
+          </div>
+          <p id="palette-error" class="field-error" role="alert"></p>
+          <div class="dialog-actions">
+            <button type="button" id="cancel-palette" class="secondary-btn">취소</button>
+            <button type="submit" class="primary-btn">저장</button>
+          </div>
+          <button type="button" id="remove-palette" class="danger-btn">조합 삭제</button>
+        </form>
+      </dialog>
+
+      <dialog id="confirm-dialog" class="glass glass-panel dialog-card" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <div>
+          <h2 id="confirm-title"></h2>
+          <p id="confirm-message"></p>
+          <div class="dialog-actions">
+            <button type="button" id="confirm-cancel-btn" class="secondary-btn">취소</button>
+            <button type="button" id="confirm-action-btn" class="danger-solid-btn">삭제</button>
+          </div>
+        </div>
+      </dialog>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

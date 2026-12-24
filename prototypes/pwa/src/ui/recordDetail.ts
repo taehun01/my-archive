@@ -8,13 +8,16 @@ import {
   getWorkDetails,
   mergeMetadata,
 } from '../services/workDetails';
-import { requireElement, setError, showView } from './dom';
+import { confirmAction } from './confirmDialog';
+import { requireElement, setError } from './dom';
+import { showView } from './navigation';
 import type { OpenRecord } from './recordList';
 import { buildRecordMeta, getRecordPosterUrl, setMoviePoster, setRecordTitle } from './recordView';
 
 interface RecordDetailHandlers {
   onBack(closed: OpenRecord | null): void;
-  onEdit(record: ArchiveRecord): void;
+  /** source는 수정 시트가 커져 나올 버튼이다. */
+  onEdit(record: ArchiveRecord, source: HTMLElement): void;
   /** 삭제하지 못하면 표시할 오류 문구를 돌려준다. */
   onDelete(record: ArchiveRecord): string | null;
 }
@@ -44,10 +47,11 @@ function getFacts(metadata?: Partial<MovieMetadata>, mediaType?: MediaType): [st
 
 export class RecordDetail {
   private readonly poster = requireElement('record-detail-poster');
+  private readonly backdrop = requireElement('record-detail-backdrop');
   private readonly title = requireElement('record-detail-title');
+  private readonly barTitle = requireElement('record-detail-bar-title');
   private readonly personal = requireElement('record-detail-personal');
   private readonly deleteBtn = requireElement('delete-record-btn');
-  private readonly confirmBox = requireElement('delete-confirm-box');
   private readonly error = requireElement('detail-error');
   private readonly status = requireElement('record-detail-status');
   private readonly retryBtn = requireElement('retry-record-detail-btn');
@@ -58,39 +62,18 @@ export class RecordDetail {
   private current: OpenRecord | null = null;
 
   constructor(handlers: RecordDetailHandlers) {
-    const confirmBtn = requireElement('confirm-delete-btn');
-
+    const editBtn = requireElement('edit-record-btn');
     requireElement('back-to-list-btn').addEventListener('click', () => {
       const closed = this.current;
       this.current = null;
       handlers.onBack(closed);
     });
-    requireElement('edit-record-btn').addEventListener('click', () => {
+    editBtn.addEventListener('click', () => {
       if (this.current) {
-        handlers.onEdit(this.current.record);
+        handlers.onEdit(this.current.record, editBtn);
       }
     });
-    this.deleteBtn.addEventListener('click', () => {
-      setError(this.error, null);
-      this.confirmBox.hidden = false;
-      confirmBtn.focus();
-    });
-    requireElement('cancel-delete-btn').addEventListener('click', () => {
-      this.confirmBox.hidden = true;
-      this.deleteBtn.focus();
-    });
-    confirmBtn.addEventListener('click', () => {
-      if (!this.current) {
-        return;
-      }
-      const error = handlers.onDelete(this.current.record);
-      if (error !== null) {
-        setError(this.error, error);
-        this.confirmBox.hidden = true;
-        return;
-      }
-      this.current = null;
-    });
+    this.deleteBtn.addEventListener('click', () => void this.confirmDelete(handlers));
     this.retryBtn.addEventListener('click', () => {
       if (this.current?.record.movie) {
         void this.loadDetails(this.current, this.current.record.movie);
@@ -107,16 +90,15 @@ export class RecordDetail {
     const { record, poster } = openRecord;
     const posterUrl = poster?.querySelector('img')?.getAttribute('src') ?? getRecordPosterUrl(record);
     setRecordTitle(this.title, record.title, record.movie?.releaseYear);
-    setMoviePoster(this.poster, posterUrl);
+    this.barTitle.textContent = record.title;
+    this.setPoster(posterUrl);
     this.poster.hidden = !posterUrl && record.movie === undefined;
     this.personal.replaceChildren(buildRecordMeta(record, true));
-    this.confirmBox.hidden = true;
     setError(this.error, null);
     this.status.textContent = '';
     this.retryBtn.hidden = true;
     this.renderMetadata(record.movieMetadata, record.movie?.mediaType);
-    showView('detail');
-    this.title.focus({ preventScroll: true });
+    void showView('detail').then(() => this.title.focus({ preventScroll: true }));
 
     if (
       record.movie
@@ -125,6 +107,34 @@ export class RecordDetail {
     ) {
       void this.loadDetails(openRecord, record.movie);
     }
+  }
+
+  private setPoster(url: string | null | undefined): void {
+    setMoviePoster(this.poster, url);
+    setMoviePoster(this.backdrop, url);
+  }
+
+  private async confirmDelete(handlers: RecordDetailHandlers): Promise<void> {
+    const openRecord = this.current;
+    if (!openRecord) {
+      return;
+    }
+    setError(this.error, null);
+    const confirmed = await confirmAction({
+      title: '이 기록을 삭제할까요?',
+      message: '삭제한 기록은 되돌릴 수 없어요.',
+      action: '삭제',
+      source: this.deleteBtn,
+    });
+    if (!confirmed) {
+      return;
+    }
+    const error = handlers.onDelete(openRecord.record);
+    if (error !== null) {
+      setError(this.error, error);
+      return;
+    }
+    this.current = null;
   }
 
   private async loadDetails(openRecord: OpenRecord, reference: MovieReference): Promise<void> {
@@ -139,7 +149,7 @@ export class RecordDetail {
       const releaseYear = reference.releaseYear ?? details.releaseYear;
       const posterUrl = getRecordPosterUrl(record) ?? details.posterUrl;
       setRecordTitle(this.title, record.title, releaseYear);
-      setMoviePoster(this.poster, posterUrl);
+      this.setPoster(posterUrl);
       if (title) {
         setRecordTitle(title, record.title, releaseYear);
       }

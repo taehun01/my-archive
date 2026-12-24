@@ -23,17 +23,3 @@ export function setError(
     }
   }
 }
-
-const viewIds = {
-  home: 'home-view',
-  list: 'movie-list-view',
-  detail: 'record-detail-view',
-  form: 'record-form-view',
-} as const;
-
-export function showView(view: keyof typeof viewIds): void {
-  for (const [name, id] of Object.entries(viewIds)) {
-    requireElement(id).hidden = name !== view;
-  }
-  window.scrollTo(0, 0);
-}

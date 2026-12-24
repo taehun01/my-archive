@@ -24,10 +24,20 @@
 | 고칠 내용 | 파일 |
 | --- | --- |
 | 화면 연결, 저장·삭제 뒤 이동 | `src/ui/app.ts` |
-| 화면 전환, 요소 찾기, 오류 표시 | `src/ui/dom.ts` |
-| 홈의 카테고리 목록·편집·순서 변경 | `src/ui/categories.ts` |
+| 요소 찾기, 오류 표시 | `src/ui/dom.ts` |
+| 화면 전환, 상단의 작은 제목 | `src/ui/navigation.ts` |
+| 창·시트 여닫기와 버튼에서 커지는 움직임 | `src/ui/modal.ts` (끌어내려 닫기·키보드 여백 `sheetGestures.ts`, 확인 창 `confirmDialog.ts`) |
+| 유리 버튼 누름 반응, PC 전용 굴절 | `src/ui/glassPress.ts`, `src/ui/glassLens.ts` |
+| 홈의 ··· 메뉴 | `src/ui/homeMenu.ts` |
+| 설정 시트(홈 배경, 앱 정보) | `src/ui/settingsSheet.ts` |
+| 상태 막대 색 | `src/ui/statusBar.ts` |
+| 홈의 카테고리 목록·순서 변경 | `src/ui/categories.ts` |
+| 카테고리 추가·편집 시트 | `src/ui/categoryEditor.ts` |
+| 배경 조합 고르기·만들기 | `src/ui/palettePicker.ts`, `src/ui/paletteEditor.ts` |
+| 추천 조합·아이콘 색 목록, 배경 저장 | `src/services/backgroundData.ts` |
+| 배경 색의 밝기·채도 조절 | `src/ui/meshGradient.ts` (모양 `src/styles/background.css`) |
 | 카테고리 기본값, 카테고리별 검색 API | `src/services/categoryData.ts` |
-| 카테고리 아이콘, 테마 초기화 | `src/ui/themes.ts` |
+| 카테고리·버튼 아이콘 | `src/ui/icons.ts` |
 | 기록 목록, 정렬 버튼 | `src/ui/recordList.ts` (정렬 규칙 `src/services/recordSort.ts`) |
 | 기록 상세, 삭제 확인 | `src/ui/recordDetail.ts` |
 | 포스터·제목·별점 표시 (여러 화면 공통) | `src/ui/recordView.ts` |
@@ -38,7 +48,7 @@
 | 데이터 형태 | `src/types/record.ts`, `src/types/movie.ts` |
 | 작품 검색 API | `server/movieApi.ts`(경로), `tmdb.ts`, `kakao.ts`, `steam.ts`, `shared.ts` |
 | 화면 구조 | `index.html` |
-| 스타일 | `src/styles/`의 `tokens`(변수), `base`, `components`(공통), `home`, `record-list`, `record-detail`, `record-form` |
+| 스타일 | `src/styles/`의 `tokens`(변수), `base`, `glass`(유리 재질), `components`(공통), `background`(배경·조합 고르기), `modal`(창·시트·메뉴), `home`, `record-list`, `record-detail`, `record-form` |
 
 `Movie*` 타입과 `movie` 필드는 이름과 달리 드라마·책·게임에도 쓴다. 저장된 기록과 이어지므로 필드 이름을 바꾸지 않는다.
 
@@ -52,6 +62,7 @@
 - 화면 요소는 쓰는 클래스 안에서 `requireElement`로 찾는다. 화면끼리는 직접 부르지 않고 `app.ts`에서 콜백으로 잇는다.
 - 같은 코드를 다시 쓰기 전에 `dom.ts`, `recordView.ts`, `components.css`, `server/shared.ts`를 확인한다.
 - 스타일은 기존 규칙을 고친다. 뒤에서 덮어쓰는 규칙을 새로 쌓지 않는다. 한 화면에서만 쓰면 그 화면의 CSS에, 여러 화면에서 쓰면 `components.css`에 둔다.
+- 화면 요소는 모두 유리로 만든다. 떠 있는 버튼·바·창은 `.glass`, 카드는 `.glass.glass-card`, 입력란과 일반 버튼은 `--glass-edge`를 쓴다. 화면은 어두운 모드만 지원한다.
 - 쓰지 않는 코드와 백업 파일은 남기지 않는다. 필요하면 Git 기록에서 찾는다. 예전 테마 5종은 커밋 `ae62e11`의 `prototypes/pwa/theme-archive/`에 있다.
 - 파일을 추가하거나 옮기거나 지우면 이 문서의 코드 지도도 함께 고친다.
 

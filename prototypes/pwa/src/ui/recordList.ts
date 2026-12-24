@@ -4,6 +4,7 @@ import type { MediaType, MovieReference } from '../types/movie';
 import { getCategoryRecordsSorted } from '../services/recordSort';
 import { getDetailEndpoint, getWorkDetails } from '../services/workDetails';
 import { requireElement } from './dom';
+import { createUiIcon } from './icons';
 import { buildRecordMeta, getRecordPosterUrl, setMoviePoster, setRecordTitle } from './recordView';
 
 /** 상세 화면에 열린 기록과, 돌아갈 목록 카드. 수정 직후에는 카드 요소가 null이다. */
@@ -16,7 +17,7 @@ export interface OpenRecord {
 }
 
 export class RecordList {
-  private readonly toolbar = requireElement('list-toolbar');
+  private readonly toolbar = requireElement('sort-control');
   private readonly recentBtn = requireElement('sort-recent-btn');
   private readonly ratingBtn = requireElement('sort-rating-btn');
   private readonly emptyState = requireElement('empty-state');
@@ -108,11 +109,7 @@ export class RecordList {
     setRecordTitle(title, record.title, record.movie?.releaseYear);
     text.append(title, buildRecordMeta(record));
 
-    const chevron = document.createElement('span');
-    chevron.className = 'record-card-chevron';
-    chevron.setAttribute('aria-hidden', 'true');
-    chevron.textContent = '›';
-    button.append(poster, text, chevron);
+    button.append(poster, text, createUiIcon('forward'));
     button.addEventListener('click', () => {
       this.onOpen({ record, button, poster, title, scrollY: window.scrollY });
     });

@@ -2,8 +2,10 @@
 import type { ArchiveRecord, CategoryId, NewRecordPayload } from '../types/record';
 import type { RecordStore } from '../services/recordStorage';
 import { Categories } from './categories';
-import { requireElement, setError, showView } from './dom';
+import { requireElement, setError } from './dom';
 import { RecordForm } from './form/recordForm';
+import { applyMesh } from './meshGradient';
+import { showView } from './navigation';
 import { RecordDetail } from './recordDetail';
 import { RecordList } from './recordList';
 
@@ -13,17 +15,13 @@ export class App {
   private readonly list = new RecordList((openRecord) => this.detail.open(openRecord));
   private readonly detail = new RecordDetail({
     onBack: (closed) => {
-      showView('list');
-      if (closed) {
-        window.scrollTo(0, closed.scrollY);
-        closed.button?.focus({ preventScroll: true });
-      }
+      void showView('list', closed?.scrollY)
+        .then(() => closed?.button?.focus({ preventScroll: true }));
     },
-    onEdit: (record) => this.form.openEdit(record),
+    onEdit: (record, source) => this.form.openEdit(record, source),
     onDelete: (record) => this.remove(record),
   });
   private readonly form = new RecordForm({
-    onCancel: (wasEditing) => showView(wasEditing && this.detail.openRecord ? 'detail' : 'list'),
     onSave: (payload, editing) => this.save(payload, editing),
   });
   private categoryId: CategoryId = 'movie';
@@ -34,16 +32,20 @@ export class App {
       this.categoryId = id;
       this.form.setCategory(id);
       this.load();
-      showView('list');
+      for (const view of ['movie-list-view', 'record-detail-view']) {
+        applyMesh(requireElement(view), this.categories.getColors(id));
+      }
+      void showView('list');
     });
-    requireElement('back-to-home-btn').addEventListener('click', () => showView('home'));
-    requireElement('open-add-form-btn').addEventListener('click', () => this.form.openNew());
-    requireElement('empty-add-btn').addEventListener('click', () => this.form.openNew());
+    requireElement('back-to-home-btn').addEventListener('click', () => void showView('home'));
+    for (const id of ['open-add-form-btn', 'empty-add-btn']) {
+      const button = requireElement(id);
+      button.addEventListener('click', () => this.form.openNew(button));
+    }
   }
 
   init(): void {
     this.load();
-    showView('home');
   }
 
   private load(): void {
@@ -70,7 +72,6 @@ export class App {
     }
 
     this.render(saved.records);
-    this.form.reset();
     if (editing !== null) {
       this.detail.open({
         record: saved.record,
@@ -79,8 +80,6 @@ export class App {
         title: null,
         scrollY: this.detail.openRecord?.scrollY ?? 0,
       });
-    } else {
-      showView('list');
     }
     return null;
   }
@@ -91,7 +90,7 @@ export class App {
       return result.error;
     }
     this.render(result.records);
-    showView('list');
+    void showView('list');
     return null;
   }
 }

@@ -1,0 +1,93 @@
+/* 유리 재질. 떠 있는 버튼·바·창은 .glass, 내용을 담는 카드는 .glass-card를 더한다. */
+
+.glass {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  color: var(--text);
+  background: var(--glass-fill);
+  /* --glass-lens는 ui/glassLens.ts가 PC Chrome·Edge에서만 넣는다. */
+  -webkit-backdrop-filter: var(--glass-lens, blur(6px)) saturate(155%);
+  backdrop-filter: var(--glass-lens, blur(6px)) saturate(155%);
+  box-shadow: var(--glass-shadow);
+}
+
+/* 빛이 왼쪽 위와 오른쪽 아래에 맺히는 테두리 */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    var(--glass-rim-bright),
+    var(--glass-rim-dim) 38%,
+    var(--glass-rim-dim) 64%,
+    var(--glass-rim-bright)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* 누른 곳에서 번지는 빛 */
+.glass-press::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle 90px at var(--glow-x, 50%) var(--glow-y, 50%), var(--glass-glow), transparent);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.glass-press {
+  transition: scale 0.55s var(--spring), translate 0.55s var(--spring);
+}
+
+.glass-press.is-pressed {
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
+}
+
+.glass-press.is-pressed::after {
+  opacity: 1;
+  transition-duration: 0.1s;
+}
+
+.glass-prominent {
+  color: #ffffff;
+  background: var(--glass-prominent-fill);
+  --glass-rim-bright: rgba(255, 255, 255, 0.6);
+  --glass-rim-dim: rgba(255, 255, 255, 0.12);
+  --glass-glow: rgba(255, 255, 255, 0.45);
+}
+
+/* 글이 많은 메뉴와 창은 읽기 쉽게 더 불투명하다. */
+.glass-panel {
+  background: var(--glass-panel-fill);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
+  backdrop-filter: blur(12px) saturate(155%);
+}
+
+/* 카드: 떠 있는 버튼보다 그림자가 옅다. */
+.glass-card {
+  background: var(--glass-card-fill);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-card-shadow);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-fill: var(--surface);
+    --glass-panel-fill: var(--surface);
+    --glass-card-fill: var(--surface);
+    --glass-sheet-fill: var(--bg);
+    --glass-prominent-fill: var(--accent);
+  }
+}

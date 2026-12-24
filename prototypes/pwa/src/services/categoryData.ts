@@ -27,7 +27,8 @@ export function readCategories(raw: string | null): Category[] {
   const items: unknown = JSON.parse(raw);
   if (!Array.isArray(items) || !items.every(item => item && typeof item.id === 'string'
     && (defaultCategories.some(d => d.id === item.id) || item.id.startsWith('custom-'))
-    && typeof item.label === 'string' && item.label.trim() && categoryIcons.includes(item.icon))
+    && typeof item.label === 'string' && item.label.trim() && categoryIcons.includes(item.icon)
+    && ['string', 'undefined'].includes(typeof item.color) && ['string', 'undefined'].includes(typeof item.background))
     || new Set(items.map(item => item.id)).size !== items.length
     || defaultCategories.some(d => !items.some(item => item.id === d.id))) {
     throw new Error('Invalid category data');

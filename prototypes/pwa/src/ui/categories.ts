@@ -1,19 +1,22 @@
+/** 홈의 카테고리: 목록, 순서 변경, 편집 모드. */
 import Sortable from 'sortablejs';
-import { addCategoryIcon } from './themes';
+import { CategoryEditor } from './categoryEditor';
+import { addCategoryIcon, createUiIcon, setIconColor } from './icons';
 import type { ArchiveRecord, Category } from '../types/record';
 import type { RecordStore } from '../services/recordStorage';
-import { createRecordId } from '../services/id';
-import { CATEGORIES_KEY, catalogs, categoryIcons, defaultCategories, readCategories } from '../services/categoryData';
+import { type ColorPair, getCategoryColors, getIconColor } from '../services/backgroundData';
+import { CATEGORIES_KEY, defaultCategories, readCategories } from '../services/categoryData';
 
 export class Categories {
   private items = defaultCategories;
   private snapshot: string | null = null;
   private managing = false;
-  private editing?: Category;
-  private readonly dialog = document.querySelector<HTMLDialogElement>('#category-dialog')!;
-  private readonly name = document.querySelector<HTMLInputElement>('#category-name')!;
-  private readonly error = document.querySelector<HTMLElement>('#category-error')!;
-  private readonly remove = document.querySelector<HTMLButtonElement>('#remove-category')!;
+  private readonly editor = new CategoryEditor({
+    hasRecords: (id) => this.store.loadAll().records.some((record) => record.categoryId === id),
+    onSave: (category) => this.saveItem(category),
+    onRemove: (category) => this.removeItem(category),
+    onSaved: () => this.render(this.store.loadAll().records),
+  });
   private readonly list = document.querySelector<HTMLUListElement>('#categories')!;
   private readonly warning = document.querySelector<HTMLElement>('#category-warning')!;
   private readonly store: RecordStore;
@@ -33,21 +36,18 @@ export class Categories {
       this.warning.textContent = '카테고리를 불러오지 못해 기본 목록만 표시합니다.';
       this.warning.hidden = false;
     }
-    manage.onclick = () => {
-      this.managing = !this.managing;
-      manage.textContent = this.managing ? '완료' : '편집';
-      manage.setAttribute('aria-pressed', String(this.managing));
+    const menuButton = document.querySelector<HTMLButtonElement>('#home-menu-btn')!;
+    const finish = document.querySelector<HTMLButtonElement>('#finish-managing')!;
+    const setManaging = (managing: boolean): void => {
+      this.managing = managing;
+      menuButton.hidden = managing;
+      finish.hidden = !managing;
       this.render(store.loadAll().records);
+      (managing ? finish : menuButton).focus();
     };
-    add.onclick = () => this.edit();
-    document.querySelector<HTMLButtonElement>('#cancel-category')!.onclick = () => this.dialog.close();
-    this.remove.onclick = () => {
-      if (this.editing && confirm('‘' + this.editing.label + '’ 카테고리를 삭제할까요?')) this.save(true);
-    };
-    document.querySelector<HTMLFormElement>('#category-form')!.onsubmit = event => {
-      event.preventDefault();
-      this.save(false);
-    };
+    manage.onclick = () => setManaging(true);
+    finish.onclick = () => setManaging(false);
+    add.onclick = () => this.editor.open(menuButton);
   }
 
   private enableReordering(): void {
@@ -82,6 +82,10 @@ export class Categories {
     });
   }
 
+  getColors(id: string): ColorPair {
+    return getCategoryColors(this.items.find((item) => item.id === id) ?? { icon: '⭐' });
+  }
+
   canSaveRecord(id: string): boolean {
     if (!id.startsWith('custom-')) return true;
     try {
@@ -100,18 +104,19 @@ export class Categories {
     for (const item of this.items) {
       const row = document.createElement('li');
       const button = document.createElement('button');
-      button.className = 'category-card';
+      button.className = 'glass glass-card category-card';
       button.innerHTML = '<span class="category-icon" aria-hidden="true"></span>'
         + '<span class="category-text"><span class="category-name"></span><span class="category-count"></span></span>'
         + '<span class="category-chevron"></span>';
       addCategoryIcon(button.querySelector('.category-icon')!, item.icon);
+      setIconColor(button, getIconColor(item.icon, item.color));
       button.querySelector('.category-name')!.textContent = item.label;
       button.querySelector('.category-count')!.textContent = '기록 ' + (counts.get(item.id) ?? 0) + '건';
-      button.querySelector('.category-chevron')!.textContent = this.managing ? '편집' : '›';
-      button.querySelector('.category-chevron')!.classList.toggle('editing', this.managing);
+      button.querySelector('.category-chevron')!.append(createUiIcon(this.managing ? 'edit' : 'forward'));
+      if (this.managing) button.setAttribute('aria-label', item.label + ' 편집');
       button.onclick = () => {
-        if (this.managing) return this.edit(item);
-        document.querySelector('#movie-list-heading')!.textContent = item.label;
+        if (this.managing) return this.editor.open(button, item);
+        for (const id of ['#movie-list-heading', '#movie-list-bar-title']) document.querySelector(id)!.textContent = item.label;
         this.open(item.id);
       };
       row.append(button);
@@ -119,61 +124,26 @@ export class Categories {
     }
   }
 
-  private edit(item?: Category): void {
-    this.editing = item;
-    this.error.textContent = '';
-    this.name.value = item?.label ?? '';
-    document.querySelector('#category-heading')!.textContent = item ? '카테고리 편집' : '카테고리 추가';
-    const picker = document.querySelector('#category-icons')!;
-    picker.replaceChildren();
-    for (const icon of categoryIcons) {
-      const label = document.createElement('label');
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'icon';
-      radio.value = icon;
-      radio.setAttribute('aria-label', icon);
-      radio.checked = icon === (item?.icon ?? '⭐');
-      const span = document.createElement('span');
-      addCategoryIcon(span, icon);
-      label.append(radio, span);
-      picker.append(label);
+  private saveItem(category: Category): string | undefined {
+    const { id, label } = category;
+    if (!label) {
+      return '이름을 입력해 주세요.';
     }
-    const custom = item?.id.startsWith('custom-');
-    this.remove.hidden = !custom;
-    this.remove.disabled = !!custom && this.store.loadAll().records.some(r => r.categoryId === item?.id);
-    document.querySelector('#category-hint')!.textContent = this.remove.disabled
-      ? '기록이 있는 카테고리는 삭제할 수 없어요.'
-      : item && catalogs.has(item.id)
-        ? '이름을 바꿔도 기존 작품 검색 방식은 유지돼요.'
-        : '작품 제목을 직접 입력해 기록할 수 있어요.';
-    this.dialog.showModal();
-    this.name.focus();
+    if (this.items.some((item) => item.id !== id && item.label.toLowerCase() === label.toLowerCase())) {
+      return '이미 사용 중인 이름이에요.';
+    }
+    const exists = this.items.some((item) => item.id === id);
+    return this.persist(exists
+      ? this.items.map((item) => (item.id === id ? category : item))
+      : [...this.items, category]);
   }
 
-  private save(remove: boolean): void {
-    const label = this.name.value.trim();
-    const id = this.editing?.id ?? 'custom-' + createRecordId();
-    const icon = this.dialog.querySelector<HTMLInputElement>('input:checked')!.value;
-    const data = this.store.loadAll();
-    if (!remove && (!label || this.items.some(c => c.id !== id && c.label.toLowerCase() === label.toLowerCase()))) {
-      this.error.textContent = label ? '이미 사용 중인 이름이에요.' : '이름을 입력해 주세요.';
-      return;
+  private removeItem({ id }: Category): string | undefined {
+    const { ok, records } = this.store.loadAll();
+    if (!id.startsWith('custom-') || !ok || records.some((record) => record.categoryId === id)) {
+      return '기록이 없는 사용자 카테고리만 삭제할 수 있어요.';
     }
-    if (remove && (!id.startsWith('custom-') || !data.ok || data.records.some(r => r.categoryId === id))) {
-      this.error.textContent = '기록이 없는 사용자 카테고리만 삭제할 수 있어요.';
-      return;
-    }
-    const next = remove ? this.items.filter(c => c.id !== id)
-      : this.editing ? this.items.map(c => c.id === id ? { id, label, icon } : c)
-      : [...this.items, { id, label, icon }];
-    const error = this.persist(next);
-    if (error) {
-      this.error.textContent = error;
-      return;
-    }
-    this.dialog.close();
-    this.render(data.records);
+    return this.persist(this.items.filter((item) => item.id !== id));
   }
 
   private persist(next: Category[]): string | undefined {

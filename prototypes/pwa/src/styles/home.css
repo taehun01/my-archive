@@ -1,77 +1,13 @@
-/* 홈: 머리글, 카테고리 카드와 끌어 옮기기, 카테고리 편집 창, 앱 정보. */
+/* 홈: 요약, 카테고리 카드와 끌어 옮기기, 카테고리 편집 시트. */
 
 #home-view { max-width: 820px; }
 
-.home-header {
-  padding-top: env(safe-area-inset-top);
-}
-
-.home-header .header-inner {
-  padding: clamp(28px, 6.5vh, 64px) 20px 14px;
-}
-
-.archive-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
-  border-radius: var(--radius-pill);
-  font: 700 11px 'Pretendard Variable', -apple-system, sans-serif;
-  letter-spacing: 0.14em;
-  color: var(--accent);
-  background: var(--glass-bg);
-  border: 1px solid var(--border);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-pill-shadow);
-}
-
-.app-title {
-  margin: 16px 0 0;
-  font-size: clamp(36px, 6.2vw, 52px);
-  font-weight: 820;
-  line-height: 1.1;
-  letter-spacing: -0.052em;
-  background: linear-gradient(140deg, #09101f 15%, #334155 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 #archive-summary {
+  margin: 4px 0 20px;
+  padding-inline: 4px;
   color: var(--text-muted);
-  font-size: 14.5px;
-  font-weight: 500;
-  margin: 10px 0 0;
+  font-size: 15px;
   white-space: pre;
-}
-
-.category-tools, .category-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.category-tools {
-  gap: 8px;
-  margin: 0 0 18px;
-}
-
-.category-tools h2 {
-  margin: 0 auto 0 4px;
-  font-size: 17px;
-  font-weight: 740;
-  letter-spacing: -0.03em;
-}
-
-.category-tools button {
-  font-size: 14px;
-  min-height: 40px;
-}
-
-#add-category {
-  padding: 0 16px;
 }
 
 .category-list {
@@ -90,89 +26,44 @@
   }
 }
 
+/* 검은 타일 위에서 선만 빛나는 네온 아이콘. 색(--neon)은 ui/icons.ts가 넣는다. */
+.category-card,
+.icon-choices,
+.color-choices label {
+  --neon-tile: rgba(8, 8, 16, 0.62);
+  --neon-glow: drop-shadow(0 0 5px var(--neon));
+}
+
 .category-card {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  width: 100%;
   display: flex;
   align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 84px;
+  padding: 16px;
   text-align: left;
-  --tint: linear-gradient(145deg, rgba(59, 130, 246, 0.22), rgba(59, 130, 246, 0.1));
-  --tint-ink: #007aff;
-  position: relative;
-  min-height: 94px;
-  padding: 18px 20px;
-  gap: 16px;
-  background: var(--glass-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-shadow);
-  transition:
-    transform 0.26s var(--spring),
-    box-shadow 0.26s var(--spring),
-    background 0.22s ease;
-}
-
-.category-card:has([data-icon='🎬']),
-.category-card:has([data-icon='🎭']) {
-  --tint: linear-gradient(145deg, rgba(244, 63, 94, 0.22), rgba(251, 113, 133, 0.1));
-  --tint-ink: #e11d48;
-}
-
-.category-card:has([data-icon='📺']),
-.category-card:has([data-icon='🎵']) {
-  --tint: linear-gradient(145deg, rgba(139, 92, 246, 0.22), rgba(167, 139, 250, 0.1));
-  --tint-ink: #7c3aed;
-}
-
-.category-card:has([data-icon='🎨']),
-.category-card:has([data-icon='⭐']) {
-  --tint: linear-gradient(145deg, rgba(245, 158, 11, 0.24), rgba(251, 191, 36, 0.1));
-  --tint-ink: #d97706;
-}
-
-.category-card:has([data-icon='📚']),
-.category-card:has([data-icon='✈️']) {
-  --tint: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(52, 211, 153, 0.1));
-  --tint-ink: #059669;
-}
-
-.category-card:has([data-icon='🎮']),
-.category-card:has([data-icon='🏆']) {
-  --tint: linear-gradient(145deg, rgba(0, 122, 255, 0.22), rgba(56, 189, 248, 0.1));
-  --tint-ink: #007aff;
-}
-
-.category-card:has([data-icon='📡']),
-.category-card:has([data-icon='📷']) {
-  --tint: linear-gradient(145deg, rgba(236, 72, 153, 0.22), rgba(244, 114, 182, 0.1));
-  --tint-ink: #db2777;
+  transition: scale 0.45s var(--spring), background-color 0.2s ease, box-shadow 0.25s ease;
 }
 
 .category-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  font-size: 1.4rem;
-  width: 54px;
-  height: 54px;
-  border-radius: 17px;
-  background: var(--tint);
-  color: var(--tint-ink);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow:
-    0 4px 12px rgba(15, 23, 42, 0.05),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.85);
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  color: var(--neon);
+  background: var(--neon-tile);
+  box-shadow: var(--glass-edge);
 }
 
 .category-icon svg {
-  width: 25px;
-  height: 25px;
-  stroke-width: 1.85;
+  width: 26px;
+  height: 26px;
+  filter: var(--neon-glow);
 }
 
 .category-text {
@@ -185,70 +76,41 @@
 
 .category-name {
   overflow-wrap: anywhere;
-  font-size: 19px;
-  font-weight: 740;
-  letter-spacing: -0.035em;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .category-count {
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--text-muted);
 }
 
 .category-chevron {
-  line-height: 1;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  color: var(--text-muted);
-  font-size: 16px;
-  transition: transform 0.22s var(--spring), background-color 0.2s ease, color 0.2s ease;
+  color: var(--text-faint);
 }
 
-.category-card:hover {
-  border-color: var(--border-strong);
+.category-chevron .ui-icon {
+  width: 20px;
+  height: 20px;
 }
 
 @media (hover: hover) {
-  li:not(.sortable-chosen) .category-card:hover {
-    background: var(--glass-bg-hover);
-    border-color: rgba(255, 255, 255, 0.96);
-    transform: translateY(-3px) scale(1.006);
-    box-shadow: var(--glass-shadow-hover);
-  }
-  li:not(.sortable-chosen) .category-card:hover .category-chevron {
-    background: #ffffff;
-    color: var(--accent);
-    transform: translateX(2px);
+  li:not(.sortable-chosen) > .category-card:hover {
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
   }
 }
 
 .category-card:active {
-  transform: scale(0.975);
-  background: rgba(255, 255, 255, 0.82);
+  scale: 0.97;
+  background: var(--fill);
 }
 
 /* SortableJS가 끄는 동안 붙이는 클래스 */
 .category-list .sortable-chosen .category-card,
 .sortable-fallback .category-card {
   cursor: grabbing;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 255, 255, 0.74) 100%
-  );
-  border-color: rgba(255, 255, 255, 1);
-  transform: scale(1.032);
-  box-shadow:
-    0 24px 48px rgba(15, 23, 42, 0.16),
-    0 4px 12px rgba(0, 122, 255, 0.1),
-    inset 0 1.5px 1px rgba(255, 255, 255, 1);
+  scale: 1.03;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
 }
 
 .sortable-fallback {
@@ -257,101 +119,72 @@
 }
 
 .category-list .sortable-ghost {
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.34);
-  outline: 2px dashed rgba(0, 122, 255, 0.38);
-  outline-offset: -2px;
+  border-radius: var(--radius-md);
+  background: var(--fill);
 }
 
 .category-list .sortable-ghost .category-card {
   visibility: hidden;
 }
 
-/* 카테고리 추가·편집 창 */
-#category-dialog {
-  width: min(92vw, 400px);
-  padding: 22px;
-  color: var(--text);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(
-    155deg,
-    rgba(248, 251, 255, 0.9) 0%,
-    rgba(238, 244, 252, 0.84) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
-  box-shadow:
-    0 28px 70px rgba(15, 23, 42, 0.2),
-    inset 0 1px 0.5px rgba(255, 255, 255, 1);
-}
-
-#category-dialog::backdrop {
-  background: rgba(15, 23, 42, 0.26);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-#category-heading { margin: 0 0 16px;
-  font-size: 1.25rem; }
-
-#category-form fieldset { border: 0; margin: 16px 0; padding: 0; }
-
-#category-icons {
+/* 카테고리 추가·편집 시트. --neon은 고른 아이콘 색이다. */
+.icon-choices,
+.color-choices {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-top: 8px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
 }
 
-#category-icons label { position: relative; }
+.color-choices {
+  grid-template-columns: repeat(5, 1fr);
+}
 
-#category-icons input { position: absolute; opacity: 0; }
+.icon-choices label,
+.color-choices label {
+  position: relative;
+}
 
-#category-icons label > span {
+.icon-choices input,
+.color-choices input {
+  position: absolute;
+  opacity: 0;
+}
+
+.icon-choices span,
+.color-choices span {
   display: grid;
   place-items: center;
-  height: 44px;
-  font-size: 1.35rem;
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  height: 48px;
   border-radius: 14px;
+  background: var(--fill);
+  box-shadow: var(--glass-edge);
+  cursor: pointer;
 }
 
-#category-icons input:checked + span { box-shadow: inset 0 0 0 2px var(--accent); }
-
-#category-icons input:focus-visible + span { outline: 2px solid var(--accent); }
-
-#remove-category { margin-right: auto; }
-
-.category-actions { margin-top: 18px; }
-
-/* 앱 정보 */
-.app-info {
-  margin-top: 32px;
-  padding-top: 16px;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 12px;
-  line-height: 1.45;
-  border-top: 1px solid rgba(148, 163, 184, 0.22);
-  overflow-wrap: anywhere;
+.icon-choices input:checked + span {
+  color: var(--neon);
+  background: var(--neon-tile);
 }
 
-.app-info a {
-  display: inline-block;
+.icon-choices input:checked + span svg {
+  filter: var(--neon-glow);
 }
 
-.app-info img {
-  display: block;
+.color-choices span {
+  background: var(--neon-tile);
 }
 
-.app-info p { margin: 0; }
+.color-choices span::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--neon);
+  border-radius: 50%;
+  filter: var(--neon-glow);
+}
 
-@media (max-width: 370px) {
-  .category-tools { gap: 4px; }
-  .category-name { font-size: 17px; }
+.color-choices input:checked + span,
+:is(.icon-choices, .color-choices) input:focus-visible + span {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
 }
