@@ -12,6 +12,20 @@ export interface Section {
 
 export const NO_DATE = 'none';
 
+/** 날짜 없음이나 점수가 아니라 달로 나눈 구역인지. */
+export function isMonth({ key }: Section): boolean {
+  return /^\d/.test(key);
+}
+
+export function groupByDate(records: readonly ArchiveRecord[]): Map<string, ArchiveRecord[]> {
+  const days = new Map<string, ArchiveRecord[]>();
+  for (const record of records) {
+    const date = record.watchedDate!;
+    days.set(date, [...(days.get(date) ?? []), record]);
+  }
+  return days;
+}
+
 export function getMonthKey(iso: string): string {
   return iso.slice(0, 7);
 }
@@ -41,7 +55,7 @@ export function createSections(records: readonly ArchiveRecord[], order: SortOrd
 
 /** 그 달에 기록이 없으면 그보다 앞선 가장 가까운 달을 돌려준다. */
 export function findMonth(sections: readonly Section[], key: string): Section | undefined {
-  return sections.find((section) => /^\d/.test(section.key) && section.key <= key);
+  return sections.find((section) => isMonth(section) && section.key <= key);
 }
 
 /** 몇 해 전이든 오늘과 날짜가 일주일 안쪽으로 가까운 기록 하나. */
@@ -59,4 +73,10 @@ export function findYearAgo(records: readonly ArchiveRecord[]): { record: Archiv
     }
   }
   return undefined;
+}
+
+/** 날짜에 붙이는 색 구분: 오늘, 일요일, 토요일. */
+export function getDayKind(date: string): string {
+  const { weekday } = parseIso(date);
+  return date === today() ? ' is-today' : weekday === 0 ? ' is-sunday' : weekday === 6 ? ' is-saturday' : '';
 }

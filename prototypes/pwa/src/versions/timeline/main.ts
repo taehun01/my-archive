@@ -8,7 +8,10 @@ import { trackKeyboard } from '../../shared/keyboard';
 import { TimelineApp } from './app';
 // 공용 부품의 스타일을 버전 스타일이 덮어쓰도록 맨 뒤에 둔다.
 import './styles/index.css';
+import { views } from './views';
 
 setPageColor('#ffffff', 'light');
 trackKeyboard();
 new TimelineApp(new Archive()).start();
+
+export const variants = views;

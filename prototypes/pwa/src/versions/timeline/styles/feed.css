@@ -4,6 +4,10 @@
   padding: 0 var(--gutter);
 }
 
+.tl-section {
+  scroll-margin-top: 60px;
+}
+
 .tl-month {
   display: grid;
   grid-template-columns: 1fr auto;

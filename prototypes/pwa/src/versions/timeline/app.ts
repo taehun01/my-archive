@@ -16,6 +16,7 @@ import { openRecordForm } from './form/recordForm';
 import { createRecordPane, type PaneHandlers } from './recordPane';
 import { createSections, findYearAgo, type Section } from './sections';
 import { createTimeNav } from './timeNav';
+import { views } from './views';
 
 /** 이 폭부터 시간표와 상세를 양옆에 붙여 둔다. */
 const wide = matchMedia('(min-width: 1100px)');
@@ -49,6 +50,11 @@ export class TimelineApp {
     this.archive = archive;
     this.feed = new Feed(archive, (record) => this.open(record), (key) => this.setCurrent(key));
     this.filter = new FilterBar(archive, () => this.render(true));
+    this.feed.setView(views.current);
+    views.onChange((view) => {
+      this.feed.setView(view);
+      this.render();
+    });
     archive.onChange(() => this.render());
     wide.addEventListener('change', () => this.render());
   }
