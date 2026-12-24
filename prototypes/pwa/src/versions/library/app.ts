@@ -80,7 +80,7 @@ export class LibraryApp {
     const { screen } = route;
     this.home.element.hidden = this.homeTools.hidden = screen !== 'home';
     this.wall.element.hidden = screen !== 'wall';
-    this.detail.element.hidden = this.addBtn.hidden = screen !== 'detail';
+    this.detail.element.hidden = screen !== 'detail';
     this.addBtn.hidden = screen === 'detail';
     if (route.screen === 'wall') {
       this.wall.show(route.categoryId);
