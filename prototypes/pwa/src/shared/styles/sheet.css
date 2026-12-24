@@ -78,6 +78,10 @@
   text-align: center;
 }
 
+.sheet-title:empty {
+  visibility: hidden;
+}
+
 .sheet-trail {
   display: flex;
   justify-content: flex-end;

@@ -32,7 +32,8 @@ export class StarInput {
       onclick: (event: MouseEvent) => {
         // 손가락과 마우스는 아래 포인터 처리에서 끝낸다.
         if (event.detail === 0) {
-          this.change(this.rating === score ? 0 : score as Rating, true);
+          // 화살표 키로 고른 별에서 Enter를 누르면 지우지 않고 확정한다.
+          this.change(this.rating === score && !this.options.onCommit ? 0 : score as Rating, true);
         }
       },
     }, icon('star')));

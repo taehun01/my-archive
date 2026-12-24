@@ -1,0 +1,303 @@
+/* 화면 틀. 아이폰은 위에 최근 기록, 아래에 입력판. 넓은 화면은 왼쪽 입력판, 오른쪽 전체 기록. */
+/* 화면 전체는 스크롤하지 않고 안쪽 목록만 스크롤한다. */
+html {
+  scrollbar-gutter: auto;
+}
+
+.qk-app {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.qk-home {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100%;
+}
+
+.qk-app[data-screen='all'] .qk-home,
+.qk-app:not([data-screen='all']) .qk-all {
+  display: none;
+}
+
+.qk-top {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 2px 6px;
+  padding: calc(var(--safe-t) + 8px) 10px 8px 20px;
+  background: var(--note);
+}
+
+.qk-summary {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.qk-summary strong {
+  font-weight: 800;
+}
+
+.qk-all-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.qk-all-btn:active {
+  opacity: 0.55;
+}
+
+.qk-top .round-btn:hover,
+.qk-dock .round-btn:hover {
+  background: var(--note-fill);
+}
+
+.qk-top .version-switcher {
+  grid-column: 1 / -1;
+}
+
+/* 전체 기록 */
+.qk-all {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: var(--kb);
+}
+
+.qk-all-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: calc(var(--safe-t) + 8px) 8px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.qk-all-head h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.qk-all-count {
+  color: var(--ink-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.qk-all-list {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 8px 16px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.qk-all-empty {
+  padding: 72px 20px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.qk-all-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 0 calc(max(var(--safe-b), 12px) + 4px);
+  border-top: 1px solid var(--line);
+}
+
+.is-keyboard-open .qk-all-tools {
+  padding-bottom: 12px;
+}
+
+.qk-all-tools .qk-chips {
+  padding: 0 16px;
+}
+
+.qk-all-find {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.qk-find {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 14px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+}
+
+.qk-find:focus-within {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.qk-find input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.qk-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.qk-sort .icon {
+  width: 17px;
+}
+
+.qk-chips {
+  display: flex;
+  gap: 6px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.qk-chips.is-wrapped {
+  flex-wrap: wrap;
+}
+
+.qk-chip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 22px;
+  background: var(--fill);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: scale 0.3s var(--spring);
+}
+
+.qk-chip:active {
+  scale: 0.94;
+}
+
+.qk-chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.qk-chip:focus-visible {
+  outline-offset: -4px;
+}
+
+/* 화면 전환 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1);
+  mix-blend-mode: normal;
+}
+
+[data-nav='push']::view-transition-new(root) { animation-name: qk-slide-in; }
+[data-nav='push']::view-transition-old(root) { animation-name: qk-stay; }
+[data-nav='pop']::view-transition-old(root) { z-index: 1; animation-name: qk-slide-out; }
+[data-nav='pop']::view-transition-new(root) { animation-name: qk-stay; }
+
+@keyframes qk-slide-in { from { transform: translateX(100%); } }
+@keyframes qk-slide-out { to { transform: translateX(100%); } }
+@keyframes qk-stay { from { opacity: 1; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (min-width: 900px) {
+  :root {
+    --toast-lift: 32px;
+  }
+
+  .qk-app,
+  .qk-app[data-screen] {
+    display: grid;
+    grid-template-columns: minmax(400px, 34vw) minmax(0, 1fr);
+  }
+
+  .qk-app .qk-home,
+  .qk-app[data-screen] .qk-home {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--note);
+  }
+
+  .qk-app .qk-all,
+  .qk-app:not([data-screen='all']) .qk-all {
+    display: flex;
+  }
+
+  .qk-log,
+  .qk-all-btn,
+  .qk-all-back {
+    display: none !important;
+  }
+
+  .qk-top {
+    grid-template-columns: 1fr auto;
+    padding: 20px 20px 8px 32px;
+  }
+
+  /* 찾기 도구를 목록 위로 올린다. */
+  .qk-all-head {
+    padding: 28px 36px 4px;
+    border: 0;
+  }
+
+  .qk-all-head h2 {
+    font-size: 26px;
+  }
+
+  .qk-all-tools {
+    order: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    padding: 12px 36px 16px;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .qk-all-tools > * {
+    padding: 0 !important;
+  }
+
+  .qk-all-tools .qk-chips {
+    flex-wrap: wrap;
+  }
+
+  .qk-all-find {
+    align-self: start;
+  }
+
+  .qk-find input {
+    height: 44px;
+  }
+
+  .qk-all-list {
+    order: 2;
+    padding: 8px 24px 32px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+}

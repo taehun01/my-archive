@@ -1,0 +1,28 @@
+/* 빠른 기록: 메모지처럼 노란 입력판과 굵은 검은 글자. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --note: #ffd21f;
+  --note-fill: rgba(23, 21, 15, 0.1);
+  --note-ink-2: #51470f;
+  --fill: #f2f1ec;
+  --line: #e6e4dc;
+  --ink: #17150f;
+  --ink-2: #625f55;
+  --accent: #17150f;
+  --on-accent: #ffffff;
+  --accent-ink: #17150f;
+  --danger: #cf2e1c;
+  --star: #eda600;
+  --star-off: #dedbd1;
+  --radius-s: 14px;
+  --radius-m: 18px;
+  --radius-l: 28px;
+  --badge-tint: 45%;
+  --font: 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --font-display: var(--font);
+  --scrim: rgba(23, 21, 15, 0.45);
+  --toast-accent: #ffd21f;
+  --toast-lift: 92px;
+  color-scheme: light;
+}
