@@ -1,6 +1,12 @@
-/** 고른 버전의 화면만 불러온다. */
-import { mountSwitcher } from './versions/switcher/switcher';
-import { getVersion } from './versions/switcher/versions';
+/** 앱의 시작점: 모은 작품을 선반에 꽂아 두고 구경하는 서재. */
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import { LibraryApp } from './library/app';
+import { applySavedLook } from './library/looks';
+import { Archive } from './shared/archive';
+import { trackKeyboard } from './shared/keyboard';
+// 공용 부품의 스타일을 서재 스타일이 덮어쓰도록 맨 뒤에 둔다.
+import './library/styles/index.css';
 
-const version = getVersion();
-void version.load().then((module) => mountSwitcher(version, module.variants));
+applySavedLook();
+trackKeyboard();
+new LibraryApp(new Archive()).start();

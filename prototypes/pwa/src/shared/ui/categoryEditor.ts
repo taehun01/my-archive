@@ -1,8 +1,8 @@
-/** 카테고리 하나의 이름, 아이콘, 색을 고친다. 현재 버전에서 고른 목록 배경은 그대로 둔다. */
+/** 카테고리 하나의 이름, 아이콘, 색을 고친다. 예전에 저장한 배경 값은 그대로 둔다. */
 import type { Archive } from '../archive';
 import { h } from '../dom';
 import { categoryIcon } from '../icons';
-import { getIconColor, iconColors } from '../../services/backgroundData';
+import { getIconColor, iconColors } from '../../services/iconColors';
 import { catalogs, categoryIcons } from '../../services/categoryData';
 import { createRecordId } from '../../services/id';
 import type { Category } from '../../types/record';
@@ -56,13 +56,13 @@ export function createCategoryEditor(archive: Archive, category: Category | unde
   );
   const renderColors = (): void => {
     const current = getIconColor(selectedIcon, selectedColor);
-    body.style.setProperty('--cat', current.colors[0]);
+    body.style.setProperty('--cat', current.color);
     colors.replaceChildren(...iconColors.map((color) => {
       const choice = buildChoice('color', color.name.replace('네온 ', ''), color.id === current.id, () => {
         selectedColor = color.id;
-        body.style.setProperty('--cat', color.colors[0]);
+        body.style.setProperty('--cat', color.color);
       });
-      choice.style.setProperty('--cat', color.colors[0]);
+      choice.style.setProperty('--cat', color.color);
       return choice;
     }));
   };

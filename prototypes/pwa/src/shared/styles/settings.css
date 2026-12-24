@@ -46,7 +46,7 @@
   width: 38px;
   height: 38px;
   border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--cat) var(--badge-tint, 30%), var(--surface));
+  background: color-mix(in srgb, var(--cat) 30%, var(--surface));
 }
 
 .category-badge .icon {
@@ -135,12 +135,12 @@
 }
 
 .choice input:checked + span {
-  background: color-mix(in srgb, var(--cat) var(--badge-tint, 30%), var(--surface));
+  background: color-mix(in srgb, var(--cat) 30%, var(--surface));
   box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 .choice input:focus-visible + span {
-  outline: 2.5px solid var(--focus, var(--accent));
+  outline: 2.5px solid var(--accent);
   outline-offset: 2px;
 }
 

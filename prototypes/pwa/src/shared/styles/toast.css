@@ -1,6 +1,6 @@
 .toast {
   position: fixed;
-  inset: auto auto calc(max(var(--safe-b), var(--kb)) + var(--toast-lift, 88px)) 50%;
+  inset: auto auto calc(max(var(--safe-b), var(--kb)) + 88px) 50%;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -22,7 +22,7 @@
 
 .toast.is-error {
   background: var(--danger);
-  color: var(--on-danger, #fff);
+  color: #fff;
 }
 
 .toast.is-leaving {
@@ -35,7 +35,7 @@
   min-height: 44px;
   margin: -6px -8px -6px 0;
   padding: 0 8px;
-  color: var(--toast-accent, inherit);
+  color: var(--toast-accent);
   font-weight: 700;
   white-space: nowrap;
 }

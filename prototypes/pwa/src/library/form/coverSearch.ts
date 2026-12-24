@@ -1,0 +1,127 @@
+/** 제목을 적으면 표지를 펼쳐 보여 준다. 첫 칸은 적은 제목으로 바로 만드는 표지다. */
+import type { Archive } from '../../shared/archive';
+import { h, isPlainEnter } from '../../shared/dom';
+import { categoryIcon, icon } from '../../shared/icons';
+import { LiveSearch, type SearchState } from '../../shared/liveSearch';
+import type { RecordDraft } from '../../shared/recordDraft';
+import { createPoster } from '../../shared/ui/poster';
+import { catalogs } from '../../services/categoryData';
+import type { MovieSearchResult } from '../../types/movie';
+import { createCover } from '../cover';
+
+interface CoverSearchHandlers {
+  onInput(): void;
+  /** 작품을 골라 draft를 채운 뒤 부른다. */
+  onPick(): void;
+}
+
+export class CoverSearch {
+  readonly element = h('div', { class: 'lib-pick' });
+  private readonly archive: Archive;
+  private readonly draft: RecordDraft;
+  private readonly handlers: CoverSearchHandlers;
+  private readonly search = new LiveSearch((state) => this.render(state));
+  private readonly input = h('input', {
+    type: 'search', class: 'lib-search-input', 'aria-label': '작품 제목', autocomplete: 'off', enterkeyhint: 'search',
+    maxLength: 200,
+    oninput: () => {
+      this.handlers.onInput();
+      this.run();
+    },
+    onkeydown: (event: KeyboardEvent) => {
+      if (isPlainEnter(event)) {
+        event.preventDefault();
+        this.run(true);
+        this.input.blur();
+      }
+    },
+  });
+  private readonly tabs = h('div', { class: 'lib-tabs', role: 'group', 'aria-label': '카테고리' });
+  private readonly status = h('p', { class: 'lib-pick-status', role: 'status' });
+  private readonly results = h('ul', { class: 'lib-pick-grid' });
+
+  constructor(archive: Archive, draft: RecordDraft, handlers: CoverSearchHandlers) {
+    this.archive = archive;
+    this.draft = draft;
+    this.handlers = handlers;
+    this.element.append(h('div', { class: 'lib-pick-top' },
+      h('label', { class: 'lib-search' }, icon('search'), this.input), this.tabs), this.status, this.results);
+  }
+
+  start(): void {
+    this.renderTabs();
+    if (this.input.value !== this.draft.title && this.draft.title) {
+      this.input.value = this.draft.title;
+      this.run(true);
+    } else {
+      this.render(this.search.state);
+    }
+  }
+
+  focus(): void {
+    this.input.focus();
+  }
+
+  private get canSearch(): boolean {
+    return catalogs.has(this.draft.categoryId);
+  }
+
+  private run(isImmediate = false): void {
+    this.search.setQuery(this.input.value, this.draft.categoryId, isImmediate);
+  }
+
+  private renderTabs(): void {
+    this.input.placeholder = this.canSearch ? '어떤 작품인가요?' : '작품 제목을 적어 주세요';
+    this.tabs.replaceChildren(...this.archive.categories.items.map(({ id, label, icon: emoji }) => h('button', {
+      class: 'lib-tab', 'aria-pressed': id === this.draft.categoryId,
+      onclick: () => {
+        this.draft.categoryId = id;
+        this.search.state = { ...this.search.state, results: [] };
+        this.renderTabs();
+        this.run(true);
+      },
+    }, categoryIcon(emoji), label)));
+    this.tabs.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+
+  private render({ status, query, results, message }: SearchState): void {
+    const title = this.input.value.trim();
+    const isWaiting = status === 'loading' && results.length === 0;
+    this.results.classList.toggle('is-stale', status === 'loading' && results.length > 0);
+    this.status.replaceChildren(...(status === 'failed' ? [message ?? '', ' ',
+      h('button', { class: 'text-btn', onclick: () => this.search.retry() }, '다시 찾기')]
+      : !title ? [this.canSearch ? '제목을 적으면 표지를 찾아 드려요.' : '이 카테고리는 적은 제목으로 표지를 만들어 드려요.']
+        : status === 'loading' ? ['표지를 찾고 있어요']
+          : status === 'done' && results.length === 0 ? [`‘${query}’ 표지를 찾지 못했어요. 적은 제목 그대로 꽂을 수 있어요.`]
+            : []));
+    this.results.replaceChildren(...[
+      title && this.createDirect(title),
+      ...results.map((result) => this.createResult(result)),
+      ...(isWaiting ? Array.from({ length: 5 }, () => h('li', { class: 'lib-pick-wait', 'aria-hidden': 'true' })) : []),
+    ].filter((item): item is HTMLLIElement => Boolean(item)));
+  }
+
+  private createDirect(title: string): HTMLElement {
+    return h('li', {}, h('button', {
+      class: 'lib-pick-item', 'aria-label': `적은 제목 그대로 꽂기: ${title}`,
+      onclick: () => {
+        this.draft.setTitle(title);
+        this.handlers.onPick();
+      },
+    }, createPoster(null, { width: 110, class: 'lib-poster', cover: () => createCover(title, this.archive.getCategory(this.draft.categoryId)) }),
+    h('span', { class: 'lib-pick-name' }, '이 제목 그대로')));
+  }
+
+  private createResult(result: MovieSearchResult): HTMLElement {
+    const { title, releaseYear, posterUrl, subtitle, mediaType } = result;
+    const note = mediaType === 'book' ? subtitle : releaseYear;
+    return h('li', {}, h('button', {
+      class: 'lib-pick-item',
+      onclick: () => {
+        this.draft.selectWork(result);
+        this.handlers.onPick();
+      },
+    }, createPoster(posterUrl, { width: 110, class: 'lib-poster', cover: () => createCover(title, this.archive.getCategory(this.draft.categoryId)) }),
+    h('span', { class: 'lib-pick-name' }, title), note && h('span', { class: 'lib-pick-note' }, note)));
+  }
+}

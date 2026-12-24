@@ -1,0 +1,60 @@
+/* 호두: 짙은 호두나무 책장의 칸마다 위에서 따뜻한 조명이 떨어진다. */
+:root[data-look='walnut'] {
+  --bg: #19100a;
+  --surface: #2a1c12;
+  --fill: rgba(250, 226, 196, 0.1);
+  --line: rgba(250, 226, 196, 0.15);
+  --ink: #f8ebda;
+  --ink-2: #c0a68c;
+  --accent: #eda95c;
+  --on-accent: #221304;
+  --accent-ink: #f2b872;
+  --star: #f0b061;
+  --star-off: rgba(250, 226, 196, 0.2);
+  --shelf-top: #8a5c36;
+  --shelf-front: #4a2d18;
+  --toast-bg: #f8ebda;
+  --toast-ink: #19100a;
+  --toast-accent: #87480c;
+  /* 세로로 이어 붙인 널판과 그 위의 조명 */
+  --wall:
+    linear-gradient(transparent 30%, #19100a 88%),
+    radial-gradient(80% 44% at 50% 0, rgba(240, 168, 92, 0.3), transparent),
+    repeating-linear-gradient(90deg, #120a05 0 1px, #2c1c11 2px, #28190f 58px, #2f1e12 96px, #26180e 129px, #120a05 130px);
+  --bar: #2a1b10;
+  --segment-on: rgba(250, 226, 196, 0.19);
+  --poster-bg: #3a281a;
+  --cloth-base: #231811;
+  --cloth-tint: 30%;
+  --cover-ink: #f8ebda;
+  --shadow-hero: 0 22px 38px rgba(8, 4, 1, 0.65), 0 2px 5px rgba(8, 4, 1, 0.4);
+  --shadow-shelf: none;
+  --flow-tilt: -36deg;
+  --flow-shade: #100904;
+  --flow-spill-b: 40px;
+
+  .lib-shelves {
+    gap: 0;
+  }
+
+  .lib-shelf {
+    padding: 6px 0 18px;
+    background:
+      radial-gradient(56% 74% at 50% 0, rgba(255, 190, 112, 0.26), transparent),
+      linear-gradient(rgba(8, 4, 1, 0.5), transparent 16px);
+  }
+
+  .lib-shelf:first-child {
+    border-top: 18px solid var(--shelf-front);
+  }
+
+  .lib-shelf::after {
+    height: 18px;
+    background: linear-gradient(var(--shelf-top) 0 4px, var(--shelf-front) 4px 88%, #22130a);
+  }
+
+  @media (min-width: 900px) {
+    .lib-shelf { border-inline: 18px solid var(--shelf-front); }
+    .lib-shelf-head { padding-inline: 16px; }
+  }
+}

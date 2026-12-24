@@ -1,4 +1,4 @@
-/* 새 버전들의 공통 바탕: 초기화, 버튼, 입력란. 색과 글꼴은 각 버전의 tokens.css가 아래 변수로 정한다.
+/* 공통 바탕: 초기화, 버튼, 입력란. 색과 글꼴은 src/library/styles/tokens.css가 아래 변수로 정한다.
    --bg --surface --fill --line --ink --ink-2 --accent --on-accent --accent-ink --danger --star --star-off
    --radius-s --radius-m --radius-l --font --font-display --spring */
 
@@ -75,7 +75,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--focus, var(--accent));
+  outline: 2.5px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -125,7 +125,7 @@ button:disabled {
 
 .btn-primary { background: var(--accent); color: var(--on-accent); }
 .btn-quiet { background: var(--fill); color: var(--ink); }
-.btn-danger { background: var(--danger); color: var(--on-danger, #fff); }
+.btn-danger { background: var(--danger); color: #fff; }
 .btn-danger-quiet { background: color-mix(in srgb, var(--danger) 13%, transparent); color: var(--danger-ink, var(--danger)); }
 
 .round-btn {

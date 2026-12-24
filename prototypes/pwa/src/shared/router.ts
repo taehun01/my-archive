@@ -1,5 +1,6 @@
 /** 화면 이동을 브라우저 기록에 남겨 뒤로 가기와 아이폰의 가장자리 밀기로 돌아오게 한다. */
 interface Entry<Route> {
+  /** 다른 화면 버전이 있던 때의 이동 기록을 거른다. */
   version: string;
   depth: number;
   route: Route;

@@ -1,4 +1,4 @@
-/** 포스터. 화면 크기에 맞는 해상도를 고르고, 이미지가 없으면 버전이 정한 표지를 보여 준다. */
+/** 포스터. 화면 크기에 맞는 해상도를 고르고, 이미지가 없으면 정해 준 표지를 보여 준다. */
 import '../styles/poster.css';
 import { h } from '../dom';
 import { getDetailEndpoint, getRecordPosterUrl, getWorkDetails } from '../../services/workDetails';

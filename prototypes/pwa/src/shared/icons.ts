@@ -1,15 +1,15 @@
-/** 새 버전들이 함께 쓰는 lucide 아이콘. */
+/** 화면에서 쓰는 lucide 아이콘. */
 import {
-  ArrowDownUp, ArrowLeft, CalendarDays, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, createElement,
+  ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, createElement,
   GripVertical, LayoutGrid, Library, Pencil, Plus, RotateCcw, Search, Settings2, Shuffle, Star, Trash2, X,
   type IconNode,
 } from 'lucide';
 import { categoryIconNodes } from './categoryIcons';
 
 const icons = {
-  back: ArrowLeft, left: ChevronLeft, right: ChevronRight, down: ChevronDown, close: X, check: Check, plus: Plus,
-  edit: Pencil, trash: Trash2, search: Search, settings: Settings2, sort: ArrowDownUp, again: RotateCcw,
-  shuffle: Shuffle, grid: LayoutGrid, calendar: CalendarDays, camera: Camera, grip: GripVertical,
+  back: ArrowLeft, left: ChevronLeft, right: ChevronRight, close: X, plus: Plus,
+  edit: Pencil, trash: Trash2, search: Search, settings: Settings2, again: RotateCcw,
+  shuffle: Shuffle, grid: LayoutGrid, calendar: CalendarDays, grip: GripVertical,
   library: Library, star: Star,
 } satisfies Record<string, IconNode>;
 

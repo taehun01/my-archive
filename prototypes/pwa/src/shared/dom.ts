@@ -1,4 +1,4 @@
-/** 화면 요소를 만드는 도우미. index.html 없이 코드로 화면을 만드는 새 버전들이 쓴다. */
+/** 화면 요소를 만드는 도우미. 화면은 index.html 없이 모두 코드로 만든다. */
 type Child = Node | string | null | undefined | false;
 
 interface Props {
@@ -37,10 +37,9 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** 바탕색을 상태 막대와 스크롤 여백에도 맞춘다. */
-export function setPageColor(color: string, scheme: 'light' | 'dark'): void {
+export function setPageColor(color: string): void {
   document.documentElement.style.backgroundColor = color;
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = color;
-  document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!.content = scheme;
 }
 
 /** 한글 조합 중에 누른 Enter는 검색이나 저장으로 보지 않는다. */

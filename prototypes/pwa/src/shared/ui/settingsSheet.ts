@@ -5,12 +5,12 @@ import type { Archive } from '../archive';
 import { h, reducedMotion } from '../dom';
 import { categoryIcon, icon } from '../icons';
 import type { Category } from '../../types/record';
-import { getIconColor } from '../../services/backgroundData';
+import { getIconColor } from '../../services/iconColors';
 import { createCategoryEditor } from './categoryEditor';
 import { Sheet } from './sheet';
 
-export function openSettings(archive: Archive, sheetClass = ''): void {
-  const sheet = new Sheet({ class: 'settings ' + sheetClass });
+export function openSettings(archive: Archive): void {
+  const sheet = new Sheet({ class: 'settings' });
   const back = h('button', { class: 'round-btn', 'aria-label': '카테고리 목록으로', onclick: () => showList() }, icon('back'));
 
   const showList = (focusId?: string): void => {
@@ -77,7 +77,7 @@ function createCategoryList(archive: Archive, onEdit: (category?: Category) => v
           h('span', { class: 'category-label' }, category.label),
           h('span', { class: 'category-count' }, String(count)),
           icon('right')));
-      row.style.setProperty('--cat', getIconColor(category.icon, category.color).colors[0]);
+      row.style.setProperty('--cat', getIconColor(category.icon, category.color).color);
       return row;
     }));
   };

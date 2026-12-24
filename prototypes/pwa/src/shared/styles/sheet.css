@@ -1,4 +1,4 @@
-/* 시트와 확인 창의 틀. 버전은 .sheet에 붙인 클래스에서 모양과 움직임(--sheet-in, --sheet-out)을 바꾼다. */
+/* 시트와 확인 창의 틀. 넓은 화면에서는 움직임(--sheet-in, --sheet-out)이 바뀐다. */
 
 .sheet {
   position: fixed;
@@ -42,8 +42,6 @@
 @keyframes sheet-down { to { transform: translateY(100%); } }
 @keyframes sheet-pop { from { transform: scale(0.96) translateY(10px); opacity: 0; } }
 @keyframes sheet-fade { to { transform: scale(0.98); opacity: 0; } }
-@keyframes sheet-from-right { from { transform: translateX(100%); } }
-@keyframes sheet-to-right { to { transform: translateX(100%); } }
 @keyframes scrim-in { from { opacity: 0; } }
 
 .sheet-head {

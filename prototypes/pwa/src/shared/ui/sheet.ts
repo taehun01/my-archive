@@ -1,4 +1,4 @@
-/** 아래에서 올라오는 시트. 닫기 확인, 끌어내려 닫기, 키보드 여백을 맡고 모습은 버전의 변수와 클래스를 따른다. */
+/** 아래에서 올라오는 시트. 닫기 확인, 끌어내려 닫기, 키보드 여백을 맡고 모습은 변수와 클래스를 따른다. */
 import '../styles/sheet.css';
 import { h, reducedMotion } from '../dom';
 import { icon } from '../icons';

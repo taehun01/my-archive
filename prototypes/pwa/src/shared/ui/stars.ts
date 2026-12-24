@@ -14,8 +14,6 @@ interface StarInputOptions {
   value: Rating;
   /** 미는 동안에도 부른다. */
   onChange(rating: Rating): void;
-  /** 손을 떼거나 키보드로 확정했을 때 부른다. */
-  onCommit?(rating: Rating): void;
 }
 
 export class StarInput {
@@ -32,8 +30,7 @@ export class StarInput {
       onclick: (event: MouseEvent) => {
         // 손가락과 마우스는 아래 포인터 처리에서 끝낸다.
         if (event.detail === 0) {
-          // 화살표 키로 고른 별에서 Enter를 누르면 지우지 않고 확정한다.
-          this.change(this.rating === score && !this.options.onCommit ? 0 : score as Rating, true);
+          this.change(this.rating === score ? 0 : score as Rating);
         }
       },
     }, icon('star')));
@@ -53,13 +50,10 @@ export class StarInput {
     });
   }
 
-  private change(rating: Rating, isCommit = false): void {
+  private change(rating: Rating): void {
     if (rating !== this.rating) {
       this.set(rating);
       this.options.onChange(rating);
-    }
-    if (isCommit) {
-      this.options.onCommit?.(rating);
     }
   }
 
@@ -85,7 +79,7 @@ export class StarInput {
     element.addEventListener('pointerup', () => {
       listeners.abort();
       this.buttons[Math.max(0, this.rating - 1)].focus({ preventScroll: true });
-      this.change(!isSliding && this.rating === before ? 0 : this.rating, true);
+      this.change(!isSliding && this.rating === before ? 0 : this.rating);
     }, { signal });
     element.addEventListener('pointercancel', () => {
       listeners.abort();

@@ -1,4 +1,4 @@
-/** 작성 중인 기록 하나. 화면 없이 값, 작품 정보 불러오기, 검증을 맡아 버전마다 다른 폼에서 함께 쓴다. */
+/** 작성 중인 기록 하나. 화면 없이 값, 작품 정보 불러오기, 검증을 맡는다. */
 import { isValidRating, validateNewRecord } from '../services/validation';
 import {
   getDetailEndpoint, getMetadataFieldsFor, getRecordPosterUrl, getWorkDetails, type MetadataFieldName,

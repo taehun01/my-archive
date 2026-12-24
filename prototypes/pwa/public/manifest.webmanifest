@@ -1,13 +1,13 @@
 {
   "name": "내 기록",
   "short_name": "내 기록",
-  "description": "최근에 본 영화를 빠르게 기록하고 다시 꺼내 보는 개인 기록 앱",
+  "description": "본 작품을 빠르게 기록하고 다시 꺼내 보는 개인 기록 앱",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#15201c",
+  "theme_color": "#15201c",
   "lang": "ko",
   "icons": [
     {
