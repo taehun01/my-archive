@@ -9,7 +9,6 @@ import type { ArchiveRecord, Category, CategoryId } from '../types/record';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
 import { PosterGlow, preloadGlow } from './posterGlow';
-import { createShelfPicker } from './shelfPicker';
 
 const HERO_COUNT = 12;
 const SHELF_COUNT = 16;
@@ -52,7 +51,7 @@ export class Home {
     this.glow = new PosterGlow(archive);
     this.element.append(this.glow.element,
       h('header', { class: 'lib-home-intro' }, h('h1', {}, '내 서재'), this.summary),
-      this.notice, this.hero, createShelfPicker(), this.shelves);
+      this.notice, this.hero, this.shelves);
   }
 
   render(): void {
@@ -133,12 +132,10 @@ export class Home {
       ...shown.map((record) => {
         const poster = createLibraryPoster(this.archive, record, 110);
         poster.dataset.id = record.id;
-        const book = h('button', {
+        return h('button', {
           class: 'lib-book', 'aria-label': `${record.title}, ${record.rating}점`,
           onclick: () => this.open(record, records, poster),
         }, poster);
-        book.style.setProperty('--tall', String(getTallness(record.title)));
-        return book;
       }),
       records.length > SHELF_COUNT && h('button', { class: 'lib-shelf-more', onclick: () => this.handlers.onWall(category.id) },
         `+${records.length - SHELF_COUNT}`, h('span', {}, '모두 보기')),
@@ -156,13 +153,4 @@ function placeInCenter(records: readonly ArchiveRecord[]): [ArchiveRecord[], num
   const left = records.filter((_, index) => index > 0 && index % 2 === 0).reverse();
   const right = records.filter((_, index) => index % 2 === 1);
   return [[...left, ...records.slice(0, 1), ...right], left.length];
-}
-
-/** 책장처럼 보이게 작품마다 키를 조금씩 다르게 한다. */
-function getTallness(title: string): number {
-  let hash = 7;
-  for (const char of title) {
-    hash = (hash * 31 + char.charCodeAt(0)) % 997;
-  }
-  return 0.9 + (hash % 5) * 0.025;
 }

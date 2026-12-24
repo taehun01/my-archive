@@ -164,16 +164,30 @@
 
 .lib-shelf {
   position: relative;
-  padding-bottom: 12px;
+  isolation: isolate;
+  padding-bottom: 15px;
 }
 
-/* 선반: 윗면에 조명이 닿고 앞면은 어둡다. */
+/* 선반: 벽에서 튀어나온 판. 포스터 발밑으로 윗면이 보이고, 앞면 모서리에만 빛이 닿는다. */
+.lib-shelf::before,
 .lib-shelf::after {
   content: '';
   position: absolute;
+}
+
+.lib-shelf::before {
+  inset: auto 0 8px;
+  z-index: -1;
+  height: 20px;
+  background: var(--shelf-top);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+}
+
+.lib-shelf::after {
   inset: auto 0 0;
-  height: 13px;
-  background: linear-gradient(var(--shelf-top) 0 3px, var(--shelf-front) 3px);
+  height: 8px;
+  border-radius: 0 0 2px 2px;
+  background: var(--shelf-front);
   box-shadow: var(--shadow-shelf);
 }
 
@@ -191,7 +205,7 @@
 
 .lib-book {
   flex: none;
-  width: calc(var(--book) * var(--tall));
+  width: var(--book);
   transform-origin: 50% 100%;
   transition: transform 0.4s var(--spring);
 }
@@ -216,7 +230,7 @@
   align-content: center;
   place-items: center;
   width: var(--book);
-  height: calc(var(--book) * 1.42);
+  height: calc(var(--book) * 1.5);
   color: var(--ink-2);
 }
 
@@ -269,9 +283,5 @@
 
   .lib-shelf-row {
     padding-inline: 16px;
-  }
-
-  .lib-shelf::after {
-    border-radius: 1px;
   }
 }

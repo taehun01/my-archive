@@ -20,8 +20,8 @@
   --radius-poster: 6px;
   --radius-hero: 9px;
   --font: 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', sans-serif;
-  --shelf-top: #5e5e62;
-  --shelf-front: #29292b;
+  --shelf-top: linear-gradient(#0c0c0e, #38383d);
+  --shelf-front: linear-gradient(#77777d 0 1px, #333337 1px, #1d1d20);
   --toast-bg: #fafafa;
   --toast-ink: #141416;
   --toast-accent: #141416;
@@ -35,8 +35,8 @@
   --shadow-poster: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 6px 14px rgba(0, 0, 0, 0.38);
   --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 12px 26px rgba(0, 0, 0, 0.55);
   --shadow-hero: 0 18px 34px rgba(0, 0, 0, 0.5), 0 2px 5px rgba(0, 0, 0, 0.35);
-  --shadow-book: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 5px 0 9px -3px rgba(0, 0, 0, 0.6);
-  --shadow-shelf: 0 12px 20px rgba(0, 0, 0, 0.34);
+  --shadow-book: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 5px 0 9px -3px rgba(0, 0, 0, 0.6), 0 5px 7px -2px rgba(0, 0, 0, 0.8);
+  --shadow-shelf: 0 16px 24px rgba(0, 0, 0, 0.6), 0 3px 5px rgba(0, 0, 0, 0.5);
   --shadow-add: 0 8px 24px rgba(0, 0, 0, 0.45);
   --glow-light: 0.44;
   /* 큰 포스터 양옆이 기울고, 겹치고, 작아지고, 어두워지는 정도 */
