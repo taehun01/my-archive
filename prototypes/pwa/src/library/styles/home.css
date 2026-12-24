@@ -168,7 +168,7 @@
   padding-bottom: var(--shelf-edge);
 }
 
-/* 선반: 벽에서 튀어나온 판. 포스터 발밑으로 윗면이 보이고, 앞면 모서리에만 빛이 닿는다. */
+/* 선반: 벽에서 튀어나온 유리판. 포스터 발밑으로 윗면이 보이고, 뒤의 빛이 지나간다. */
 .lib-shelf::before,
 .lib-shelf::after {
   content: '';
@@ -207,6 +207,8 @@
   flex: none;
   width: var(--book);
   transform-origin: 50% 100%;
+  /* 포스터의 아랫단이 유리 윗면에 비친다. 앞면 앞에서 잘린다. */
+  -webkit-box-reflect: below 1px linear-gradient(transparent 80%, rgba(0, 0, 0, 0.34));
   transition: transform 0.4s var(--spring);
 }
 

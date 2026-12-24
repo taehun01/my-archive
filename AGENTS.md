@@ -35,7 +35,6 @@
 | 추가·수정 | `form/entryForm.ts` (표지 고르기 `coverSearch.ts`, 별점·날짜 `entryDetails.ts`) |
 | 포스터 없는 작품의 표지 | `cover.ts` |
 | 포스터에서 번지는 빛 | `posterGlow.ts` (모습 `styles/glow.css`) |
-| 비교 중인 선반 재질과 고르기 버튼 | `shelfPicker.ts` (모습 `styles/shelfMaterials.css`, 결 그림 `textures/`) |
 | 큰 포스터를 사선·반듯이로 보는 설정 | `heroView.ts` |
 | 보기 설정 저장 | `prefs.ts` |
 | 화면별 모습 | `styles/` (변수 `tokens.css`) |
