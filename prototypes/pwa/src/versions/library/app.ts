@@ -12,6 +12,7 @@ import type { ArchiveRecord, CategoryId } from '../../types/record';
 import { Detail } from './detail';
 import { openEntryForm } from './form/entryForm';
 import { Home } from './home';
+import { flyPoster } from './posterFlight';
 import { Wall } from './wall';
 
 type Route =
@@ -99,34 +100,21 @@ export class LibraryApp {
 
   /** 누른 포스터가 다음 화면의 포스터 자리로 이어지게 한다. */
   private transition(update: () => void, route: Route, direction: 'push' | 'pop' | 'none'): void {
-    if (this.isInstant || direction === 'none' || !document.startViewTransition) {
+    const wasDetail = !this.detail.element.hidden;
+    const from = wasDetail ? this.detail.activePoster : this.source;
+    const id = wasDetail ? this.detail.current?.id ?? '' : '';
+    this.source = null;
+    if (this.isInstant || direction === 'none') {
       update();
       return;
     }
-    const wasDetail = !this.detail.element.hidden;
-    const id = route.screen === 'detail' ? route.id : wasDetail ? this.detail.current?.id : undefined;
-    const from = wasDetail ? this.detail.activePoster : this.source;
-    this.source = null;
-    from?.style.setProperty('view-transition-name', 'lib-poster');
-    let to: HTMLElement | null = null;
-    document.documentElement.dataset.nav = direction;
-    const transition = document.startViewTransition(() => {
-      from?.style.removeProperty('view-transition-name');
-      update();
-      if (id !== undefined && from) {
-        to = route.screen === 'detail' ? this.detail.activePoster
-          : route.screen === 'wall' ? this.wall.findPoster(id) : this.home.findPoster(id);
-        to?.style.setProperty('view-transition-name', 'lib-poster');
-      }
-    });
-    // 전환 중에 다른 화면으로 가면 앞선 움직임만 취소된다.
-    transition.ready.catch(() => {});
-    void transition.finished.catch(() => {}).then(() => {
-      to?.style.removeProperty('view-transition-name');
-      if (route.screen === 'detail') {
-        this.detail.focus();
-      }
-    });
+    const { element, findPoster } = route.screen === 'detail' ? { element: this.detail.element, findPoster: () => this.detail.activePoster }
+      : route.screen === 'wall' ? { element: this.wall.element, findPoster: () => this.wall.findPoster(id) }
+        : { element: this.home.element, findPoster: () => this.home.findPoster(id) };
+    flyPoster(from, update, element, findPoster);
+    if (route.screen === 'detail') {
+      this.detail.focus();
+    }
   }
 
   private refresh(): void {

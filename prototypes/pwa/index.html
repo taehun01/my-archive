@@ -17,10 +17,12 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <title>내 기록</title>
-    <!-- 버전 비교용. 화면을 불러오는 동안 고른 버전의 바탕색을 보여 준다. 전환 버튼을 지울 때 함께 지운다. -->
+    <!-- 버전 비교용. 화면을 불러오는 동안 고른 버전과 스타일의 바탕색을 보여 준다. 전환 버튼을 지울 때 함께 지운다. -->
     <script>
       try {
-        const color = { library: '#15201c', timeline: '#ffffff', quick: '#ffd21f' }[localStorage.getItem('my-archive:ui-version')];
+        const read = (key) => localStorage.getItem('my-archive:' + key);
+        const looks = { theater: '#2b070c', gallery: '#e9ebee', video: '#1533c4', sunny: '#d5e4ea', glass: '#000000' };
+        const color = { library: looks[read('library:look')] ?? '#15201c', timeline: '#ffffff', quick: '#ffd21f' }[read('ui-version')];
         if (color) {
           document.documentElement.style.backgroundColor = color;
           document.querySelector('meta[name="theme-color"]').content = color;

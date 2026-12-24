@@ -30,11 +30,17 @@ export class Home {
   private readonly shelves = h('div', { class: 'lib-shelves' });
   private readonly flow = new Coverflow({
     label: '큰 포스터',
-    createPoster: (record) => createLibraryPoster(this.archive, record, 250, true),
+    createPoster: (record) => {
+      const poster = createLibraryPoster(this.archive, record, 250, true);
+      poster.dataset.id = record.id;
+      return poster;
+    },
     onChange: (record) => this.showCaption(record),
-    onOpen: (record) => this.handlers.onOpen(record, this.heroRecords, this.flow.activePoster),
+    onOpen: (record) => this.open(record, this.heroRecords, this.flow.activePoster),
   });
   private heroRecords: readonly ArchiveRecord[] = [];
+  /** 마지막으로 누른 포스터. 같은 작품이 위와 선반에 모두 있어도 누른 자리로 돌아간다. */
+  private opened: HTMLElement | null = null;
 
   constructor(archive: Archive, handlers: HomeHandlers) {
     this.archive = archive;
@@ -68,9 +74,8 @@ export class Home {
 
   /** 상세 화면에서 돌아올 때 이어질 포스터를 찾는다. */
   findPoster(id: string): HTMLElement | null {
-    const active = this.flow.activePoster;
-    if (active && active.dataset.id === id) {
-      return active;
+    if (this.opened?.isConnected && this.opened.dataset.id === id) {
+      return this.opened;
     }
     return this.shelves.querySelector<HTMLElement>(`.poster[data-id="${CSS.escape(id)}"]`);
   }
@@ -80,6 +85,11 @@ export class Home {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .slice(0, HERO_COUNT);
     this.showHero('새로 꽂은 작품', ...placeInCenter(newest));
+  }
+
+  private open(record: ArchiveRecord, context: readonly ArchiveRecord[], source: HTMLElement | null): void {
+    this.opened = source;
+    this.handlers.onOpen(record, context, source);
   }
 
   private shuffle(): void {
@@ -118,7 +128,7 @@ export class Home {
         poster.dataset.id = record.id;
         const book = h('button', {
           class: 'lib-book', 'aria-label': `${record.title}, ${record.rating}점`,
-          onclick: () => this.handlers.onOpen(record, records, poster),
+          onclick: () => this.open(record, records, poster),
         }, poster);
         book.style.setProperty('--tall', String(getTallness(record.title)));
         return book;

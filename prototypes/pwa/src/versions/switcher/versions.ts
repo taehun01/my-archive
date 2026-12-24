@@ -1,14 +1,23 @@
 /** 비교용 버전 네 개의 이름과 시작점, 고른 버전의 저장. */
+import type { VariantPicker } from '../../shared/variants';
+
 const VERSION_KEY = 'my-archive:ui-version';
+
+interface VersionEntry {
+  id: string;
+  label: string;
+  /** 버전 안에서 고르는 모습이 있으면 variants로 내보낸다. */
+  load(): Promise<{ variants?: VariantPicker }>;
+}
 
 export const versions = [
   { id: 'current', label: '현재', load: () => import('../current/main') },
   { id: 'library', label: '서재', load: () => import('../library/main') },
   { id: 'timeline', label: '타임라인', load: () => import('../timeline/main') },
   { id: 'quick', label: '빠른 기록', load: () => import('../quick/main') },
-] as const;
+] as const satisfies readonly VersionEntry[];
 
-export type Version = typeof versions[number];
+export type Version = VersionEntry & { id: typeof versions[number]['id'] };
 
 export function getVersion(): Version {
   let saved: string | null = null;

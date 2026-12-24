@@ -2,11 +2,12 @@
 .lib-flow {
   --card: min(58vw, 236px);
   position: relative;
+  margin: calc(var(--flow-spill-t) * -1) 0 calc(var(--flow-spill-b) * -1);
 }
 
 .lib-flow-track {
   display: flex;
-  padding: 14px calc(50% - var(--card) / 2) 30px;
+  padding: calc(var(--flow-gap-t) + var(--flow-spill-t)) calc(50% - var(--card) / 2) calc(var(--flow-gap-b) + var(--flow-spill-b));
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -25,10 +26,10 @@
   display: block;
   width: 100%;
   transform:
-    translateX(calc(var(--offset, 0) * -22%))
-    scale(calc(1 - var(--away, 0) * 0.13))
+    translateX(calc(var(--offset, 0) * var(--flow-tuck)))
+    scale(calc(1 - var(--away, 0) * var(--flow-shrink)))
     perspective(1000px)
-    rotateY(calc(var(--near, 0) * -44deg));
+    rotateY(calc(var(--near, 0) * var(--flow-tilt)));
 }
 
 .lib-flow-item::after {
@@ -36,14 +37,14 @@
   position: absolute;
   inset: 0;
   border-radius: 4px;
-  background: #0e1613;
-  opacity: calc(var(--away, 0) * 0.45);
+  background: var(--flow-shade);
+  opacity: calc(var(--away, 0) * var(--flow-dim));
   pointer-events: none;
 }
 
 .lib-flow-item .lib-poster {
   border-radius: 4px;
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5), 0 2px 5px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-hero);
 }
 
 .lib-flow-item:focus-visible {
@@ -67,7 +68,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(20, 31, 27, 0.82);
+  background: color-mix(in srgb, var(--bar) 82%, transparent);
   transition: opacity 0.2s ease;
 }
 

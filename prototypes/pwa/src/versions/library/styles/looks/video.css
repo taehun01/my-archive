@@ -1,0 +1,145 @@
+/* 비디오 가게: 새파란 벽, 노란 분류판, 투명 비닐이 번들거리는 플라스틱 케이스. */
+:root[data-look='video'] {
+  --bg: #1533c4;
+  --surface: #0f2799;
+  --fill: rgba(255, 255, 255, 0.15);
+  --line: rgba(255, 255, 255, 0.3);
+  --ink: #ffffff;
+  --ink-2: #cdd7ff;
+  --accent: #ffdc1f;
+  --on-accent: #0c1540;
+  --accent-ink: #ffe353;
+  --danger: #d5261c;
+  --danger-ink: #ffc9c2;
+  --star: #ffdc1f;
+  --star-off: rgba(255, 255, 255, 0.28);
+  --radius-s: 8px;
+  --radius-m: 10px;
+  --font-display: 'Do Hyeon', var(--font);
+  --shelf-top: #ffffff;
+  --shelf-front: #c3cdf5;
+  --toast-bg: #ffdc1f;
+  --toast-ink: #0c1540;
+  --toast-accent: #0c1540;
+  --wall: linear-gradient(#2348ea, #1533c4 46%);
+  --bar: #1a3ad2;
+  --segment-on: rgba(255, 255, 255, 0.28);
+  --poster-bg: #2c48c9;
+  --cloth-base: #2a2f52;
+  --cloth-tint: 62%;
+  --cover-ink: #ffffff;
+  --shadow-poster: 0 5px 0 -1px rgba(5, 14, 74, 0.35);
+  --shadow-hover: 0 12px 0 -3px rgba(5, 14, 74, 0.35);
+  --shadow-hero: 0 14px 0 -4px rgba(5, 14, 74, 0.38);
+  --shadow-book: none;
+  --shadow-shelf: 0 9px 0 rgba(5, 14, 74, 0.28);
+  --shadow-add: 0 6px 0 rgba(5, 14, 74, 0.4);
+  --glow: 0;
+  --flow-tilt: -26deg;
+  --flow-tuck: -4%;
+  --flow-shrink: 0.18;
+  --flow-dim: 0.3;
+  --flow-shade: #0a1a72;
+  font-synthesis: none;
+
+  .lib-home-intro h1 {
+    color: var(--accent);
+    font-size: 42px;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  /* 케이스: 왼쪽 등이 두껍고 비닐에 빛이 비친다. */
+  .lib-poster,
+  .lib-flow-item .lib-poster,
+  .lib-book .lib-poster {
+    border: solid #0d1022;
+    border-width: 3px 3px 3px 7px;
+    border-radius: 5px;
+  }
+
+  .lib-flow-item .lib-poster {
+    border-width: 6px 6px 6px 15px;
+    border-radius: 9px;
+  }
+
+  .lib-flow-item::after {
+    border-radius: 9px;
+  }
+
+  .lib-poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(108deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.05) 21%, transparent 21.5% 68%, rgba(255, 255, 255, 0.16) 68.5% 80%, transparent 80.5%);
+    pointer-events: none;
+  }
+
+  .lib-cover {
+    padding-left: 11%;
+    background: var(--cloth);
+    text-shadow: 0 1px 2px rgba(10, 16, 60, 0.45);
+  }
+
+  .lib-hero-name {
+    font-size: 27px;
+  }
+
+  .lib-hero-caption {
+    min-height: 74px;
+  }
+
+  .lib-shelves {
+    gap: 26px;
+  }
+
+  .lib-shelf-head {
+    width: fit-content;
+    min-height: 44px;
+    margin-left: var(--gutter);
+    padding: 0 14px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: var(--on-accent);
+    rotate: -1.4deg;
+  }
+
+  .lib-shelf-head .icon,
+  .lib-shelf-count {
+    color: inherit;
+  }
+
+  .lib-shelf-name {
+    font-size: 23px;
+  }
+
+  .lib-shelf-row {
+    padding-top: 18px;
+  }
+
+  .lib-shelf::after {
+    height: 15px;
+  }
+
+  .lib-bar-title h1,
+  .lib-wall-name {
+    font-size: 23px;
+    line-height: 1.25;
+  }
+
+  .lib-wall-name {
+    font-size: 18px;
+  }
+
+  .lib-detail-info h1 {
+    font-size: 34px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  @media (min-width: 900px) {
+    .lib-home-intro h1 { font-size: 58px; }
+    .lib-shelf-head { margin-left: 16px; }
+    .lib-detail-info h1 { font-size: 48px; }
+  }
+}

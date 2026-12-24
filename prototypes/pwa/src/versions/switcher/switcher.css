@@ -40,3 +40,10 @@
   font-weight: 700;
   opacity: 1;
 }
+
+/* 버전 안의 모습 고르기. 개수가 많아 여러 줄로 접힌다. */
+.version-switcher.is-variants {
+  flex-wrap: wrap;
+  margin-top: 6px;
+  border-style: solid;
+}

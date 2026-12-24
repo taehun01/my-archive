@@ -2,13 +2,13 @@
 html {
   background: var(--bg);
   overflow-x: clip;
-  scrollbar-color: rgba(241, 235, 222, 0.28) transparent;
+  scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent;
 }
 
 /* 벽 위쪽을 비추는 조명. PC에서는 스크롤바 자리까지 이어지게 바탕에 그린다. */
 @media (hover: hover) {
   html {
-    background-image: radial-gradient(120% 60vh at 50% 0, #26372f, transparent 75%);
+    background-image: var(--wall);
     background-attachment: fixed;
   }
 
@@ -22,7 +22,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(120% 60% at 50% 0%, #26372f, transparent 75%);
+  background: var(--wall);
   pointer-events: none;
 }
 
@@ -37,13 +37,13 @@ body::before {
 
 .lib-poster {
   border-radius: 3px;
-  background: #2a3a33;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 6px 14px rgba(0, 0, 0, 0.38);
+  background: var(--poster-bg);
+  box-shadow: var(--shadow-poster);
 }
 
 /* 포스터가 없는 작품의 천 표지 */
 .lib-cover {
-  --cloth: color-mix(in oklab, var(--cat) 34%, #1c1f1d);
+  --cloth: color-mix(in oklab, var(--cat) var(--cloth-tint), var(--cloth-base));
   position: absolute;
   inset: 0;
   display: flex;
@@ -53,7 +53,7 @@ body::before {
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.32) 0 5%, rgba(255, 255, 255, 0.1) 5.5% 6.5%, transparent 9%),
     var(--cloth);
-  color: #f6f0e2;
+  color: var(--cover-ink);
   container-type: inline-size;
   text-align: left;
 }
@@ -93,7 +93,7 @@ body::before {
   position: absolute;
   inset: 0 calc(50% - 50vw) -14px;
   z-index: -1;
-  background: linear-gradient(#1d2b25 60%, transparent);
+  background: linear-gradient(var(--bar) 60%, transparent);
   pointer-events: none;
 }
 
@@ -109,7 +109,7 @@ body::before {
   border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-add);
   transition: scale 0.4s var(--spring);
 }
 
@@ -205,28 +205,10 @@ body::before {
   margin-right: -10px;
 }
 
-/* 화면이 바뀔 때 포스터는 자리를 옮기고 나머지는 스며든다. */
-::view-transition-group(lib-poster) {
-  z-index: 2;
-  animation-duration: 0.46s;
-  animation-timing-function: cubic-bezier(0.3, 1.12, 0.4, 1);
-}
-
-::view-transition-old(lib-poster),
-::view-transition-new(lib-poster) {
-  height: 100%;
-  object-fit: cover;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.3s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0.01ms !important;
-  }
+/* 화면이 바뀔 때 다음 자리로 날아가는 포스터 (posterFlight.ts) */
+.lib-flight {
+  position: fixed;
+  z-index: 25;
+  transform-origin: 0 0;
+  pointer-events: none;
 }

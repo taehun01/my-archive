@@ -1,4 +1,5 @@
-/* 서재: 불을 낮춘 짙은 녹색 벽, 황동 조명, 상아색 글자. */
+/* 서재의 변수와 처음 스타일(녹색 서재): 불을 낮춘 짙은 녹색 벽, 황동 조명, 상아색 글자.
+   다른 스타일은 looks/에서 이 변수를 바꾸고, 그 스타일에만 있는 장식을 더한다. */
 :root {
   --bg: #15201c;
   --surface: #1d2a25;
@@ -24,6 +25,31 @@
   --toast-ink: #15201c;
   --toast-accent: #7c5511;
   --gutter: 20px;
+  --wall: radial-gradient(120% 60% at 50% 0, #26372f, transparent 75%);
+  --bar: #1d2b25;
+  --segment-on: rgba(241, 235, 222, 0.16);
+  --poster-bg: #2a3a33;
+  --cloth-base: #1c1f1d;
+  --cloth-tint: 34%;
+  --cover-ink: #f6f0e2;
+  --shadow-poster: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 6px 14px rgba(0, 0, 0, 0.38);
+  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 12px 26px rgba(0, 0, 0, 0.55);
+  --shadow-hero: 0 18px 34px rgba(0, 0, 0, 0.5), 0 2px 5px rgba(0, 0, 0, 0.35);
+  --shadow-book: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 5px 0 9px -3px rgba(0, 0, 0, 0.6);
+  --shadow-shelf: 0 12px 20px rgba(0, 0, 0, 0.34);
+  --shadow-add: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --glow: 0.34;
+  /* 큰 포스터 양옆이 기울고, 겹치고, 작아지고, 어두워지는 정도 */
+  --flow-tilt: -44deg;
+  --flow-tuck: -22%;
+  --flow-shrink: 0.13;
+  --flow-dim: 0.45;
+  --flow-shade: #0e1613;
+  /* 큰 포스터의 그림자나 빛이 잘리지 않게 띠를 위아래로 넓히는 폭. 자리는 그대로다. */
+  --flow-gap-t: 14px;
+  --flow-gap-b: 30px;
+  --flow-spill-t: 0px;
+  --flow-spill-b: 0px;
   color-scheme: dark;
 }
 

@@ -6,3 +6,8 @@
 @import './wall.css';
 @import './detail.css';
 @import './form.css';
+@import './looks/theater.css';
+@import './looks/gallery.css';
+@import './looks/video.css';
+@import './looks/sunny.css';
+@import './looks/glass.css';

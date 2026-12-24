@@ -39,6 +39,8 @@
 }
 
 .lib-hero-head {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -72,6 +74,7 @@
 }
 
 .lib-hero-caption {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -179,7 +182,7 @@
   inset: auto 0 0;
   height: 13px;
   background: linear-gradient(var(--shelf-top) 0 3px, var(--shelf-front) 3px);
-  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.34);
+  box-shadow: var(--shadow-shelf);
 }
 
 .lib-shelf-row {
@@ -203,7 +206,7 @@
 
 .lib-book .lib-poster {
   border-radius: 3px 3px 1px 1px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 5px 0 9px -3px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-book);
 }
 
 .lib-book:active {
