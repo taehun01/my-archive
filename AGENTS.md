@@ -1,6 +1,6 @@
 # 내 기록 (my-archive)
 
-영화·드라마·책·게임 등의 감상을 기록하는 PWA. 지금은 화면 버전 네 개(현재, 서재, 타임라인, 빠른 기록)를 비교하는 중이며, 모두 같은 기록을 쓴다. Vite + TypeScript, UI 프레임워크 없음. 코드는 모두 `prototypes/pwa/`에 있다.
+영화·드라마·책·게임 등의 감상을 기록하는 PWA. 지금은 화면 버전 네 개(현재, 서재, 타임라인, 빠른 기록)와 서재의 스타일, 타임라인의 보기를 비교하는 중이며, 모두 같은 기록을 쓴다. Vite + TypeScript, UI 프레임워크 없음. 코드는 모두 `prototypes/pwa/`에 있다.
 
 ## 문서
 
@@ -27,7 +27,7 @@
 
 | 고칠 내용 | 파일 |
 | --- | --- |
-| 버전 전환 버튼, 고른 버전 저장 | `src/versions/switcher/` (빼는 방법 [docs/development.md](docs/development.md#버전-비교)) |
+| 버전·스타일·보기 전환 버튼, 고른 버전 저장 | `src/versions/switcher/` (빼는 방법 [docs/development.md](docs/development.md#버전-비교)) |
 | localStorage 읽기·쓰기 | `src/services/recordStorage.ts` (저장값 검사 `recordParser.ts`, 예시 기록 `sampleRecords.ts`) |
 | 카테고리 저장·삭제·순서 규칙 | `src/services/categoryStore.ts` (기본값과 검색 API 연결 `categoryData.ts`) |
 | 작품 검색 요청 | `src/services/workSearch.ts` |
@@ -46,6 +46,7 @@
 | 기록·카테고리 창구, 같은 작품 찾기 | `archive.ts` |
 | 작성 중인 기록의 값·검증·작품 연결 | `recordDraft.ts` |
 | 입력하는 동안 검색, 여러 카테고리 결과 합치기 | `liveSearch.ts` |
+| 버전 안에서 고르는 스타일·보기의 저장 | `variants.ts` |
 | 화면 이동과 뒤로 가기, 키보드 높이 | `router.ts`, `keyboard.ts` |
 | 시트, 확인 창, 알림 | `ui/sheet.ts`, `ui/confirm.ts`, `ui/toast.ts` |
 | 별점, 날짜 버튼, 포스터, 사진 선택, 작품 정보 | `ui/`의 `stars`, `dateChips`, `poster`, `photo`, `workInfo` |
@@ -56,7 +57,8 @@
 
 | 고칠 내용 | 파일 |
 | --- | --- |
-| 화면 연결, 포스터가 이어지는 전환 | `app.ts` |
+| 화면 연결 | `app.ts` (포스터가 이어지는 움직임 `posterFlight.ts`) |
+| 스타일 목록 (녹색, 극장, 전시실, 비디오, 햇살, 유리) | `looks.ts`, 모습은 `styles/looks/` (녹색은 `styles/tokens.css`) |
 | 홈의 큰 포스터와 선반 | `home.ts` (넘기는 포스터 `coverflow.ts`) |
 | 진열장(전체·카테고리, 찾기, 정렬, 크기) | `wall.ts` (보기 설정 저장 `prefs.ts`) |
 | 상세, 삭제 | `detail.ts` |
@@ -68,7 +70,8 @@
 | 고칠 내용 | 파일 |
 | --- | --- |
 | 화면 연결, 아래 시간 이동 바, 작년 이맘때 | `app.ts` |
-| 날짜 흐름과 간격 | `feed.ts` (기록 한 줄 `entry.ts`, 달·점수 나누기 `sections.ts`) |
+| 지금 보이는 달과 고른 기록 따라가기 | `feed.ts` (기록 한 줄 `entry.ts`, 달·점수 나누기 `sections.ts`) |
+| 보기 목록과 보기별 그리기 | `views/index.ts`, `views/`의 `flow`, `calendar`, `list`, `posters`, `year` (모습은 `styles/feed.css`, `styles/views.css`) |
 | 해·달 이동표, 점수 막대 | `timeNav.ts` |
 | 찾기, 카테고리, 날짜순·평점순 | `filterBar.ts` |
 | 상세, 삭제 | `recordPane.ts` |
@@ -124,6 +127,8 @@
 - 버전끼리는 서로 가져다 쓰지 않는다. 둘 이상이 쓸 코드는 `shared/`나 `services/`로 옮긴다.
 - 새 버전의 클래스 이름은 `lib-`, `tl-`, `qk-`로 시작하고, 색·글꼴·모서리는 `shared/styles/base.css`에 적힌 변수로만 쓴다. 그래야 부품을 다른 버전으로 옮겨도 그 버전의 색을 따른다.
 - 같은 코드를 다시 쓰기 전에 `src/shared/`, `src/services/`, `server/shared.ts`를, 현재 버전에서는 `dom.ts`, `recordView.ts`, `components.css`도 확인한다.
+- 서재의 스타일은 `:root[data-look='이름']` 안에서 변수를 먼저 바꾸고, 그 스타일에만 있는 장식만 규칙으로 더한다. 바탕색은 `looks.ts`와 `index.html`에도 같은 값으로 적는다.
+- 서재에는 View Transitions를 쓰지 않는다. WebKit에서 페이지가 꺼진다.
 - 스타일은 기존 규칙을 고친다. 뒤에서 덮어쓰는 규칙을 새로 쌓지 않는다. 한 화면에서만 쓰면 그 화면의 CSS에 둔다.
 - 현재 버전의 화면 요소는 모두 유리로 만든다. 떠 있는 버튼·바·창은 `.glass`, 카드는 `.glass.glass-card`, 입력란과 일반 버튼은 `--glass-edge`를 쓴다. 현재 버전은 어두운 모드만 지원한다. 새 버전의 재질과 밝기는 각 `tokens.css`를 따른다.
 - 쓰지 않는 코드와 백업 파일은 남기지 않는다. 필요하면 Git 기록에서 찾는다. 예전 테마 5종은 커밋 `ae62e11`의 `prototypes/pwa/theme-archive/`에 있다.
