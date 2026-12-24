@@ -1,0 +1,211 @@
+/* 작품 꽂기: 표지를 펼쳐 놓고 고른 뒤, 고른 표지 앞에서 적는다. */
+.lib-form {
+  height: 100dvh;
+}
+
+.lib-form .sheet-title {
+  font-family: var(--font-display);
+}
+
+.confirm .confirm-title {
+  font-family: var(--font-display);
+}
+
+.confirm-visual .lib-poster {
+  width: 92px;
+  rotate: -4deg;
+}
+
+.lib-pick {
+  min-width: 0;
+}
+
+.lib-pick-top {
+  position: sticky;
+  top: -4px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0 -20px;
+  padding: 4px 0 14px;
+  background: linear-gradient(var(--surface) 88%, transparent);
+}
+
+.lib-pick-top .lib-search {
+  margin: 0 20px;
+}
+
+.lib-pick-top .lib-tabs {
+  padding: 0 20px;
+}
+
+.lib-pick-status {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.lib-pick-status:not(:empty) {
+  padding: 4px 0 16px;
+}
+
+.lib-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 20px 12px;
+  transition: opacity 0.2s ease;
+}
+
+.lib-pick-grid.is-stale {
+  opacity: 0.45;
+}
+
+.lib-pick-item {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  transition: scale 0.4s var(--spring);
+}
+
+.lib-pick-item:active {
+  scale: 0.95;
+}
+
+.lib-pick-name {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lib-pick-note {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-pick-wait {
+  aspect-ratio: 2 / 3;
+  border-radius: 3px;
+  background: var(--fill);
+  animation: poster-wait 1.2s ease-in-out infinite alternate;
+}
+
+.lib-entry {
+  display: grid;
+  gap: 24px;
+}
+
+.lib-entry-stage {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  border-radius: var(--radius-m);
+}
+
+.lib-entry-stage .lib-poster {
+  width: min(150px, 24dvh);
+}
+
+.lib-entry-stage.is-dragover {
+  outline: 2px dashed var(--accent);
+  outline-offset: 6px;
+}
+
+.lib-entry-photo {
+  display: flex;
+  gap: 20px;
+  font-size: 14px;
+}
+
+.lib-entry-photo .text-btn {
+  min-height: 44px;
+}
+
+.lib-entry-fields {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.lib-entry-work {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.lib-entry-title {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lib-entry-year {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.lib-entry-stars {
+  --star-input-size: 40px;
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  align-items: center;
+  margin-left: -8px;
+}
+
+.lib-entry-score {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 700px) {
+  .sheet.lib-form {
+    width: min(820px, 100vw - 48px);
+    height: min(760px, 100dvh - 48px);
+  }
+
+  .sheet.lib-form[data-stage='details'] {
+    height: fit-content;
+  }
+
+  .lib-entry-stars {
+    max-width: 380px;
+  }
+
+  .lib-pick-grid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+
+  .lib-entry {
+    grid-template-columns: 240px 1fr;
+    gap: 36px;
+    padding: 8px 12px 0;
+  }
+
+  .lib-entry-stage {
+    align-content: start;
+  }
+
+  .lib-entry-stage .lib-poster {
+    width: 220px;
+  }
+
+  .lib-form .sheet-foot {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .lib-form .sheet-foot .btn {
+    grid-column: 2;
+    min-width: 200px;
+  }
+}

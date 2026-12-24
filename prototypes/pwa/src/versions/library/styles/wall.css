@@ -1,0 +1,191 @@
+/* 진열장: 포스터를 빈틈 적게 펼친 벽. */
+.lib-bar-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lib-bar-title h1 {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-wall-count {
+  color: var(--ink-2);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lib-wall-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 10px;
+  padding: 10px 0 18px;
+}
+
+.lib-wall-tools .lib-search {
+  margin-left: var(--gutter);
+}
+
+.lib-wall-tools .lib-segment {
+  margin-right: var(--gutter);
+}
+
+.lib-wall-tools .lib-tabs {
+  grid-column: 1 / -1;
+  padding: 0 var(--gutter);
+}
+
+.lib-segment {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+}
+
+.lib-segment button {
+  min-height: 42px;
+  padding: 0 11px;
+  border-radius: 7px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lib-segment button[aria-pressed='true'] {
+  background: rgba(241, 235, 222, 0.16);
+  color: var(--ink);
+}
+
+.lib-wall-grid {
+  padding: 0 var(--gutter);
+}
+
+.lib-wall-group ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile, 100px), 1fr));
+  gap: 16px 12px;
+}
+
+.is-large .lib-wall-group ul {
+  --tile: 150px;
+  gap: 26px 18px;
+}
+
+.lib-wall-group + .lib-wall-group {
+  margin-top: 34px;
+}
+
+.lib-wall-score {
+  --star-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.lib-wall-item {
+  --star-size: 12px;
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  text-align: left;
+  transition: scale 0.4s var(--spring);
+}
+
+.lib-wall-item:active {
+  scale: 0.95;
+}
+
+.lib-wall-item .poster {
+  width: 100%;
+}
+
+.lib-wall-item .stars {
+  margin-top: 8px;
+}
+
+.lib-wall-name {
+  display: -webkit-box;
+  margin-top: 10px;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lib-wall-date {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.lib-wall-empty {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 72px 12px;
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  font-size: 18px;
+  text-align: center;
+}
+
+.lib-wall-empty .btn {
+  font-family: var(--font);
+}
+
+@media (hover: hover) {
+  .lib-wall-item:hover .poster {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 12px 26px rgba(0, 0, 0, 0.55);
+    translate: 0 -3px;
+  }
+
+  .lib-wall-item .poster {
+    transition: translate 0.3s var(--spring), box-shadow 0.2s ease;
+  }
+}
+
+@media (min-width: 900px) {
+  .lib-wall-tools {
+    grid-template-columns: minmax(0, 1fr) 320px auto;
+    align-items: center;
+    padding: 14px var(--gutter) 26px;
+  }
+
+  .lib-wall-tools .lib-tabs {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+  }
+
+  .lib-wall-tools .lib-search,
+  .lib-wall-tools .lib-segment {
+    margin: 0;
+  }
+
+  .lib-wall-group ul {
+    --tile: 132px;
+    gap: 24px 20px;
+  }
+
+  .is-large .lib-wall-group ul {
+    --tile: 200px;
+    gap: 34px 26px;
+  }
+}
