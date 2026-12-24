@@ -8,6 +8,14 @@ import { type BackdropColors, fromColor, readPosterColors } from './posterColors
 /** 기록이 없을 때와 첫 색을 읽기 전의 무채색. index.html의 바탕색과 --bg가 이 중 base와 같다. */
 const NEUTRAL: BackdropColors = { first: '#3a3a3d', second: '#2b2b2e', base: '#141416' };
 
+/** 옆 작품의 색을 미리 읽어 두어 넘기자마자 배경이 바뀌게 한다. */
+export function preloadBackdrop(record: ArchiveRecord): void {
+  const url = getRecordPosterUrl(record);
+  if (url) {
+    void readPosterColors(url);
+  }
+}
+
 export class Backdrop {
   readonly element = h('div', { class: 'lib-backdrop', 'aria-hidden': 'true' });
   private colors = NEUTRAL;

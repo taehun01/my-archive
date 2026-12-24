@@ -14,7 +14,7 @@
 
 :root,
 .lib-backdrop {
-  transition: --mesh-1 0.9s ease, --mesh-2 0.9s ease, --mesh-base 0.9s ease;
+  transition: --mesh-1 0.3s ease-out, --mesh-2 0.3s ease-out, --mesh-base 0.3s ease-out;
 }
 
 .lib-backdrop {

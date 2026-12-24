@@ -8,6 +8,7 @@ import { createStars } from '../shared/ui/stars';
 import { showToast } from '../shared/ui/toast';
 import { createWorkInfo } from '../shared/ui/workInfo';
 import type { ArchiveRecord } from '../types/record';
+import { preloadBackdrop } from './backdrop';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
 
@@ -28,7 +29,10 @@ export class Detail {
   private readonly glow = h('div', { class: 'lib-detail-glow', 'aria-hidden': 'true' });
   private readonly flow = new Coverflow({
     label: '포스터',
-    createPoster: (record) => createLibraryPoster(this.archive, record, 300, true),
+    createPoster: (record) => {
+      preloadBackdrop(record);
+      return createLibraryPoster(this.archive, record, 300, true);
+    },
     onChange: (record, index) => this.handleMove(record, index),
   });
   private context: readonly string[] = [];

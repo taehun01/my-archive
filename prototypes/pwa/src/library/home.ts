@@ -8,6 +8,7 @@ import { getCategoryRecordsSorted } from '../services/recordSort';
 import { getIconColor } from '../services/iconColors';
 import { getRecordPosterUrl } from '../services/workDetails';
 import type { ArchiveRecord, Category, CategoryId } from '../types/record';
+import { preloadBackdrop } from './backdrop';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
 import { createLookPicker } from './lookPicker';
@@ -41,6 +42,7 @@ export class Home {
     createPoster: (record) => {
       const poster = createLibraryPoster(this.archive, record, 250, true);
       poster.dataset.id = record.id;
+      preloadBackdrop(record);
       return poster;
     },
     onChange: (record) => this.showCaption(record),
