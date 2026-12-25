@@ -208,14 +208,28 @@
   flex: none;
   width: var(--book);
   transform-origin: 50% 100%;
-  /* 포스터의 아랫단이 유리 윗면에 비친다. 앞면 앞에서 잘린다. */
-  -webkit-box-reflect: below 1px linear-gradient(transparent 80%, rgba(0, 0, 0, 0.34));
+  position: relative;
   transition: transform 0.4s var(--spring);
 }
 
 .lib-book .lib-poster {
   border-radius: var(--radius-poster) var(--radius-poster) 2px 2px;
   box-shadow: var(--shadow-book);
+}
+
+/* 포스터의 아랫단이 유리 윗면에 비친다. box-reflect는 아이폰에서 스크롤할 때마다 다시 그려 쓰지 않는다. */
+.lib-book-mirror {
+  position: absolute;
+  inset: calc(100% + 1px) 0 auto;
+  height: calc(var(--shelf-foot) - 1px);
+  overflow: hidden;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.lib-book-mirror .lib-poster {
+  box-shadow: none;
+  transform: scaleY(-1);
 }
 
 .lib-book:active {

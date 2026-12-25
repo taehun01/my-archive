@@ -1,4 +1,4 @@
-/* 큰 포스터를 옆으로 넘기는 띠. --offset, --near, --away는 coverflow.ts가 스크롤에 맞춰 넣는다. */
+/* 큰 포스터를 옆으로 넘기는 띠. 기울기와 어두워지는 정도는 coverflow.ts가 스크롤에 맞춰 넣는다. */
 .lib-flow {
   --card: min(58vw, 236px);
   position: relative;
@@ -25,20 +25,17 @@
   position: relative;
   display: block;
   width: 100%;
-  transform:
-    translateX(calc(var(--offset, 0) * var(--flow-tuck)))
-    scale(calc(1 - var(--away, 0) * var(--flow-shrink)))
-    perspective(1000px)
-    rotateY(calc(var(--near, 0) * var(--flow-tilt)));
+  /* 넘기는 동안 다시 그리지 않고 그려 둔 그림만 움직인다. */
+  will-change: transform;
 }
 
-.lib-flow-item::after {
-  content: '';
+.lib-flow-dim {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-hero);
   background: var(--flow-shade);
-  opacity: calc(var(--away, 0) * var(--flow-dim));
+  opacity: 0;
+  will-change: opacity;
   pointer-events: none;
 }
 

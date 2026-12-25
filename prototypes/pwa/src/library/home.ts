@@ -39,6 +39,7 @@ export class Home {
       return poster;
     },
     onChange: (record) => this.showCaption(record),
+    onSettle: (record) => void this.glow.show(record),
     onOpen: (record) => this.open(record, this.heroRecords, this.flow.activePoster),
   });
   private heroRecords: readonly ArchiveRecord[] = [];
@@ -118,7 +119,6 @@ export class Home {
   }
 
   private showCaption(record: ArchiveRecord): void {
-    void this.glow.show(record);
     this.caption.replaceChildren(
       h('p', { class: 'lib-hero-name' }, record.title),
       h('p', { class: 'lib-hero-meta' }, createStars(record.rating),
@@ -135,7 +135,7 @@ export class Home {
         return h('button', {
           class: 'lib-book', 'aria-label': `${record.title}, ${record.rating}점`,
           onclick: () => this.open(record, records, poster),
-        }, poster);
+        }, poster, h('span', { class: 'lib-book-mirror', 'aria-hidden': 'true' }, createLibraryPoster(this.archive, record, 110)));
       }),
       records.length > SHELF_COUNT && h('button', { class: 'lib-shelf-more', onclick: () => this.handlers.onWall(category.id) },
         `+${records.length - SHELF_COUNT}`, h('span', {}, '모두 보기')),

@@ -34,6 +34,10 @@ export class Detail {
       return createLibraryPoster(this.archive, record, 300, true);
     },
     onChange: (record, index) => this.handleMove(record, index),
+    onSettle: (record) => {
+      this.handlers.onMove(record);
+      void this.glow.show(record);
+    },
   });
   private context: readonly string[] = [];
   private record: ArchiveRecord | undefined;
@@ -75,7 +79,6 @@ export class Detail {
     const isFirst = this.record === undefined;
     this.record = record;
     this.position.textContent = this.context.length > 1 ? `${index + 1} / ${this.context.length}` : '';
-    this.handlers.onMove(record);
     this.renderInfo(record, isFirst);
     if (!isFirst) {
       this.info.animate({ opacity: [0, 1], translate: ['0 8px', '0 0'] }, { duration: 260, easing: 'ease-out' });
@@ -99,7 +102,6 @@ export class Detail {
         h('button', { class: 'btn btn-quiet', onclick: () => this.handlers.onEdit(record) }, icon('edit'), '수정'),
         h('button', { class: 'btn btn-quiet', onclick: () => void this.remove(record) }, icon('trash'), '삭제')),
       this.createHistory(record), work);
-    void this.glow.show(record);
   }
 
   /** 같은 작품을 여러 번 기록했으면 날짜별로 보여 준다. */

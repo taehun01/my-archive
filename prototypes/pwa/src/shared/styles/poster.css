@@ -21,11 +21,3 @@
 .poster[data-state='loading'] img {
   opacity: 0;
 }
-
-.poster[data-state='loading'] {
-  animation: poster-wait 1.4s ease-in-out infinite alternate;
-}
-
-@keyframes poster-wait {
-  to { background-color: color-mix(in srgb, var(--fill), var(--ink) 9%); }
-}

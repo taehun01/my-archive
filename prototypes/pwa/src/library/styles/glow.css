@@ -1,20 +1,19 @@
-/* 포스터에서 번지는 빛 (posterGlow.ts). 밝기는 스타일의 --glow-light로 정한다. */
+/* 포스터에서 번지는 빛. 흐림, 색, 아래로 사라지는 모습은 posterGlow.ts가 그리고, 밝기는 --glow-light로 정한다. */
 .lib-glow {
   position: absolute;
   inset: 0 calc(50% - 50vw) auto;
   z-index: -1;
   height: 860px;
   overflow: hidden;
-  -webkit-mask: linear-gradient(#000 58%, transparent);
-  mask: linear-gradient(#000 58%, transparent);
   pointer-events: none;
 }
 
-.lib-glow div {
+.lib-glow canvas {
   position: absolute;
-  inset: -60px;
-  /* 대비를 줄여 어두운 포스터도 빛나고, 밝은 포스터에서도 글자가 읽히게 한다. */
-  filter: blur(64px) contrast(0.5) saturate(2.4) brightness(var(--glow-light));
+  top: -60px;
+  left: -60px;
+  width: calc(100% + 120px);
+  height: calc(100% + 120px);
   animation: lib-glow-in 0.3s ease-out;
 }
 

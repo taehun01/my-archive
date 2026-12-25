@@ -35,7 +35,7 @@
 | 상세, 삭제 | `detail.ts` |
 | 추가·수정 | `form/entryForm.ts` (표지 고르기 `coverSearch.ts`, 별점·날짜 `entryDetails.ts`) |
 | 포스터 없는 작품의 표지 | `cover.ts` |
-| 포스터에서 번지는 빛 | `posterGlow.ts` (모습 `styles/glow.css`) |
+| 포스터에서 번지는 빛 | `posterGlow.ts` (자리 `styles/glow.css`) |
 | 큰 포스터를 사선·반듯이로 보는 설정 | `heroView.ts` |
 | 보기 설정 저장 | `prefs.ts` |
 | 화면별 모습 | `styles/` (변수 `tokens.css`) |
@@ -88,6 +88,7 @@
 - 바탕색 `--bg`는 `index.html`과 `public/manifest.webmanifest`에도 같은 값으로 적는다.
 - 번지는 빛의 밝기(`--glow-light`)를 올리면 흰 포스터에서 글자 대비를 다시 잰다.
 - 서재에는 View Transitions를 쓰지 않는다. WebKit에서 페이지가 꺼진다.
+- 아이폰에서 끊기지 않게, 넓은 면이나 여러 개에 CSS `filter`, `box-reflect`를 쓰지 않는다. 움직임은 `transform`과 `opacity`로만 만들고, 화면 밖에서도 도는 무한 애니메이션을 두지 않는다.
 - 스타일은 기존 규칙을 고친다. 뒤에서 덮어쓰는 규칙을 새로 쌓지 않는다. 한 화면에서만 쓰면 그 화면의 CSS에 둔다.
 - 어두운 화면만 지원한다. 황동색은 별점에만 쓴다. 글자 대비는 4.5:1을 넘긴다.
 - 쓰지 않는 코드와 백업 파일은 남기지 않는다. 필요하면 Git 기록에서 찾는다. 예전 테마 5종은 커밋 `ae62e11`의 `prototypes/pwa/theme-archive/`에 있다.
