@@ -17,7 +17,8 @@
 
 ## 명령 (`prototypes/pwa/`에서 실행)
 
-- 타입 검사와 빌드: `npm.cmd run build`. `server/`는 타입 검사 범위에 없으므로 고친 뒤 직접 요청해 확인한다.
+- 타입 검사와 빌드: `npm.cmd run build` (화면과 `server/` 모두)
+- 배포: `npm.cmd run deploy`. 사용자가 요청할 때만 한다.
 - 개발 서버: 저장소 루트의 `start-dev.cmd` (http://localhost:5183/)
 - 자동 테스트는 없다.
 
@@ -46,12 +47,13 @@
 | 요소 만들기, 아이콘, 날짜 계산·표시 | `dom.ts`, `icons.ts`, `dates.ts` |
 | 카테고리 이모지와 아이콘 연결 | `categoryIcons.ts` |
 | 기록·카테고리 창구, 같은 작품 찾기 | `archive.ts` |
+| 서버와 기록 맞추기 | `sync.ts` |
 | 작성 중인 기록의 값·검증·작품 연결 | `recordDraft.ts` |
 | 입력하는 동안 검색 | `liveSearch.ts` |
 | 화면 이동과 뒤로 가기, 키보드 높이 | `router.ts`, `keyboard.ts` |
 | 시트, 확인 창, 알림 | `ui/sheet.ts`, `ui/confirm.ts`, `ui/toast.ts` |
 | 별점, 날짜 버튼, 포스터, 사진 선택, 작품 정보 | `ui/`의 `stars`, `dateChips`, `poster`, `photo`, `workInfo` |
-| 설정 시트(카테고리 관리, 앱 정보) | `ui/settingsSheet.ts`, `ui/categoryEditor.ts` |
+| 설정 시트(카테고리 관리, 기기 연결, 앱 정보) | `ui/settingsSheet.ts`, `ui/categoryEditor.ts`, `ui/connection.ts` |
 | 부품의 모습 | `styles/` (초기화·버튼·입력란 `base.css`, 나머지는 부품 이름과 같다) |
 
 ### 저장·검색·서버
@@ -60,11 +62,15 @@
 | --- | --- |
 | localStorage 읽기·쓰기 | `src/services/recordStorage.ts` (저장값 검사 `recordParser.ts`, 예시 기록 `sampleRecords.ts`) |
 | 카테고리 저장·삭제·순서 규칙 | `src/services/categoryStore.ts` (기본값과 검색 API 연결 `categoryData.ts`, 아이콘 색 `iconColors.ts`) |
+| 이 기기의 동기화 상태 저장 | `src/services/syncState.ts` |
 | 작품 검색 요청 | `src/services/workSearch.ts` |
 | 작품 유형별 정보 항목, 상세 정보 요청 | `src/services/workDetails.ts` |
 | 정렬, 검증, 사진 줄이기 | `src/services/`의 `recordSort`, `validation`, `resizeImage` |
-| 데이터 형태 | `src/types/record.ts`, `src/types/movie.ts` |
-| 작품 검색 API | `server/movieApi.ts`(경로), `tmdb.ts`, `kakao.ts`, `steam.ts`, `shared.ts` |
+| 데이터 형태 | `src/types/`의 `record`, `movie`, `sync` |
+| 서버의 시작점, 개인 열쇠 | `server/worker.ts`, `server/access.ts` |
+| 동기화 API와 DB 구조 | `server/sync.ts`, `migrations/` |
+| 작품 검색 API | `server/catalog.ts`(경로), `tmdb.ts`, `kakao.ts`, `steam.ts`, `shared.ts` |
+| 배포 설정 | `cloudflare.config.ts` |
 
 `Movie*` 타입과 `movie` 필드는 이름과 달리 드라마·책·게임에도 쓴다. 저장된 기록과 이어지므로 필드 이름을 바꾸지 않는다.
 

@@ -1,4 +1,4 @@
-/** 설정 시트: 화면이 넘겨준 보기 설정, 카테고리 관리(추가·편집·순서 변경), 앱 정보. */
+/** 설정 시트: 화면이 넘겨준 보기 설정, 기기 연결, 카테고리 관리(추가·편집·순서 변경), 앱 정보. */
 import '../styles/settings.css';
 import Sortable from 'sortablejs';
 import type { Archive } from '../archive';
@@ -6,10 +6,12 @@ import { h, reducedMotion } from '../dom';
 import { categoryIcon, icon } from '../icons';
 import type { Category } from '../../types/record';
 import { getIconColor } from '../../services/iconColors';
+import type { Sync } from '../sync';
 import { createCategoryEditor } from './categoryEditor';
+import { createConnection } from './connection';
 import { Sheet } from './sheet';
 
-export function openSettings(archive: Archive, createViewSetting: () => HTMLElement): void {
+export function openSettings(archive: Archive, sync: Sync, createViewSetting: () => HTMLElement): void {
   const sheet = new Sheet({ class: 'settings' });
   const back = h('button', { class: 'round-btn', 'aria-label': '설정으로', onclick: () => showList() }, icon('back'));
 
@@ -17,7 +19,7 @@ export function openSettings(archive: Archive, createViewSetting: () => HTMLElem
     sheet.heading.textContent = '설정';
     sheet.lead.replaceChildren();
     sheet.foot.replaceChildren();
-    sheet.body.replaceChildren(createViewSetting(), createCategoryList(archive, edit), createAppInfo());
+    sheet.body.replaceChildren(createViewSetting(), createCategoryList(archive, edit), createConnection(sync), createAppInfo());
     if (focusId) {
       sheet.body.querySelector<HTMLElement>(`[data-id="${CSS.escape(focusId)}"] .category-edit`)?.focus();
     }

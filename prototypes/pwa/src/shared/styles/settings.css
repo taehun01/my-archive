@@ -8,6 +8,25 @@
   gap: 14px;
 }
 
+.settings-connection {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.connection-form {
+  display: flex;
+  gap: 8px;
+}
+
+.connection-form[hidden] {
+  display: none;
+}
+
+.connection-form .btn {
+  flex: none;
+}
+
 .category-rows {
   display: grid;
 }

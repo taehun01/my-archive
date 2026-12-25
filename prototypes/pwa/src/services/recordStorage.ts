@@ -30,6 +30,12 @@ const SAMPLE_MOVIE_MAP = new Map(
   SAMPLE_MOVIE_RECORDS.map((sample) => [sample.id, sample]),
 );
 
+/** 첫 실행 때 넣은 그대로인 예시 기록인지. */
+export function isUntouchedSample(record: ArchiveRecord): boolean {
+  const sample = SAMPLE_MOVIE_MAP.get(record.id);
+  return sample !== undefined && JSON.stringify(parseStoredRecord(sample)) === JSON.stringify(parseStoredRecord(record));
+}
+
 function getErrorName(error: unknown): string {
   if (
     error instanceof Error ||
@@ -239,6 +245,11 @@ export class LocalStorageRecordStore implements RecordStore {
 
     const error = this.write(nextRecords);
     return error ?? { ok: true, records: nextRecords };
+  }
+
+  /** 동기화한 목록으로 바꾼다. 저장하지 못하면 오류를 돌려준다. */
+  replaceAll(records: readonly ArchiveRecord[]): { ok: false; error: string } | null {
+    return this.write(records);
   }
 
   private write(records: readonly ArchiveRecord[]): { ok: false; error: string } | null {

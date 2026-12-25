@@ -7,8 +7,10 @@ export const MAX_QUERY_LENGTH = 120;
 
 export type WorkSearchOutcome =
   | { status: 'ok'; results: readonly MovieSearchResult[] }
-  /** unset: 서버에 API 키가 없음, busy: 요청이 많음, failed: 그 밖의 실패 */
-  | { status: 'unset' | 'busy' | 'failed' };
+  /** unset: 서버에 API 키가 없음, locked: 연결하지 않은 기기, busy: 요청이 많음, failed: 그 밖의 실패 */
+  | { status: 'unset' | 'locked' | 'busy' | 'failed' };
+
+const failures = new Map([[503, 'unset'], [401, 'locked'], [429, 'busy']] as const);
 
 /** 취소된 요청은 null을 돌려준다. */
 export async function searchWorks(
@@ -19,8 +21,9 @@ export async function searchWorks(
   try {
     const params = new URLSearchParams({ q: query });
     const response = await fetch('/api/' + catalogs.get(categoryId) + '/search?' + params, { signal });
-    if (response.status === 503 || response.status === 429) {
-      return signal.aborted ? null : { status: response.status === 503 ? 'unset' : 'busy' };
+    const failure = failures.get(response.status as 503 | 401 | 429);
+    if (failure) {
+      return signal.aborted ? null : { status: failure };
     }
     if (!response.ok) {
       throw new Error('Work search failed');

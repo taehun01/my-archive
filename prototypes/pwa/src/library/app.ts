@@ -5,6 +5,7 @@ import { h } from '../shared/dom';
 import { icon } from '../shared/icons';
 import { RecordDraft } from '../shared/recordDraft';
 import { Router } from '../shared/router';
+import type { Sync } from '../shared/sync';
 import { openSettings } from '../shared/ui/settingsSheet';
 import { showToast } from '../shared/ui/toast';
 import { sortRecords } from '../services/recordSort';
@@ -23,13 +24,14 @@ type Route =
 
 export class LibraryApp {
   private readonly archive: Archive;
+  private readonly sync: Sync;
   private readonly home: Home;
   private readonly wall: Wall;
   private readonly detail: Detail;
   private readonly addBtn = h('button', { class: 'lib-add', 'aria-label': '작품 꽂기', onclick: () => this.add() }, icon('plus'));
   private readonly homeTools = h('div', { class: 'lib-home-tools' },
     h('button', { class: 'round-btn', 'aria-label': '서재에서 찾기', onclick: () => this.openSearch() }, icon('search')),
-    h('button', { class: 'round-btn', 'aria-label': '설정', onclick: () => openSettings(this.archive, createHeroViewSetting) }, icon('settings')));
+    h('button', { class: 'round-btn', 'aria-label': '설정', onclick: () => openSettings(this.archive, this.sync, createHeroViewSetting) }, icon('settings')));
   private context: readonly string[] = [];
   /** 다음 화면 전환에서 이어질 포스터. */
   private source: HTMLElement | null = null;
@@ -38,8 +40,9 @@ export class LibraryApp {
     this.transition(() => this.show(route, scrollY), route, direction);
   });
 
-  constructor(archive: Archive) {
+  constructor(archive: Archive, sync: Sync) {
     this.archive = archive;
+    this.sync = sync;
     const open = (record: ArchiveRecord, context: readonly ArchiveRecord[], source: HTMLElement | null): void => {
       this.context = context.map(({ id }) => id);
       this.source = source;

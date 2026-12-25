@@ -4,9 +4,13 @@ import { LibraryApp } from './library/app';
 import { applyHeroView } from './library/heroView';
 import { Archive } from './shared/archive';
 import { trackKeyboard } from './shared/keyboard';
+import { Sync } from './shared/sync';
 // 공용 부품의 스타일을 서재 스타일이 덮어쓰도록 맨 뒤에 둔다.
 import './library/styles/index.css';
 
 applyHeroView();
 trackKeyboard();
-new LibraryApp(new Archive()).start();
+const archive = new Archive();
+const sync = new Sync(archive);
+new LibraryApp(archive, sync).start();
+sync.start();

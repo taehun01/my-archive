@@ -9,6 +9,7 @@
 ~~~dotenv
 TMDB_READ_ACCESS_TOKEN=발급받은_토큰
 KAKAO_REST_API_KEY=발급받은_키
+ACCESS_KEY=기기를_연결할_때_넣는_개인_열쇠(20자 이상)
 ~~~
 
 | 카테고리 | 제공처 | 키 |
@@ -22,13 +23,26 @@ KAKAO_REST_API_KEY=발급받은_키
 
 ## 서버
 
-- `/api/*`는 Vite 플러그인이라 개발 서버와 `npm.cmd run preview`에서만 동작한다. 배포하려면 같은 주소에 이 API를 따로 제공하고, 키는 호스팅 서버의 환경 변수에 둔다.
+- 화면 파일, API, DB(D1)를 Cloudflare Workers 한 곳에 둔다. 개발 서버와 `npm.cmd run preview`도 같은 `server/worker.ts`를 실행한다.
+- 도구는 `wrangler`가 아니라 `cf`다. 설정은 `cloudflare.config.ts`에 있고, 배포할 때 `.env.local`에서 선언한 세 값만 서버의 비밀 값으로 올린다.
+- 개발 서버의 DB는 `.cloudflare/state`에 있고 배포한 DB와 따로다. 처음에는 `npx.cmd cf d1 migrations apply <DB id> --local`로 표를 만든다. 배포한 DB는 `--local` 없이 적용한다.
+- 모든 `/api/*`는 연결한 기기에서만 쓸 수 있다. 개발 서버(`vite dev`)에서는 작품 검색만 열려 있다.
+- `ACCESS_KEY`를 바꾸고 배포하면 모든 기기의 연결이 끊기고, 새 열쇠를 넣으면 이어진다.
 - 경로는 `/api/<movies|tv|animation|books|games>/search?q=`와 `/api/<movies|tv|games>/<id>`이다.
-- 기록은 브라우저의 주소별로 저장된다. `localhost:5183`과 `127.0.0.1:5183`, 포트가 다른 서버는 기록을 공유하지 않는다.
+- 연결하지 않은 기기의 기록은 브라우저의 주소별로 저장된다. `localhost:5183`과 `127.0.0.1:5183`, 포트가 다른 서버는 기록을 공유하지 않는다.
 
 ## 예전 화면
 
 `backup/timeline-current` 브랜치에 네 버전(현재, 서재, 타임라인, 빠른 기록)과 그때 지운 스타일이 모두 있다. 녹색, 유리, 녹유리, 남색, 호두, 먹은 커밋 `09649e7`에, 잔광은 `503bd3b`에 있다. 저장 형식이 같아 그 브랜치를 실행해도 같은 기록이 보인다. 예전 화면에서 고른 홈 배경(`my-archive:backgrounds:v1`)과 카테고리 배경은 쓰지 않지만 지우지 않는다.
+
+## 동기화
+
+- 기기의 localStorage에 먼저 저장하고, 고친 항목만 올린다. 앱을 열 때, 다시 돌아올 때, 인터넷이 이어질 때, 기록을 고칠 때 맞춘다. 열어 둔 채로는 다른 기기의 변경을 바로 받지 않는다.
+- 같은 기록이나 카테고리 목록을 양쪽에서 고치면 나중에 고친 쪽이 남는다. 카테고리는 목록 전체가 한 항목이다.
+- 처음 연결할 때 그 기기의 기록을 올리고, 손대지 않은 예시 영화는 뺀다. 서버에 같은 항목이 있으면 서버 것이 남는다.
+- 연결이 끊겨도 기록은 기기에 남고, 다시 연결하면 밀린 변경을 올린다.
+- 보기 설정은 동기화하지 않는다.
+- 모든 기록이 기기에도 있어야 하므로 localStorage 한도(보통 5MB)가 전체 기록의 한도다. 직접 올린 사진이 많으면 먼저 찬다.
 
 ## 현재 동작
 
@@ -49,4 +63,4 @@ KAKAO_REST_API_KEY=발급받은_키
 
 ## 아이폰에서 열기
 
-빌드 결과를 HTTPS 주소로 제공하고 Safari에서 열어 홈 화면에 추가한다. [Apple 안내](https://support.apple.com/ko-kr/guide/iphone/iphea86e5236/27/ios/27)
+배포한 주소(https://my-archive.taehun01.workers.dev)를 Safari에서 열어 홈 화면에 추가하고, 홈 화면 앱에서 기기를 연결한다. Safari와 홈 화면 앱은 저장 공간이 따로다. [Apple 안내](https://support.apple.com/ko-kr/guide/iphone/iphea86e5236/27/ios/27)

@@ -12,9 +12,11 @@ export class CategoryStore {
   readonly isBroken: boolean = false;
   private snapshot: string | null = null;
   private readonly records: RecordStore;
+  private readonly onEdit: () => void;
 
-  constructor(records: RecordStore) {
+  constructor(records: RecordStore, onEdit: () => void) {
     this.records = records;
+    this.onEdit = onEdit;
     try {
       this.snapshot = localStorage.getItem(CATEGORIES_KEY);
       this.items = readCategories(this.snapshot);
@@ -65,6 +67,24 @@ export class CategoryStore {
     return this.persist(next);
   }
 
+  /** 저장된 목록 그대로. 기본 목록을 고친 적이 없으면 null. */
+  serialize(): string | null {
+    return this.snapshot;
+  }
+
+  /** 다른 기기에서 고친 목록으로 바꾼다. */
+  replace(raw: string): SaveError {
+    try {
+      const items = readCategories(raw);
+      localStorage.setItem(CATEGORIES_KEY, raw);
+      this.snapshot = raw;
+      this.items = items;
+    } catch {
+      return '카테고리를 저장하지 못했어요.';
+    }
+    return undefined;
+  }
+
   private persist(next: readonly Category[]): SaveError {
     try {
       if (localStorage.getItem(CATEGORIES_KEY) !== this.snapshot) {
@@ -74,6 +94,7 @@ export class CategoryStore {
       localStorage.setItem(CATEGORIES_KEY, raw);
       this.snapshot = raw;
       this.items = next;
+      this.onEdit();
     } catch {
       return '카테고리를 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';
     }

@@ -1,14 +1,21 @@
 /** 화면이 쓰는 기록·카테고리 창구. 저장한 뒤 화면을 다시 그리도록 알린다. */
 import { CategoryStore } from '../services/categoryStore';
-import { LocalStorageRecordStore, type StorageDeleteResult, type StorageSaveResult } from '../services/recordStorage';
+import { parseStoredRecord } from '../services/recordParser';
+import { isUntouchedSample, LocalStorageRecordStore, type StorageDeleteResult, type StorageSaveResult } from '../services/recordStorage';
 import type { ArchiveRecord, Category, NewRecordPayload } from '../types/record';
+import type { SyncItem } from '../types/sync';
+
+const RECORD_PREFIX = 'record:';
+const CATEGORIES = 'categories';
 
 export class Archive {
   records: readonly ArchiveRecord[] = [];
   /** 저장된 기록을 온전히 읽지 못했을 때 보여 줄 문구. */
   warning: string | null = null;
   private readonly store = new LocalStorageRecordStore();
-  readonly categories = new CategoryStore(this.store);
+  readonly categories = new CategoryStore(this.store, () => this.onEdit?.(CATEGORIES));
+  /** 이 기기에서 기록이나 카테고리를 고치면 동기화 항목의 이름으로 부른다. */
+  onEdit: ((key: string) => void) | undefined;
   private readonly listeners = new Set<() => void>();
 
   constructor() {
@@ -44,6 +51,7 @@ export class Archive {
     if (result.ok) {
       this.records = result.records;
       this.notify();
+      this.onEdit?.(RECORD_PREFIX + result.record.id);
     }
     return result;
   }
@@ -53,8 +61,76 @@ export class Archive {
     if (result.ok) {
       this.records = result.records;
       this.notify();
+      this.onEdit?.(RECORD_PREFIX + id);
     }
     return result;
+  }
+
+  /** 손대지 않은 예시 기록을 빼고 처음 올릴 항목을 돌려준다. 기록을 온전히 읽지 못하면 null. */
+  prepareFirstUpload(): string[] | null {
+    const loaded = this.store.loadAll();
+    if (!loaded.ok || this.categories.isBroken) {
+      return null;
+    }
+    const records = loaded.records.filter((record) => !isUntouchedSample(record));
+    if (this.store.replaceAll(records)) {
+      return null;
+    }
+    this.records = records;
+    this.notify();
+    return [...(this.categories.serialize() ? [CATEGORIES] : []), ...records.map(({ id }) => RECORD_PREFIX + id)];
+  }
+
+  /** 서버에 올릴 내용. 지운 기록은 null. */
+  serialize(key: string): string | null {
+    if (key === CATEGORIES) {
+      return this.categories.serialize();
+    }
+    const record = this.find(key.slice(RECORD_PREFIX.length));
+    return record ? JSON.stringify(record) : null;
+  }
+
+  /** 다른 기기에서 고친 내용을 이 기기에 저장한다. 저장하지 못하면 false. */
+  applyRemote(items: readonly SyncItem[]): boolean {
+    const loaded = this.store.loadAll();
+    if (!loaded.ok) {
+      return false;
+    }
+    const records = new Map(loaded.records.map((record) => [record.id, record]));
+    let hasRecordChange = false;
+    let hasCategoryChange = false;
+    for (const { key, data } of items) {
+      if (key === CATEGORIES) {
+        if (data !== null && data !== this.categories.serialize()) {
+          if (this.categories.replace(data)) {
+            return false;
+          }
+          hasCategoryChange = true;
+        }
+        continue;
+      }
+      const id = key.slice(RECORD_PREFIX.length);
+      if (data === null) {
+        hasRecordChange = records.delete(id) || hasRecordChange;
+        continue;
+      }
+      const record = parseStoredRecord(JSON.parse(data));
+      if (record?.id === id && JSON.stringify(record) !== JSON.stringify(records.get(id))) {
+        records.set(id, record);
+        hasRecordChange = true;
+      }
+    }
+    if (hasRecordChange) {
+      const next = [...records.values()];
+      if (this.store.replaceAll(next)) {
+        return false;
+      }
+      this.records = next;
+    }
+    if (hasRecordChange || hasCategoryChange) {
+      this.notify();
+    }
+    return true;
   }
 
   /** 같은 작품의 기록을 최근 것부터 돌려준다. 자신도 들어 있다. */
