@@ -1,53 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="내 기록 앱 아이콘">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Archive 앱 아이콘">
   <defs>
     <clipPath id="icon-frame">
       <rect width="512" height="512" rx="112" />
     </clipPath>
 
     <linearGradient id="f1" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.56" />
-      <stop offset="45%" stop-color="#0e7490" stop-opacity="0.30" />
-      <stop offset="100%" stop-color="#164e63" stop-opacity="0.62" />
+      <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.80" />
+      <stop offset="45%" stop-color="#06b6d4" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.78" />
     </linearGradient>
     <linearGradient id="r1" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
-      <stop offset="22%" stop-color="#a5f3fc" stop-opacity="0.46" />
-      <stop offset="52%" stop-color="#06b6d4" stop-opacity="0.06" />
-      <stop offset="82%" stop-color="#22d3ee" stop-opacity="0.26" />
-      <stop offset="100%" stop-color="#ecfeff" stop-opacity="0.72" />
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+      <stop offset="22%" stop-color="#a5f3fc" stop-opacity="0.58" />
+      <stop offset="52%" stop-color="#38e8ff" stop-opacity="0.10" />
+      <stop offset="82%" stop-color="#22d3ee" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#ecfeff" stop-opacity="0.80" />
     </linearGradient>
 
     <linearGradient id="f2" x1="0.15" y1="0" x2="0.85" y2="1">
-      <stop offset="0%" stop-color="#ff2e63" stop-opacity="0.60" />
-      <stop offset="50%" stop-color="#e11d48" stop-opacity="0.32" />
-      <stop offset="100%" stop-color="#881337" stop-opacity="0.60" />
+      <stop offset="0%" stop-color="#ff5c8a" stop-opacity="0.82" />
+      <stop offset="50%" stop-color="#f43f5e" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#db2777" stop-opacity="0.78" />
     </linearGradient>
     <linearGradient id="r2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.94" />
-      <stop offset="24%" stop-color="#fda4af" stop-opacity="0.48" />
-      <stop offset="52%" stop-color="#e11d48" stop-opacity="0.06" />
-      <stop offset="80%" stop-color="#fb7185" stop-opacity="0.26" />
-      <stop offset="100%" stop-color="#ffe4e6" stop-opacity="0.74" />
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+      <stop offset="24%" stop-color="#fda4af" stop-opacity="0.60" />
+      <stop offset="52%" stop-color="#f43f5e" stop-opacity="0.10" />
+      <stop offset="80%" stop-color="#fb7185" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#ffe4e6" stop-opacity="0.82" />
     </linearGradient>
 
     <linearGradient id="f3" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.62" />
-      <stop offset="50%" stop-color="#2563eb" stop-opacity="0.34" />
-      <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.64" />
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.88" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#2563eb" stop-opacity="0.86" />
     </linearGradient>
     <linearGradient id="r3" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
-      <stop offset="22%" stop-color="#bfdbfe" stop-opacity="0.52" />
-      <stop offset="52%" stop-color="#2563eb" stop-opacity="0.06" />
-      <stop offset="82%" stop-color="#3b82f6" stop-opacity="0.28" />
-      <stop offset="100%" stop-color="#eff6ff" stop-opacity="0.76" />
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="22%" stop-color="#bfdbfe" stop-opacity="0.64" />
+      <stop offset="52%" stop-color="#38bdf8" stop-opacity="0.10" />
+      <stop offset="82%" stop-color="#60a5fa" stop-opacity="0.36" />
+      <stop offset="100%" stop-color="#eff6ff" stop-opacity="0.84" />
     </linearGradient>
 
     <linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46" />
       <stop offset="30%" stop-color="#ffffff" stop-opacity="0" />
       <stop offset="75%" stop-color="#ffffff" stop-opacity="0" />
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.30" />
     </linearGradient>
 
     <filter id="frost" x="-30%" y="-30%" width="160%" height="160%">
@@ -70,27 +70,27 @@
 
     <rect x="83" y="106" width="206" height="298" rx="54" fill="url(#f1)" />
     <rect x="89" y="112" width="194" height="286" rx="48" fill="none" stroke="url(#bevel)" stroke-width="8" />
-    <rect x="84.25" y="107.25" width="203.5" height="295.5" rx="52.75" fill="none" stroke="url(#r1)" stroke-width="2.5" />
+    <rect x="84.25" y="107.25" width="203.5" height="295.5" rx="52.75" fill="none" stroke="url(#r1)" stroke-width="3.2" />
 
     <g filter="url(#sh)">
-      <circle cx="311" cy="210" r="118" fill="#08080a" fill-opacity="0.56" />
+      <circle cx="311" cy="210" r="118" fill="#08080a" fill-opacity="0.30" />
     </g>
     <g clip-path="url(#c2)">
-      <rect x="83" y="106" width="206" height="298" rx="54" fill="#06b6d4" opacity="0.62" filter="url(#frost)" />
+      <rect x="83" y="106" width="206" height="298" rx="54" fill="#38e8ff" opacity="0.88" filter="url(#frost)" />
       <circle cx="311" cy="210" r="118" fill="url(#f2)" />
       <circle cx="311" cy="210" r="112" fill="none" stroke="url(#bevel)" stroke-width="8" />
     </g>
-    <circle cx="311" cy="210" r="116.75" fill="none" stroke="url(#r2)" stroke-width="2.5" />
+    <circle cx="311" cy="210" r="116.75" fill="none" stroke="url(#r2)" stroke-width="3.2" />
 
     <g filter="url(#sh)">
-      <rect x="193" y="300" width="236" height="104" rx="52" fill="#08080a" fill-opacity="0.56" />
+      <rect x="193" y="300" width="236" height="104" rx="52" fill="#08080a" fill-opacity="0.30" />
     </g>
     <g clip-path="url(#c3)">
-      <rect x="83" y="106" width="206" height="298" rx="54" fill="#06b6d4" opacity="0.58" filter="url(#frost)" />
-      <circle cx="311" cy="210" r="118" fill="#ff2e63" opacity="0.64" filter="url(#frost)" />
+      <rect x="83" y="106" width="206" height="298" rx="54" fill="#38e8ff" opacity="0.82" filter="url(#frost)" />
+      <circle cx="311" cy="210" r="118" fill="#ff5c8a" opacity="0.88" filter="url(#frost)" />
       <rect x="193" y="300" width="236" height="104" rx="52" fill="url(#f3)" />
       <rect x="198" y="305" width="226" height="94" rx="47" fill="none" stroke="url(#bevel)" stroke-width="6.2" />
     </g>
-    <rect x="194.25" y="301.25" width="233.5" height="101.5" rx="50.75" fill="none" stroke="url(#r3)" stroke-width="2.5" />
+    <rect x="194.25" y="301.25" width="233.5" height="101.5" rx="50.75" fill="none" stroke="url(#r3)" stroke-width="3.2" />
   </g>
 </svg>
