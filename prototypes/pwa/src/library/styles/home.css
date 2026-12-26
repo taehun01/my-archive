@@ -53,6 +53,7 @@
   font-weight: 600;
 }
 
+.lib-hero-back,
 .lib-shuffle {
   display: inline-flex;
   align-items: center;
@@ -63,11 +64,13 @@
   font-weight: 600;
 }
 
+.lib-hero-back .icon,
 .lib-shuffle .icon {
   width: 18px;
   height: 18px;
 }
 
+.lib-hero-back:active,
 .lib-shuffle:active {
   opacity: 0.6;
 }

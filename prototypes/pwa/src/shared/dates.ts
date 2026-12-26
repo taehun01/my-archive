@@ -40,20 +40,22 @@ export function formatFullDate(iso: string): string {
   return `${year}년 ${month}월 ${day}일 ${WEEKDAYS[weekday]}요일`;
 }
 
-/** 오늘, 어제, 3일 전, 2주 전, 5개월 전, 3년 전. */
+/** 오늘, 어제, 3일 전, 2주 전, 5개월 전, 3년 전, 1년 3개월 전. */
 export function formatAgo(iso: string): string {
-  const days = daysBetween(today(), iso);
+  const now = today();
+  const days = daysBetween(now, iso);
   if (days < 0) {
     return `${-days}일 뒤`;
   }
   if (days < 2) {
     return days === 0 ? '오늘' : '어제';
   }
-  if (days < 14) {
-    return `${days}일 전`;
+  const from = parseIso(iso);
+  const to = parseIso(now);
+  const months = (to.year - from.year) * 12 + to.month - from.month - (to.day < from.day ? 1 : 0);
+  if (months < 1) {
+    return days < 14 ? `${days}일 전` : `${Math.floor(days / 7)}주 전`;
   }
-  if (days < 60) {
-    return `${Math.floor(days / 7)}주 전`;
-  }
-  return days < 365 ? `${Math.floor(days / 30.4)}개월 전` : `${Math.floor(days / 365.25) || 1}년 전`;
+  const parts = [months >= 12 && `${Math.floor(months / 12)}년`, months % 12 > 0 && `${months % 12}개월`];
+  return `${parts.filter(Boolean).join(' ')} 전`;
 }

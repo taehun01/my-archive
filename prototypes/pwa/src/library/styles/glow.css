@@ -1,9 +1,10 @@
-/* 포스터에서 번지는 빛. 흐림, 색, 아래로 사라지는 모습은 posterGlow.ts가 그리고, 밝기는 --glow-light로 정한다. */
+/* 포스터에서 번지는 빛. 흐림, 색, 아래로 사라지는 모습은 posterGlow.ts가 그리고, 밝기는 --glow-light로 정한다.
+   아이폰의 상태 표시줄 자리나 끌어내린 자리에 경계가 생기지 않게 화면 위로 120px 넘쳐 그린다. */
 .lib-glow {
   position: absolute;
-  inset: 0 calc(50% - 50vw) auto;
+  inset: -120px calc(50% - 50vw) auto;
   z-index: -1;
-  height: 860px;
+  height: 980px;
   overflow: hidden;
   pointer-events: none;
 }

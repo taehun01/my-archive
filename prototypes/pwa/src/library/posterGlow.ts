@@ -16,7 +16,7 @@ export function preloadGlow(record: ArchiveRecord): void {
 }
 
 /** 빛의 높이와 바깥으로 넘치는 폭(px). styles/glow.css와 같아야 한다. */
-const HEIGHT = 860;
+const HEIGHT = 980;
 const SPILL = 60;
 /** 이만큼(px)을 한 점으로 줄였다가 부드럽게 늘려 흐린다. */
 const CELL = 110;
@@ -76,7 +76,7 @@ function drawLight(source: HTMLImageElement | string): HTMLCanvasElement {
     context.drawImage(luminance, 0, 0);
     // 아래쪽은 바탕으로 스며든다.
     const fade = context.createLinearGradient(0, 0, 0, light.height);
-    fade.addColorStop((SPILL + HEIGHT * 0.58) / (HEIGHT + SPILL * 2), '#000');
+    fade.addColorStop((SPILL + HEIGHT * 0.63) / (HEIGHT + SPILL * 2), '#000');
     fade.addColorStop((SPILL + HEIGHT) / (HEIGHT + SPILL * 2), 'transparent');
     fill(context, 'destination-in', fade);
   });

@@ -14,6 +14,23 @@ html {
   padding: var(--safe-t) env(safe-area-inset-right) calc(var(--safe-b) + 112px) env(safe-area-inset-left);
 }
 
+/* 아이폰 상태 표시줄 아래로 지나가는 내용을 흐려 시계가 읽히게 한다.
+   맨 위에 고정된 요소가 있으면 iOS가 상태 표시줄 자리를 단색으로 칠할 수 있어, 스크롤했을 때만 만든다. */
+.is-scrolled :is(.lib-home, .lib-wall, .lib-detail)::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: calc(var(--safe-t) * 1.6);
+  background: linear-gradient(color-mix(in srgb, var(--bg) 70%, transparent) 50%, transparent);
+  animation: lib-scrim-in 0.2s ease;
+  pointer-events: none;
+}
+
+@keyframes lib-scrim-in {
+  from { opacity: 0; }
+}
+
 .lib-poster {
   border-radius: var(--radius-poster);
   background: var(--poster-bg);
@@ -64,22 +81,25 @@ html {
   gap: 8px;
   margin-top: calc(var(--safe-t) * -1);
   padding: calc(var(--safe-t) + 8px) max(8px, var(--gutter) - 12px) 8px;
-}
-
-/* 스크롤하면 내용이 바탕으로 스며들며 사라진다. 맨 위에서는 번지는 빛을 가리지 않는다. */
-.lib-bar::before {
-  content: '';
-  position: absolute;
-  inset: 0 calc(50% - 50vw) -22px;
-  z-index: -1;
-  background: var(--bar);
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  /* 버튼 사이로 보이는 포스터를 누를 수 있게 한다. */
   pointer-events: none;
 }
 
-.is-scrolled .lib-bar::before {
-  opacity: 1;
+.lib-bar .round-btn {
+  pointer-events: auto;
+}
+
+/* 스크롤하면 버튼만 남기고, 지나가는 포스터와 글자 위에서도 보이게 바탕을 깐다. */
+.lib-bar > :not(.round-btn) {
+  transition: opacity 0.2s ease;
+}
+
+.is-scrolled .lib-bar > :not(.round-btn) {
+  opacity: 0;
+}
+
+.is-scrolled .lib-bar .round-btn {
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
 }
 
 .lib-add {

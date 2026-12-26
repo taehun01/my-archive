@@ -1,6 +1,6 @@
 /** 서재 홈: 새로 꽂은 작품을 크게 넘겨 보고, 카테고리마다 한 칸씩 선반이 이어진다. */
 import type { Archive } from '../shared/archive';
-import { formatDate } from '../shared/dates';
+import { formatAgo } from '../shared/dates';
 import { h } from '../shared/dom';
 import { categoryIcon, icon } from '../shared/icons';
 import { createStars, setStars } from '../shared/ui/stars';
@@ -34,7 +34,7 @@ export class Home {
   private readonly glow: PosterGlow;
   private readonly summary = h('p', { class: 'lib-home-summary' });
   private readonly notice = h('p', { class: 'notice', role: 'alert', hidden: true });
-  private readonly hero = h('section', { class: 'lib-hero', 'aria-label': '새로 꽂은 작품' });
+  private readonly hero = h('section', { class: 'lib-hero', 'aria-label': '큰 포스터로 보기' });
   private readonly heroTitle = h('h2', { class: 'lib-hero-label' });
   private readonly heroName = h('p', { class: 'lib-hero-name' });
   private readonly heroDate = h('span', {});
@@ -95,7 +95,7 @@ export class Home {
         h('div', { class: 'lib-hero-head' }, this.heroTitle,
           records.length > 3 && h('button', { class: 'lib-shuffle', onclick: () => this.shuffle() }, icon('shuffle'), '아무거나 꺼내기')),
         this.flow.element, this.caption);
-      this.showHero('새로 꽂은 작품', ...placeInCenter(newest), isFresh);
+      this.showNewest(isFresh);
     } else {
       this.glow.clear();
       this.hero.replaceChildren(h('div', { class: 'lib-hero-empty' },
@@ -130,15 +130,31 @@ export class Home {
     }
     const picked = pool.slice(0, HERO_COUNT);
     // 양옆에도 작품이 보이도록 가운데에서 시작한다.
-    this.showHero('이 작품, 기억나세요?', picked, Math.floor(picked.length / 2));
+    this.heroTitle.replaceChildren(h('button', {
+      class: 'lib-hero-back', 'aria-label': '새로 꽂은 작품으로 돌아가기',
+      onclick: () => {
+        this.showNewest();
+        this.deal();
+      },
+    }, icon('back'), '새로 꽂은 작품'));
+    this.showHero(picked, Math.floor(picked.length / 2));
+    this.deal();
+  }
+
+  private showNewest(isFresh = false): void {
+    this.heroTitle.textContent = '새로 꽂은 작품';
+    this.showHero(...placeInCenter(this.newest), isFresh);
+  }
+
+  /** 포스터를 새로 펼쳐 놓는 움직임. */
+  private deal(): void {
     this.flow.element.classList.remove('is-dealt');
     void this.flow.element.offsetWidth;
     this.flow.element.classList.add('is-dealt');
   }
 
-  private showHero(title: string, records: readonly ArchiveRecord[], index = 0, isFresh = false): void {
+  private showHero(records: readonly ArchiveRecord[], index = 0, isFresh = false): void {
     this.heroRecords = records;
-    this.heroTitle.textContent = title;
     this.flow.setRecords(records, index, isFresh);
   }
 
@@ -147,7 +163,7 @@ export class Home {
     this.heroName.textContent = record.title;
     setStars(this.heroStars, record.rating);
     this.heroDate.hidden = !record.watchedDate;
-    this.heroDate.textContent = record.watchedDate ? formatDate(record.watchedDate) : '';
+    this.heroDate.textContent = record.watchedDate ? formatAgo(record.watchedDate) : '';
   }
 
   /** 선반과 그대로인 작품은 다시 만들지 않아 밀어 둔 자리가 남는다. */

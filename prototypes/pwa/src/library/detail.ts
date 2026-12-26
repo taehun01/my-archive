@@ -108,7 +108,7 @@ export class Detail {
     this.title.textContent = record.title;
     setStars(this.stars, rating);
     this.score.textContent = `${rating}점`;
-    this.date.textContent = watchedDate ? `${formatFullDate(watchedDate)} · ${formatAgo(watchedDate)}` : '날짜를 남기지 않았어요';
+    this.date.textContent = watchedDate ? `${formatFullDate(watchedDate)}\n${formatAgo(watchedDate)}` : '날짜를 남기지 않았어요';
     if (isFirst) {
       this.showMore(record);
       return;
