@@ -29,6 +29,7 @@ export class EntryDetails {
   private readonly tabs = h('div', { class: 'lib-tabs is-wrapped', role: 'group', 'aria-label': '카테고리' });
   private readonly info: WorkInfoFields;
   private shownPoster: string | undefined;
+  private shownTabs: string | undefined;
 
   constructor(archive: Archive, draft: RecordDraft, handlers: EntryDetailsHandlers) {
     this.archive = archive;
@@ -66,9 +67,15 @@ export class EntryDetails {
       this.shownPoster = key;
       setPoster(this.poster, posterUrl, this.posterOptions);
     }
-    this.tabs.replaceChildren(...this.archive.categories.items.map(({ id, label, icon: emoji }) => h('button', {
-      class: 'lib-tab', 'aria-pressed': id === categoryId, onclick: () => this.draft.set({ categoryId: id }),
-    }, categoryIcon(emoji), label)));
+    // 별을 미는 동안에도 불리므로 바뀌었을 때만 만든다.
+    const { items } = this.archive.categories;
+    const tabs = JSON.stringify([categoryId, items]);
+    if (tabs !== this.shownTabs) {
+      this.shownTabs = tabs;
+      this.tabs.replaceChildren(...items.map(({ id, label, icon: emoji }) => h('button', {
+        class: 'lib-tab', 'aria-pressed': id === categoryId, onclick: () => this.draft.set({ categoryId: id }),
+      }, categoryIcon(emoji), label)));
+    }
     this.info.update();
   }
 }

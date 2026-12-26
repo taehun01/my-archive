@@ -17,6 +17,8 @@
   color: var(--ink);
   /* 스프링이 살짝 지나칠 때 아래가 비지 않게 한다. */
   box-shadow: 0 60px 0 var(--surface);
+  /* 끌어내리는 동안 시트 안을 다시 그리지 않는다. */
+  will-change: transform, translate;
 }
 
 .sheet[open] {

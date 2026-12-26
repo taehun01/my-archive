@@ -1,10 +1,11 @@
 /** 포스터를 크게 흐려 화면 뒤에 비추는 빛. 홈과 상세 화면이 함께 쓴다.
     CSS filter로 흐리면 아이폰이 화면을 그릴 때마다 다시 계산해 끊기므로, 작은 캔버스에 한 번만 그려 늘린다. */
 import type { Archive } from '../shared/archive';
-import { h } from '../shared/dom';
+import { h, reducedMotion } from '../shared/dom';
 import { getIconColor } from '../services/iconColors';
 import { getRecordPosterUrl } from '../services/workDetails';
 import type { ArchiveRecord } from '../types/record';
+import { getFlyingImage, isFlying, whenLanded } from './posterFlight';
 
 /** 옆 작품의 이미지를 미리 받아 두어 넘기자마자 빛이 바뀌게 한다. */
 export function preloadGlow(record: ArchiveRecord): void {
@@ -81,10 +82,41 @@ function drawLight(source: HTMLImageElement | string): HTMLCanvasElement {
   });
 }
 
+/** 최근에 그린 빛. 홈에서 본 작품을 열면 기다리지 않고 바로 비춘다. */
+const lights = new Map<string, HTMLCanvasElement>();
+const LIGHT_COUNT = 20;
+
+function keepLight(key: string, light: HTMLCanvasElement): void {
+  lights.set(key, light);
+  if (lights.size > LIGHT_COUNT) {
+    lights.delete(lights.keys().next().value!);
+  }
+}
+
+function getLightKey(source: string): string {
+  return `${source} ${window.innerWidth}`;
+}
+
+async function prepareLight(url: string | null | undefined): Promise<void> {
+  if (!url || lights.has(getLightKey(url))) {
+    return;
+  }
+  const image = new Image();
+  image.src = url;
+  try {
+    await image.decode();
+    keepLight(getLightKey(url), drawLight(image));
+  } catch {
+    // 미리 그리지 못하면 볼 때 다시 그린다.
+  }
+}
+
 export class PosterGlow {
   readonly element = h('div', { class: 'lib-glow', 'aria-hidden': 'true' });
   private readonly archive: Archive;
   private shown: ArchiveRecord | undefined;
+  /** 지금 비추는 빛. 같은 빛은 다시 그리지 않는다. */
+  private shownKey: string | undefined;
 
   constructor(archive: Archive) {
     this.archive = archive;
@@ -92,14 +124,52 @@ export class PosterGlow {
 
   clear(): void {
     this.shown = undefined;
+    this.shownKey = undefined;
     this.element.replaceChildren();
   }
 
-  async show(record: ArchiveRecord): Promise<void> {
+  /** neighbors의 빛은 미리 그려 두어 넘기자마자 비춘다. */
+  async show(record: ArchiveRecord, neighbors: readonly ArchiveRecord[], isBusy: () => boolean): Promise<void> {
+    await this.light(record);
+    for (const neighbor of neighbors) {
+      await whenLanded();
+      // 넘기는 움직임에 끼어들지 않게 한 장씩 쉬어 가며 그린다.
+      await new Promise((resolve) => { setTimeout(resolve, 120); });
+      if (this.shown !== record || isBusy()) {
+        return;
+      }
+      await prepareLight(getRecordPosterUrl(neighbor));
+    }
+  }
+
+  private async light(record: ArchiveRecord): Promise<void> {
     this.shown = record;
     const url = getRecordPosterUrl(record);
     const { icon, color } = this.archive.getCategory(record.categoryId);
     let source: HTMLImageElement | string = getIconColor(icon, color).color;
+    const key = getLightKey(url ?? source);
+    if (key === this.shownKey) {
+      return;
+    }
+    const kept = lights.get(key);
+    if (kept) {
+      this.put(createCanvas(kept.width, kept.height, (context) => context.drawImage(kept, 0, 0)), key);
+      return;
+    }
+    // 작품을 열 때는 누른 포스터로 바로 그려 새 화면과 함께 나타나게 한다.
+    const ready = isFlying() ? (url ? getFlyingImage() : source) : null;
+    if (ready) {
+      const light = drawLight(ready);
+      keepLight(key, light);
+      this.put(light, key);
+      return;
+    }
+    if (isFlying()) {
+      // 앞서 보던 작품의 빛이 남아 있지 않게 한다.
+      this.shownKey = undefined;
+      this.element.replaceChildren();
+    }
+    let isDrawable = true;
     if (url) {
       const image = new Image();
       image.src = url;
@@ -108,12 +178,34 @@ export class PosterGlow {
         source = image;
       } catch {
         // 이미지를 받지 못하면 카테고리 색을 비춘다.
+        isDrawable = false;
       }
     }
+    await whenLanded();
     // 이미지를 받는 사이에 다른 작품으로 넘어갔으면 버린다.
     if (this.shown === record) {
-      // 앞의 빛 위로 새 빛이 스며든 뒤 앞의 것을 지운다.
-      this.element.replaceChildren(...[this.element.lastElementChild, drawLight(source)].filter((item) => item !== null));
+      const light = drawLight(source);
+      if (isDrawable) {
+        keepLight(key, light);
+      }
+      this.put(light, isDrawable ? key : undefined);
     }
+  }
+
+  /** 앞의 빛 위로 새 빛이 스며든다. 화면이 바뀌는 중이면 처음부터 비춘다. */
+  private put(light: HTMLCanvasElement, key: string | undefined): void {
+    this.shownKey = key;
+    if (isFlying() || reducedMotion.matches) {
+      this.element.replaceChildren(light);
+      return;
+    }
+    // 앞의 빛을 뺐다 넣으면 깜박이므로 그대로 두고, 새 빛이 다 덮은 뒤에 걷는다.
+    const before = [...this.element.children];
+    this.element.append(light);
+    void light.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' }).finished.then(() => {
+      for (const old of before) {
+        void old.animate({ opacity: [1, 0] }, { duration: 200, fill: 'forwards' }).finished.then(() => old.remove());
+      }
+    });
   }
 }

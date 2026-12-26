@@ -9,7 +9,8 @@ const RECORD_PREFIX = 'record:';
 const CATEGORIES = 'categories';
 
 export class Archive {
-  records: readonly ArchiveRecord[] = [];
+  private current: readonly ArchiveRecord[] = [];
+  private byId = new Map<string, ArchiveRecord>();
   /** 저장된 기록을 온전히 읽지 못했을 때 보여 줄 문구. */
   warning: string | null = null;
   private readonly store = new LocalStorageRecordStore();
@@ -20,8 +21,21 @@ export class Archive {
 
   constructor() {
     const loaded = this.store.loadAll();
-    this.records = loaded.records;
+    this.setRecords(loaded.records);
     this.warning = loaded.ok ? null : loaded.error;
+  }
+
+  get records(): readonly ArchiveRecord[] {
+    return this.current;
+  }
+
+  /** 내용이 같은 기록은 앞의 객체를 그대로 둔다. 화면은 객체가 바뀐 작품만 다시 만든다. */
+  private setRecords(records: readonly ArchiveRecord[]): void {
+    this.current = records.map((record) => {
+      const before = this.byId.get(record.id);
+      return before && JSON.stringify(before) === JSON.stringify(record) ? before : record;
+    });
+    this.byId = new Map(this.current.map((record) => [record.id, record]));
   }
 
   /** 기록이나 카테고리가 바뀔 때마다 부른다. */
@@ -36,7 +50,7 @@ export class Archive {
   }
 
   find(id: string): ArchiveRecord | undefined {
-    return this.records.find((record) => record.id === id);
+    return this.byId.get(id);
   }
 
   getCategory(id: string): Category {
@@ -49,7 +63,7 @@ export class Archive {
     }
     const result = editing ? this.store.update(editing.id, payload) : this.store.add(payload);
     if (result.ok) {
-      this.records = result.records;
+      this.setRecords(result.records);
       this.notify();
       this.onEdit?.(RECORD_PREFIX + result.record.id);
     }
@@ -59,7 +73,7 @@ export class Archive {
   remove(id: string): StorageDeleteResult {
     const result = this.store.remove(id);
     if (result.ok) {
-      this.records = result.records;
+      this.setRecords(result.records);
       this.notify();
       this.onEdit?.(RECORD_PREFIX + id);
     }
@@ -76,7 +90,7 @@ export class Archive {
     if (this.store.replaceAll(records)) {
       return null;
     }
-    this.records = records;
+    this.setRecords(records);
     this.notify();
     return [...(this.categories.serialize() ? [CATEGORIES] : []), ...records.map(({ id }) => RECORD_PREFIX + id)];
   }
@@ -92,6 +106,9 @@ export class Archive {
 
   /** 다른 기기에서 고친 내용을 이 기기에 저장한다. 저장하지 못하면 false. */
   applyRemote(items: readonly SyncItem[]): boolean {
+    if (items.length === 0) {
+      return true;
+    }
     const loaded = this.store.loadAll();
     if (!loaded.ok) {
       return false;
@@ -125,7 +142,7 @@ export class Archive {
       if (this.store.replaceAll(next)) {
         return false;
       }
-      this.records = next;
+      this.setRecords(next);
     }
     if (hasRecordChange || hasCategoryChange) {
       this.notify();

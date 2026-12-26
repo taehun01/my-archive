@@ -66,17 +66,20 @@ html {
   padding: calc(var(--safe-t) + 8px) max(8px, var(--gutter) - 12px) 8px;
 }
 
+/* 스크롤하면 내용이 바탕으로 스며들며 사라진다. 맨 위에서는 번지는 빛을 가리지 않는다. */
 .lib-bar::before {
   content: '';
   position: absolute;
-  inset: 0 calc(50% - 50vw) -14px;
+  inset: 0 calc(50% - 50vw) -22px;
   z-index: -1;
   background: var(--bar);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  -webkit-mask: linear-gradient(#000 60%, transparent);
-  mask: linear-gradient(#000 60%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
   pointer-events: none;
+}
+
+.is-scrolled .lib-bar::before {
+  opacity: 1;
 }
 
 .lib-add {
@@ -192,5 +195,16 @@ html {
   position: fixed;
   z-index: 25;
   transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* 새 화면을 덮었다가 걷히는 바탕색. 날아가는 포스터보다 아래에 둔다. */
+.lib-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  background: var(--bg);
+  will-change: opacity;
   pointer-events: none;
 }

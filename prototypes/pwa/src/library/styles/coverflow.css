@@ -1,4 +1,4 @@
-/* 큰 포스터를 옆으로 넘기는 띠. 기울기와 어두워지는 정도는 coverflow.ts가 스크롤에 맞춰 넣는다. */
+/* 큰 포스터를 옆으로 넘기는 띠. 기울기와 어두워지는 정도는 스크롤에 묶인 애니메이션이 맡고, 없는 브라우저에서는 coverflow.ts가 넣는다. */
 .lib-flow {
   --card: min(58vw, 236px);
   position: relative;
@@ -12,6 +12,7 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+  scroll-timeline: --lib-flow inline;
 }
 
 .lib-flow-track > li {
@@ -39,6 +40,33 @@
   pointer-events: none;
 }
 
+/* 가운데에서 다섯 장 떨어진 곳(0%)부터 반대쪽 다섯 장(100%)까지. 한 장 거리(40%, 60%)에서 다 기운다. */
+@supports (animation-timeline: --x) and (animation-range: 1px 2px) {
+  .lib-flow-item,
+  .lib-flow-dim {
+    animation: lib-flow-turn linear both;
+    animation-timeline: --lib-flow;
+    animation-range: calc(var(--card) * (var(--i) - 5)) calc(var(--card) * (var(--i) + 5));
+  }
+
+  .lib-flow-dim {
+    animation-name: lib-flow-dim;
+  }
+}
+
+@keyframes lib-flow-turn {
+  0% { transform: translateX(calc(var(--flow-tuck) * 5)) scale(calc(1 - var(--flow-shrink))) perspective(1000px) rotateY(var(--flow-tilt)); }
+  40% { transform: translateX(var(--flow-tuck)) scale(calc(1 - var(--flow-shrink))) perspective(1000px) rotateY(var(--flow-tilt)); }
+  50% { transform: translateX(0%) scale(1) perspective(1000px) rotateY(0deg); }
+  60% { transform: translateX(calc(var(--flow-tuck) * -1)) scale(calc(1 - var(--flow-shrink))) perspective(1000px) rotateY(calc(var(--flow-tilt) * -1)); }
+  100% { transform: translateX(calc(var(--flow-tuck) * -5)) scale(calc(1 - var(--flow-shrink))) perspective(1000px) rotateY(calc(var(--flow-tilt) * -1)); }
+}
+
+@keyframes lib-flow-dim {
+  0%, 40%, 60%, 100% { opacity: var(--flow-dim); }
+  50% { opacity: 0; }
+}
+
 .lib-flow-item .lib-poster {
   border-radius: var(--radius-hero);
   box-shadow: var(--shadow-hero);
@@ -48,7 +76,7 @@
   outline-offset: 5px;
 }
 
-.lib-flow.is-dealt .lib-flow-item {
+.lib-flow.is-dealt li {
   animation: lib-deal 0.6s var(--spring) backwards;
 }
 

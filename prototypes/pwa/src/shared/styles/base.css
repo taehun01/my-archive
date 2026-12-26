@@ -12,7 +12,8 @@
   --kb: 0px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --spring: linear(0, 0.043 4%, 0.155 8.3%, 0.52 19%, 0.72 26%, 0.872 33.5%, 0.968 41.5%, 1.012 50%, 1.021 58%, 1.012 71%, 1.001 87%, 1);
+  /* 아이폰은 여러 점을 넣은 linear()를 GPU로 움직이지 못해 cubic-bezier로 튕긴다. */
+  --spring: cubic-bezier(0.34, 0.53, 0.05, 1.17);
   font-family: var(--font);
   color: var(--ink);
   line-height: 1.45;

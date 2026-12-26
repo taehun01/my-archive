@@ -14,11 +14,6 @@
   left: -60px;
   width: calc(100% + 120px);
   height: calc(100% + 120px);
-  animation: lib-glow-in 0.3s ease-out;
-}
-
-@keyframes lib-glow-in {
-  from { opacity: 0; }
 }
 
 /* 빛 위에 놓이는 흐린 글자는 조금 더 밝게 한다. */

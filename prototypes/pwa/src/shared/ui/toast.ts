@@ -36,7 +36,13 @@ export function showToast(message: string, { action, duration = action ? 6000 : 
   // 열려 있는 시트보다 위에 보이게 한다.
   toast.showPopover?.();
   current = toast;
-  const start = (): void => { timer = window.setTimeout(dismiss, duration); };
+  const start = (): void => {
+    // 이미 닫힌 알림이 다음 알림을 일찍 닫지 않게 한다.
+    if (current === toast) {
+      clearTimeout(timer);
+      timer = window.setTimeout(dismiss, duration);
+    }
+  };
   toast.addEventListener('pointerenter', () => clearTimeout(timer));
   toast.addEventListener('pointerleave', start);
   start();

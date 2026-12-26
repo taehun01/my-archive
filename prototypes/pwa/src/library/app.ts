@@ -77,12 +77,24 @@ export class LibraryApp {
 
   start(): void {
     document.body.append(this.homeTools, this.home.element, this.wall.element, this.detail.element, this.addBtn);
+    this.wall.element.hidden = this.detail.element.hidden = true;
     this.home.render();
+    let isScrolled = false;
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 4 !== isScrolled) {
+        isScrolled = !isScrolled;
+        document.documentElement.classList.toggle('is-scrolled', isScrolled);
+      }
+    }, { passive: true });
     this.router.start();
   }
 
   private show(route: Route, scrollY: number): void {
     const { screen } = route;
+    if (route.screen === 'detail' && !this.archive.find(route.id)) {
+      this.router.back();
+      return;
+    }
     this.home.element.hidden = this.homeTools.hidden = screen !== 'home';
     this.wall.element.hidden = screen !== 'wall';
     this.detail.element.hidden = screen !== 'detail';
@@ -90,10 +102,6 @@ export class LibraryApp {
     if (route.screen === 'wall') {
       this.wall.show(route.categoryId);
     } else if (route.screen === 'detail') {
-      if (!this.archive.find(route.id)) {
-        this.router.back();
-        return;
-      }
       if (!this.context.includes(route.id)) {
         this.context = sortRecords(this.archive.records, 'recent').map(({ id }) => id);
       }
@@ -112,10 +120,8 @@ export class LibraryApp {
       update();
       return;
     }
-    const { element, findPoster } = route.screen === 'detail' ? { element: this.detail.element, findPoster: () => this.detail.activePoster }
-      : route.screen === 'wall' ? { element: this.wall.element, findPoster: () => this.wall.findPoster(id) }
-        : { element: this.home.element, findPoster: () => this.home.findPoster(id) };
-    flyPoster(from, update, element, findPoster);
+    flyPoster(from, update, () => (route.screen === 'detail' ? this.detail.activePoster
+      : route.screen === 'wall' ? this.wall.findPoster(id) : this.home.findPoster(id)));
     if (route.screen === 'detail') {
       this.detail.focus();
     }
@@ -126,8 +132,14 @@ export class LibraryApp {
     const { current } = this.router;
     if (current.screen === 'wall') {
       this.wall.render();
-    } else if (current.screen === 'detail' && this.archive.find(current.id)) {
-      this.detail.show(current.id);
+    } else if (current.screen === 'detail') {
+      // 넘기는 중에 바뀌어도 보고 있던 작품에 머문다. 여기나 다른 기기에서 지웠으면 돌아간다.
+      const id = this.detail.current?.id ?? current.id;
+      if (this.archive.find(id)) {
+        this.detail.show(id);
+      } else {
+        this.router.back();
+      }
     }
   }
 

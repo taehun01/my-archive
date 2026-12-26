@@ -4,12 +4,14 @@ import { isValidCustomPosterUrl } from '../types/movie';
 export async function resizeImageFileToDataUrl(file: File): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
   try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const element = new Image();
-      element.onload = () => resolve(element);
-      element.onerror = () => reject(new Error('Image load failed'));
-      element.src = objectUrl;
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('Image load failed'));
+      img.src = objectUrl;
     });
+    // 큰 사진을 푸는 동안 화면이 멈추지 않게 한다. 미리 풀지 못해도 그릴 수는 있다.
+    await img.decode().catch(() => {});
 
     const maxWidth = 360;
     const maxHeight = 540;

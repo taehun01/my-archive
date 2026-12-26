@@ -31,7 +31,7 @@
   --toast-ink: #141416;
   --toast-accent: #141416;
   --gutter: 20px;
-  --bar: color-mix(in srgb, var(--bg) 50%, transparent);
+  --bar: linear-gradient(var(--bg) 58%, transparent);
   --segment-on: rgba(255, 255, 255, 0.2);
   --poster-bg: #333335;
   --cloth-base: #1d1d1e;

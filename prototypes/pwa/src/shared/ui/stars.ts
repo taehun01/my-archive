@@ -5,9 +5,14 @@ import { icon } from '../icons';
 import type { Rating } from '../../types/record';
 
 export function createStars(rating: Rating): HTMLElement {
-  const stars = h('span', { class: 'stars', role: 'img', 'aria-label': `별점 5점 만점에 ${rating}점` });
-  stars.style.setProperty('--rating', String(rating));
+  const stars = h('span', { class: 'stars', role: 'img' });
+  setStars(stars, rating);
   return stars;
+}
+
+export function setStars(stars: HTMLElement, rating: Rating): void {
+  stars.setAttribute('aria-label', `별점 5점 만점에 ${rating}점`);
+  stars.style.setProperty('--rating', String(rating));
 }
 
 interface StarInputOptions {

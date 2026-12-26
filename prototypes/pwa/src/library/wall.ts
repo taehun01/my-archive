@@ -39,6 +39,12 @@ export class Wall {
   }, order === 'recent' ? '최근순' : '평점순')] as const);
   private readonly sizeBtn = h('button', { class: 'round-btn', onclick: () => this.toggleSize() }, icon('grid'));
   private categoryId: CategoryId | 'all' = 'all';
+  /** 기록이 바뀌어 다시 그려야 하는지. */
+  private isStale = true;
+  /** 만들어 둔 작품 칸. 찾거나 정렬할 때 포스터를 다시 만들지 않는다. */
+  private readonly items = new Map<ArchiveRecord, HTMLElement>();
+  private itemsKey = '';
+  private shown: readonly ArchiveRecord[] = [];
 
   constructor(archive: Archive, handlers: WallHandlers) {
     this.archive = archive;
@@ -53,9 +59,21 @@ export class Wall {
         h('div', { class: 'lib-segment', role: 'group', 'aria-label': '정렬' }, ...this.sortBtns.map(([, button]) => button)),
         this.tabs),
       this.grid);
+    archive.onChange(() => {
+      this.isStale = true;
+      for (const record of this.items.keys()) {
+        if (archive.find(record.id) !== record) {
+          this.items.delete(record);
+        }
+      }
+    });
   }
 
   show(categoryId: CategoryId | 'all'): void {
+    // 상세 화면에서 돌아올 때는 그려 둔 포스터를 그대로 쓴다.
+    if (categoryId === this.categoryId && !this.isStale) {
+      return;
+    }
     if (categoryId !== this.categoryId) {
       this.search.value = '';
     }
@@ -69,6 +87,7 @@ export class Wall {
   }
 
   render(): void {
+    this.isStale = false;
     const { categories } = this.archive;
     this.title.textContent = this.categoryId === 'all' ? '모든 작품' : this.archive.getCategory(this.categoryId).label;
     this.tabs.replaceChildren(...[{ id: 'all', label: '전체' }, ...categories.items].map(({ id, label }) => h('button', {
@@ -103,6 +122,12 @@ export class Wall {
     const { sort, isLarge } = this.prefs;
     const inCategory = this.archive.records.filter(({ categoryId }) => this.categoryId === 'all' || categoryId === this.categoryId);
     const records = sortRecords(inCategory.filter(({ title }) => title.toLowerCase().replace(/\s+/g, '').includes(query)), sort);
+    this.shown = records;
+    const key = JSON.stringify([isLarge, sort, this.archive.categories.items]);
+    if (key !== this.itemsKey) {
+      this.itemsKey = key;
+      this.items.clear();
+    }
     this.count.textContent = String(records.length);
     this.element.classList.toggle('is-large', isLarge);
     if (records.length === 0) {
@@ -118,15 +143,21 @@ export class Wall {
       : ([5, 4, 3, 2, 1, 0] as const).map((rating) => [rating, records.filter((record) => record.rating === rating)]);
     this.grid.replaceChildren(...groups.filter(([, items]) => items.length > 0).map(([rating, items]) => h('section', { class: 'lib-wall-group' },
       rating !== null && h('h2', { class: 'lib-wall-score' }, createStars(rating), h('span', {}, `${items.length}개`)),
-      h('ul', {}, ...items.map((record) => this.createItem(record, records))))));
+      h('ul', {}, ...items.map((record) => this.getItem(record))))));
   }
 
-  private createItem(record: ArchiveRecord, context: readonly ArchiveRecord[]): HTMLElement {
+  private getItem(record: ArchiveRecord): HTMLElement {
+    const item = this.items.get(record) ?? this.createItem(record);
+    this.items.set(record, item);
+    return item;
+  }
+
+  private createItem(record: ArchiveRecord): HTMLElement {
     const { isLarge, sort } = this.prefs;
     const poster = createLibraryPoster(this.archive, record, isLarge ? 180 : 120);
     poster.dataset.id = record.id;
     return h('li', {}, h('button', {
-      class: 'lib-wall-item', 'aria-label': `${record.title}, ${record.rating}점`, onclick: () => this.handlers.onOpen(record, context, poster),
+      class: 'lib-wall-item', 'aria-label': `${record.title}, ${record.rating}점`, onclick: () => this.handlers.onOpen(record, this.shown, poster),
     }, poster,
     isLarge && h('span', { class: 'lib-wall-name' }, record.title),
     isLarge && record.watchedDate && h('span', { class: 'lib-wall-date' }, formatDate(record.watchedDate)),

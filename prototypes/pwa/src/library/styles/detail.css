@@ -1,12 +1,6 @@
 /* 작품 상세: 포스터 한 점을 조명 아래 걸고 그 밑에 설명을 붙인다. */
 .lib-detail {
-  /* 상단 바가 번지는 빛을 가리지 않게 흐림만 남긴다. */
-  --bar: transparent;
   position: relative;
-}
-
-.lib-detail .lib-bar {
-  background: none;
 }
 
 .lib-detail-position {

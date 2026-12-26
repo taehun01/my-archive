@@ -160,7 +160,8 @@ export class RecordDraft {
         categoryId: this.categoryId,
         ...validation.value,
         posterUrl,
-        movie: reference && { ...reference, posterUrl },
+        // 직접 고른 사진은 커서 두 번 저장하지 않는다.
+        movie: reference && { ...reference, posterUrl: posterUrl?.startsWith('data:') ? null : posterUrl },
         movieMetadata: reference
           ? Object.fromEntries(getMetadataFieldsFor(reference.mediaType).map((field) => [field, this.getField(field)]))
           // 작품을 연결하지 않은 기록은 저장돼 있던 정보를 유지한다.

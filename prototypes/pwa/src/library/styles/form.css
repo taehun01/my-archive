@@ -86,7 +86,11 @@
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-poster);
   background: var(--fill);
-  animation: poster-wait 1.2s ease-in-out infinite alternate;
+  animation: lib-pick-wait 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes lib-pick-wait {
+  to { opacity: 0.45; }
 }
 
 .lib-entry {

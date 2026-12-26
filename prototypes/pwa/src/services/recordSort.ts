@@ -8,9 +8,8 @@ function compareByRecent(
   const dateB = b.record.watchedDate;
 
   if (dateA !== null && dateB !== null) {
-    const dateDiff = dateB.localeCompare(dateA);
-    if (dateDiff !== 0) {
-      return dateDiff;
+    if (dateA !== dateB) {
+      return dateA < dateB ? 1 : -1;
     }
   } else if (dateA !== null) {
     return -1;

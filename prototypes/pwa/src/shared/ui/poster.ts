@@ -46,8 +46,16 @@ export function setPoster(poster: HTMLElement, url: string | null | undefined, {
   ])];
   const image = h('img', { alt: '', decoding: 'async', loading: eager ? 'eager' : 'lazy', draggable: false });
   poster.dataset.state = 'loading';
-  image.addEventListener('load', () => { poster.dataset.state = 'image'; });
+  // 그사이 다른 포스터로 바뀌었으면 늦게 온 결과는 버린다.
+  image.addEventListener('load', () => {
+    if (image.parentElement === poster) {
+      poster.dataset.state = 'image';
+    }
+  });
   image.addEventListener('error', () => {
+    if (image.parentElement !== poster) {
+      return;
+    }
     const next = candidates.shift();
     if (next) {
       image.src = next;
@@ -57,6 +65,10 @@ export function setPoster(poster: HTMLElement, url: string | null | undefined, {
     }
   });
   image.src = candidates.shift()!;
+  if (image.complete && image.naturalWidth > 0) {
+    // 이미 받아 둔 이미지는 서서히 나타내지 않고 바로 보인다.
+    poster.dataset.state = 'image';
+  }
   poster.replaceChildren(image);
 }
 

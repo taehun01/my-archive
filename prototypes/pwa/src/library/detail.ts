@@ -2,9 +2,9 @@
 import type { Archive } from '../shared/archive';
 import { formatAgo, formatFullDate } from '../shared/dates';
 import { h } from '../shared/dom';
-import { icon } from '../shared/icons';
+import { icon, type IconName } from '../shared/icons';
 import { confirmAction } from '../shared/ui/confirm';
-import { createStars } from '../shared/ui/stars';
+import { createStars, setStars } from '../shared/ui/stars';
 import { showToast } from '../shared/ui/toast';
 import { createWorkInfo } from '../shared/ui/workInfo';
 import type { ArchiveRecord } from '../types/record';
@@ -25,7 +25,13 @@ export class Detail {
   private readonly archive: Archive;
   private readonly handlers: DetailHandlers;
   private readonly position = h('p', { class: 'lib-detail-position' });
-  private readonly info = h('div', { class: 'lib-detail-info' });
+  private readonly kind = h('p', { class: 'lib-detail-kind' });
+  private readonly title = h('h1', { tabindex: -1 });
+  private readonly stars = createStars(0);
+  private readonly score = h('span', {});
+  private readonly date = h('p', { class: 'lib-detail-date' });
+  /** 지난 기록과 작품 정보. */
+  private readonly more = h('div', {});
   private readonly glow: PosterGlow;
   private readonly flow = new Coverflow({
     label: '포스터',
@@ -34,14 +40,18 @@ export class Detail {
       return createLibraryPoster(this.archive, record, 300, true);
     },
     onChange: (record, index) => this.handleMove(record, index),
-    onSettle: (record) => {
+    onSettle: (record, neighbors) => {
       this.handlers.onMove(record);
-      void this.glow.show(record);
+      if (this.more.childElementCount === 0) {
+        this.showMore(record);
+        this.more.animate({ opacity: [0, 1], translate: ['0 8px', '0 0'] }, { duration: 260, easing: 'ease-out' });
+      }
+      void this.glow.show(record, neighbors, () => this.flow.isMoving);
     },
   });
   private context: readonly string[] = [];
   private record: ArchiveRecord | undefined;
-  private timer = 0;
+  private categoriesKey = '';
 
   constructor(archive: Archive, handlers: DetailHandlers) {
     this.archive = archive;
@@ -51,7 +61,14 @@ export class Detail {
       h('header', { class: 'lib-bar' },
         h('button', { class: 'round-btn', 'aria-label': '뒤로', onclick: () => handlers.onBack() }, icon('back')),
         this.position, h('span', {})),
-      this.flow.element, this.info);
+      this.flow.element,
+      h('div', { class: 'lib-detail-info' }, this.kind, this.title,
+        h('div', { class: 'lib-detail-rating' }, this.stars, this.score), this.date,
+        h('div', { class: 'lib-detail-actions' },
+          this.createAction('again', '다시 기록', (record) => handlers.onAgain(record)),
+          this.createAction('edit', '수정', (record) => handlers.onEdit(record)),
+          this.createAction('trash', '삭제', (record) => void this.remove(record))),
+        this.more));
   }
 
   get current(): ArchiveRecord | undefined {
@@ -68,40 +85,41 @@ export class Detail {
     const records = this.context.map((item) => this.archive.find(item)).filter((record) => record !== undefined);
     this.context = records.map((record) => record.id);
     this.record = undefined;
-    this.flow.setRecords(records, this.context.indexOf(id));
+    const categoriesKey = JSON.stringify(this.archive.categories.items);
+    this.flow.setRecords(records, this.context.indexOf(id), categoriesKey !== this.categoriesKey);
+    this.categoriesKey = categoriesKey;
   }
 
   focus(): void {
     this.flow.focus();
   }
 
+  private createAction(name: IconName, label: string, run: (record: ArchiveRecord) => void): HTMLElement {
+    return h('button', { class: 'btn btn-quiet', onclick: () => this.record && run(this.record) }, icon(name), label);
+  }
+
+  /** 넘기는 동안 계속 불리므로 글자만 바꾸고, 나머지는 멈춘 뒤에 만든다. */
   private handleMove(record: ArchiveRecord, index: number): void {
     const isFirst = this.record === undefined;
     this.record = record;
+    const { watchedDate, movie, rating } = record;
     this.position.textContent = this.context.length > 1 ? `${index + 1} / ${this.context.length}` : '';
-    this.renderInfo(record, isFirst);
-    if (!isFirst) {
-      this.info.animate({ opacity: [0, 1], translate: ['0 8px', '0 0'] }, { duration: 260, easing: 'ease-out' });
+    this.kind.textContent = [this.archive.getCategory(record.categoryId).label, movie?.releaseYear].filter(Boolean).join(' · ');
+    this.title.textContent = record.title;
+    setStars(this.stars, rating);
+    this.score.textContent = `${rating}점`;
+    this.date.textContent = watchedDate ? `${formatFullDate(watchedDate)} · ${formatAgo(watchedDate)}` : '날짜를 남기지 않았어요';
+    if (isFirst) {
+      this.showMore(record);
+      return;
+    }
+    if (this.more.childElementCount > 0) {
+      this.more.replaceChildren();
     }
   }
 
-  private renderInfo(record: ArchiveRecord, isFirst: boolean): void {
-    const category = this.archive.getCategory(record.categoryId);
-    const { watchedDate, movie } = record;
-    const work = h('div', {});
-    // 빠르게 넘기는 동안에는 작품 정보를 요청하지 않는다.
-    clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => work.replaceWith(createWorkInfo(record)), isFirst ? 0 : 280);
-    this.info.replaceChildren(
-      h('p', { class: 'lib-detail-kind' }, [category.label, movie?.releaseYear].filter(Boolean).join(' · ')),
-      h('h1', { tabindex: -1 }, record.title),
-      h('div', { class: 'lib-detail-rating' }, createStars(record.rating), h('span', {}, `${record.rating}점`)),
-      h('p', { class: 'lib-detail-date' }, watchedDate ? `${formatFullDate(watchedDate)} · ${formatAgo(watchedDate)}` : '날짜를 남기지 않았어요'),
-      h('div', { class: 'lib-detail-actions' },
-        h('button', { class: 'btn btn-quiet', onclick: () => this.handlers.onAgain(record) }, icon('again'), '다시 기록'),
-        h('button', { class: 'btn btn-quiet', onclick: () => this.handlers.onEdit(record) }, icon('edit'), '수정'),
-        h('button', { class: 'btn btn-quiet', onclick: () => void this.remove(record) }, icon('trash'), '삭제')),
-      this.createHistory(record), work);
+  private showMore(record: ArchiveRecord): void {
+    this.more.replaceChildren(this.createHistory(record), createWorkInfo(record));
   }
 
   /** 같은 작품을 여러 번 기록했으면 날짜별로 보여 준다. */
@@ -129,7 +147,7 @@ export class Detail {
       showToast(result.error, { isError: true });
       return;
     }
+    // 지운 뒤 앞 화면으로 돌아가는 일은 app.ts가 맡는다.
     showToast('서재에서 뺐어요');
-    this.handlers.onBack();
   }
 }

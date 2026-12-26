@@ -3,7 +3,7 @@ import type { Archive } from '../shared/archive';
 import { formatDate } from '../shared/dates';
 import { h } from '../shared/dom';
 import { categoryIcon, icon } from '../shared/icons';
-import { createStars } from '../shared/ui/stars';
+import { createStars, setStars } from '../shared/ui/stars';
 import { getCategoryRecordsSorted } from '../services/recordSort';
 import type { ArchiveRecord, Category, CategoryId } from '../types/record';
 import { createLibraryPoster } from './cover';
@@ -19,6 +19,14 @@ interface HomeHandlers {
   onAdd(categoryId?: CategoryId): void;
 }
 
+interface Shelf {
+  readonly element: HTMLElement;
+  readonly row: HTMLElement;
+  readonly count: HTMLElement;
+  records?: readonly ArchiveRecord[];
+  books: Map<ArchiveRecord, HTMLElement>;
+}
+
 export class Home {
   readonly element = h('main', { class: 'lib-home' });
   private readonly archive: Archive;
@@ -28,7 +36,11 @@ export class Home {
   private readonly notice = h('p', { class: 'notice', role: 'alert', hidden: true });
   private readonly hero = h('section', { class: 'lib-hero', 'aria-label': '새로 꽂은 작품' });
   private readonly heroTitle = h('h2', { class: 'lib-hero-label' });
-  private readonly caption = h('div', { class: 'lib-hero-caption', 'aria-live': 'polite' });
+  private readonly heroName = h('p', { class: 'lib-hero-name' });
+  private readonly heroDate = h('span', {});
+  private readonly heroStars = createStars(0);
+  private readonly caption = h('div', { class: 'lib-hero-caption', 'aria-live': 'polite' },
+    this.heroName, h('p', { class: 'lib-hero-meta' }, this.heroStars, this.heroDate));
   private readonly shelves = h('div', { class: 'lib-shelves' });
   private readonly flow = new Coverflow({
     label: '큰 포스터',
@@ -39,10 +51,13 @@ export class Home {
       return poster;
     },
     onChange: (record) => this.showCaption(record),
-    onSettle: (record) => void this.glow.show(record),
+    onSettle: (record, neighbors) => void this.glow.show(record, neighbors, () => this.flow.isMoving),
     onOpen: (record) => this.open(record, this.heroRecords, this.flow.activePoster),
   });
   private heroRecords: readonly ArchiveRecord[] = [];
+  private newest: readonly ArchiveRecord[] = [];
+  private categoriesKey = '';
+  private readonly shelfCache = new Map<CategoryId, Shelf>();
   /** 마지막으로 누른 포스터. 같은 작품이 위와 선반에 모두 있어도 누른 자리로 돌아간다. */
   private opened: HTMLElement | null = null;
 
@@ -62,12 +77,25 @@ export class Home {
       : '아직 비어 있는 서재예요';
     this.notice.hidden = !warning;
     this.notice.textContent = warning;
-    if (records.length > 0) {
+    // 카테고리의 색과 이름은 표지에도 쓰이므로 바뀌면 모두 다시 만든다.
+    const categoriesKey = JSON.stringify(categories.items);
+    const isFresh = categoriesKey !== this.categoriesKey;
+    this.categoriesKey = categoriesKey;
+    if (isFresh) {
+      this.shelfCache.clear();
+    }
+    const newest = [...records].sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0)).slice(0, HERO_COUNT);
+    const isHeroSame = !isFresh && isSameList(newest, this.newest)
+      && this.heroRecords.every((record) => this.archive.find(record.id) === record);
+    this.newest = newest;
+    if (isHeroSame && records.length > 0) {
+      // 보던 자리와 포스터를 그대로 둔다.
+    } else if (records.length > 0) {
       this.hero.replaceChildren(
         h('div', { class: 'lib-hero-head' }, this.heroTitle,
           records.length > 3 && h('button', { class: 'lib-shuffle', onclick: () => this.shuffle() }, icon('shuffle'), '아무거나 꺼내기')),
         this.flow.element, this.caption);
-      this.showNewest();
+      this.showHero('새로 꽂은 작품', ...placeInCenter(newest), isFresh);
     } else {
       this.glow.clear();
       this.hero.replaceChildren(h('div', { class: 'lib-hero-empty' },
@@ -75,7 +103,10 @@ export class Home {
         h('p', {}, '첫 작품을 꽂아 보세요'),
         h('button', { class: 'btn btn-primary', onclick: () => this.handlers.onAdd() }, '작품 꽂기')));
     }
-    this.shelves.replaceChildren(...categories.items.map((category) => this.createShelf(category)));
+    const shelves = categories.items.map((category) => this.getShelf(category));
+    if (!isSameList(shelves, [...this.shelves.children])) {
+      this.shelves.replaceChildren(...shelves);
+    }
   }
 
   /** 상세 화면에서 돌아올 때 이어질 포스터를 찾는다. */
@@ -84,13 +115,6 @@ export class Home {
       return this.opened;
     }
     return this.shelves.querySelector<HTMLElement>(`.poster[data-id="${CSS.escape(id)}"]`);
-  }
-
-  showNewest(): void {
-    const newest = [...this.archive.records]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, HERO_COUNT);
-    this.showHero('새로 꽂은 작품', ...placeInCenter(newest));
   }
 
   private open(record: ArchiveRecord, context: readonly ArchiveRecord[], source: HTMLElement | null): void {
@@ -112,40 +136,61 @@ export class Home {
     this.flow.element.classList.add('is-dealt');
   }
 
-  private showHero(title: string, records: readonly ArchiveRecord[], index = 0): void {
+  private showHero(title: string, records: readonly ArchiveRecord[], index = 0, isFresh = false): void {
     this.heroRecords = records;
     this.heroTitle.textContent = title;
-    this.flow.setRecords(records, index);
+    this.flow.setRecords(records, index, isFresh);
   }
 
   private showCaption(record: ArchiveRecord): void {
-    this.caption.replaceChildren(
-      h('p', { class: 'lib-hero-name' }, record.title),
-      h('p', { class: 'lib-hero-meta' }, createStars(record.rating),
-        record.watchedDate && h('span', {}, formatDate(record.watchedDate))));
+    // 넘기는 동안 계속 불리므로 요소를 다시 만들지 않고 값만 바꾼다.
+    this.heroName.textContent = record.title;
+    setStars(this.heroStars, record.rating);
+    this.heroDate.hidden = !record.watchedDate;
+    this.heroDate.textContent = record.watchedDate ? formatDate(record.watchedDate) : '';
   }
 
-  private createShelf(category: Category): HTMLElement {
+  /** 선반과 그대로인 작품은 다시 만들지 않아 밀어 둔 자리가 남는다. */
+  private getShelf(category: Category): HTMLElement {
     const records = getCategoryRecordsSorted(this.archive.records, category.id, 'recent');
-    const shown = records.slice(0, SHELF_COUNT);
-    const row = h('div', { class: 'lib-shelf-row' },
-      ...shown.map((record) => {
-        const poster = createLibraryPoster(this.archive, record, 110);
-        poster.dataset.id = record.id;
-        return h('button', {
-          class: 'lib-book', 'aria-label': `${record.title}, ${record.rating}점`,
-          onclick: () => this.open(record, records, poster),
-        }, poster, h('span', { class: 'lib-book-mirror', 'aria-hidden': 'true' }, createLibraryPoster(this.archive, record, 110)));
-      }),
+    const shelf = this.shelfCache.get(category.id) ?? this.createShelf(category);
+    this.shelfCache.set(category.id, shelf);
+    if (shelf.records && isSameList(shelf.records, records)) {
+      return shelf.element;
+    }
+    shelf.records = records;
+    shelf.count.textContent = String(records.length);
+    shelf.books = new Map(records.slice(0, SHELF_COUNT).map((record) => [record, shelf.books.get(record) ?? this.createBook(record, shelf)]));
+    shelf.row.replaceChildren(...[
+      ...shelf.books.values(),
       records.length > SHELF_COUNT && h('button', { class: 'lib-shelf-more', onclick: () => this.handlers.onWall(category.id) },
         `+${records.length - SHELF_COUNT}`, h('span', {}, '모두 보기')),
       records.length === 0 && h('button', { class: 'lib-shelf-empty', 'aria-label': `${category.label}에 첫 작품 꽂기`, onclick: () => this.handlers.onAdd(category.id) },
-        icon('plus')));
-    const heading = h('button', { class: 'lib-shelf-head', onclick: () => this.handlers.onWall(category.id) },
-      categoryIcon(category.icon), h('span', { class: 'lib-shelf-name' }, category.label),
-      h('span', { class: 'lib-shelf-count' }, String(records.length)), icon('right'));
-    return h('section', { class: 'lib-shelf' }, h('h2', {}, heading), row);
+        icon('plus')),
+    ].filter((item) => item !== false));
+    return shelf.element;
   }
+
+  private createShelf(category: Category): Shelf {
+    const row = h('div', { class: 'lib-shelf-row' });
+    const count = h('span', { class: 'lib-shelf-count' });
+    const heading = h('button', { class: 'lib-shelf-head', onclick: () => this.handlers.onWall(category.id) },
+      categoryIcon(category.icon), h('span', { class: 'lib-shelf-name' }, category.label), count, icon('right'));
+    return { element: h('section', { class: 'lib-shelf' }, h('h2', {}, heading), row), row, count, books: new Map() };
+  }
+
+  private createBook(record: ArchiveRecord, shelf: Shelf): HTMLElement {
+    const poster = createLibraryPoster(this.archive, record, 110);
+    poster.dataset.id = record.id;
+    return h('button', {
+      class: 'lib-book', 'aria-label': `${record.title}, ${record.rating}점`,
+      onclick: () => this.open(record, shelf.records ?? [], poster),
+    }, poster, h('span', { class: 'lib-book-mirror', 'aria-hidden': 'true' }, createLibraryPoster(this.archive, record, 110)));
+  }
+}
+
+function isSameList(a: readonly unknown[], b: readonly unknown[]): boolean {
+  return a.length === b.length && a.every((item, index) => item === b[index]);
 }
 
 /** 첫 작품을 가운데 두고 나머지를 오른쪽, 왼쪽 차례로 놓아 양옆이 비지 않게 한다. */

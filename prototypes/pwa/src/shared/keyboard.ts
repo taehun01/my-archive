@@ -4,10 +4,16 @@ export function trackKeyboard(): void {
   if (!viewport) {
     return;
   }
+  let shown = 0;
   const update = (): void => {
     // 손가락으로 화면을 확대한 때는 키보드로 보지 않는다.
     const covered = viewport.scale > 1.01 ? 0 : window.innerHeight - viewport.height - viewport.offsetTop;
     const height = covered > 80 ? covered : 0;
+    // --kb를 넣으면 화면 전체의 스타일을 다시 계산하므로 바뀔 때만 넣는다.
+    if (height === shown) {
+      return;
+    }
+    shown = height;
     document.documentElement.style.setProperty('--kb', `${height}px`);
     document.documentElement.classList.toggle('is-keyboard-open', height > 0);
   };

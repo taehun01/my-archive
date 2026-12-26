@@ -232,6 +232,10 @@
   transform: scaleY(-1);
 }
 
+.lib-book-mirror img {
+  transition: none;
+}
+
 .lib-book:active {
   transform: translateY(-7px);
 }

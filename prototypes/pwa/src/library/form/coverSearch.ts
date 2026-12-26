@@ -39,6 +39,8 @@ export class CoverSearch {
   private readonly tabs = h('div', { class: 'lib-tabs', role: 'group', 'aria-label': '카테고리' });
   private readonly status = h('p', { class: 'lib-pick-status', role: 'status' });
   private readonly results = h('ul', { class: 'lib-pick-grid' });
+  /** 글자를 적는 동안 앞선 결과의 표지를 다시 만들지 않는다. */
+  private items = new Map<MovieSearchResult, HTMLElement>();
 
   constructor(archive: Archive, draft: RecordDraft, handlers: CoverSearchHandlers) {
     this.archive = archive;
@@ -94,11 +96,12 @@ export class CoverSearch {
         : status === 'loading' ? ['표지를 찾고 있어요']
           : status === 'done' && results.length === 0 ? [`‘${query}’ 표지를 찾지 못했어요. 적은 제목 그대로 꽂을 수 있어요.`]
             : []));
+    this.items = new Map(results.map((result) => [result, this.items.get(result) ?? this.createResult(result)]));
     this.results.replaceChildren(...[
       title && this.createDirect(title),
-      ...results.map((result) => this.createResult(result)),
+      ...this.items.values(),
       ...(isWaiting ? Array.from({ length: 5 }, () => h('li', { class: 'lib-pick-wait', 'aria-hidden': 'true' })) : []),
-    ].filter((item): item is HTMLLIElement => Boolean(item)));
+    ].filter((item): item is HTMLElement => Boolean(item)));
   }
 
   private createDirect(title: string): HTMLElement {
