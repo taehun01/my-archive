@@ -14,3 +14,8 @@ const archive = new Archive();
 const sync = new Sync(archive);
 new LibraryApp(archive, sync).start();
 sync.start();
+
+// 개발 서버에서는 고친 코드가 바로 보이도록 쓰지 않는다.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js').catch(() => undefined));
+}

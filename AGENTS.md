@@ -18,7 +18,7 @@
 ## 명령 (`prototypes/pwa/`에서 실행)
 
 - 타입 검사와 빌드: `npm.cmd run build` (화면과 `server/` 모두)
-- 배포: `npm.cmd run deploy`. 사용자가 요청할 때만 한다.
+- 배포: `npm.cmd run deploy`. 앱을 고치고 확인했으면 묻지 않고 배포한다.
 - 개발 서버: 저장소 루트의 `start-dev.cmd` (http://localhost:5183/)
 - 자동 테스트는 없다.
 
@@ -29,6 +29,7 @@
 | 고칠 내용 | 파일 |
 | --- | --- |
 | 앱의 시작점 | `src/main.ts` |
+| 오프라인 실행과 포스터 캐시(서비스 워커) | `public/sw.js` |
 | 화면 연결 | `app.ts` (포스터가 이어지는 움직임 `posterFlight.ts`) |
 | 홈의 큰 포스터와 선반 | `home.ts` (넘기는 포스터 `coverflow.ts`) |
 | 진열장(전체·카테고리, 찾기, 정렬, 크기) | `wall.ts`  |
