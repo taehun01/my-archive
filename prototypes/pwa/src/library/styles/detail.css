@@ -53,7 +53,8 @@
 
 .lib-detail-actions {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
   margin: 24px 0 32px;
 }
@@ -69,37 +70,108 @@
   height: 18px;
 }
 
-.lib-history,
+.lib-entries,
 .lib-detail .work-info {
   padding-top: 24px;
   border-top: 1px solid var(--line);
   text-align: left;
 }
 
-.lib-history {
+.lib-entries {
   margin-bottom: 28px;
 }
 
-.lib-history h2,
+.lib-entries h2,
 .lib-detail .work-overview h3 {
   margin-bottom: 8px;
   font-size: 17px;
   font-weight: 700;
 }
 
-.lib-history button {
+.lib-entries summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  min-height: 44px;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--ink-2-lit);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lib-entries summary::-webkit-details-marker {
+  display: none;
+}
+
+.lib-entries details + details {
+  border-top: 1px solid var(--line);
+}
+
+.lib-entries-name {
+  flex: 1;
+}
+
+/* 펼칠 수 있다는 표시 */
+.lib-entries summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: -4px 4px 0 2px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.lib-entries [open] > summary::after {
+  margin-top: 4px;
+  rotate: 225deg;
+}
+
+.lib-entries-body {
+  display: grid;
+  gap: 14px;
+}
+
+details > .lib-entries-body {
+  padding: 2px 0 18px;
+}
+
+.lib-entries-period {
   color: var(--ink-2);
   font-size: 15px;
 }
 
-.lib-history button:disabled {
-  color: var(--ink);
-  font-weight: 600;
+.lib-entry-quote {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--line);
+  color: var(--ink-2-lit);
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.lib-entry-review {
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.lib-entries-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.lib-entries-actions .btn {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.lib-entries-actions .icon {
+  width: 16px;
+  height: 16px;
 }
 
 @media (min-width: 900px) {

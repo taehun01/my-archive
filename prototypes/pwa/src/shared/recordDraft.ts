@@ -1,10 +1,12 @@
 /** 작성 중인 기록 하나. 화면 없이 값, 작품 정보 불러오기, 검증을 맡는다. */
+import { getNoteFields } from '../services/recordFields';
 import { isValidRating, validateNewRecord } from '../services/validation';
 import {
   getDetailEndpoint, getMetadataFieldsFor, getRecordPosterUrl, getWorkDetails, type MetadataFieldName,
 } from '../services/workDetails';
-import type { MovieMetadata, MovieReference, MovieSearchResult } from '../types/movie';
-import type { ArchiveRecord, CategoryId, NewRecordPayload, Rating } from '../types/record';
+import type { MovieMetadata, MovieReference, MovieSearchResult, WorkSeason } from '../types/movie';
+import type { ArchiveRecord, CategoryId, NewRecordPayload, Rating, RecordNotes, RecordStatus } from '../types/record';
+import { DraftDates } from './draftDates';
 
 type FieldValue = MovieMetadata[MetadataFieldName];
 
@@ -13,7 +15,10 @@ export class RecordDraft {
   categoryId: CategoryId;
   title = '';
   rating: Rating = 0;
-  watchedDate: string | null;
+  dates: DraftDates;
+  notes: RecordNotes = {};
+  /** 고른 작품에 있는 시즌. 작품 정보를 불러온 뒤 채운다. */
+  seasons: readonly WorkSeason[] = [];
   posterUrl: string | null = null;
   /** 고른 작품. 제목을 직접 입력했으면 없다. */
   reference: MovieReference | undefined;
@@ -27,22 +32,24 @@ export class RecordDraft {
   private defaults: Partial<MovieMetadata> = {};
   private isPosterChosen = false;
 
-  constructor(categoryId: CategoryId, watchedDate: string | null, editing: ArchiveRecord | null = null) {
+  constructor(categoryId: CategoryId, date: string | null, editing: ArchiveRecord | null = null) {
     this.categoryId = categoryId;
-    this.watchedDate = watchedDate;
+    this.dates = new DraftDates(categoryId, date);
     this.editing = editing;
   }
 
   static edit(record: ArchiveRecord): RecordDraft {
-    const draft = new RecordDraft(record.categoryId, record.watchedDate, record);
+    const draft = new RecordDraft(record.categoryId, null, record);
+    draft.dates = DraftDates.from(record);
+    draft.notes = record.notes ?? {};
     draft.rating = record.rating;
     draft.copyWork(record);
     return draft;
   }
 
-  /** 같은 작품을 별점 없이 새 기록으로 시작한다. */
-  static again(record: ArchiveRecord, watchedDate: string): RecordDraft {
-    const draft = new RecordDraft(record.categoryId, watchedDate);
+  /** 같은 작품을 별점과 시즌 없이 새 기록으로 시작한다. */
+  static again(record: ArchiveRecord, date: string): RecordDraft {
+    const draft = new RecordDraft(record.categoryId, date);
     draft.copyWork(record);
     return draft;
   }
@@ -66,6 +73,11 @@ export class RecordDraft {
     this.isPosterChosen = false;
     this.ownFields.clear();
     this.defaults = metadata ?? {};
+    this.seasons = [];
+    // 고치는 기록에 작품만 다시 연결할 때는 적어 둔 시즌을 지키고, 새 기록은 비운다.
+    if (!this.editing) {
+      this.notes = { ...this.notes, season: undefined };
+    }
     this.linkWork({ mediaType, tmdbId, externalId, releaseYear, posterUrl });
     this.changed();
   }
@@ -77,6 +89,7 @@ export class RecordDraft {
       this.reference = undefined;
       this.ownFields.clear();
       this.defaults = {};
+      this.seasons = [];
       this.detailStatus = 'idle';
       if (!this.isPosterChosen && !this.posterUrl?.startsWith('data:')) {
         this.posterUrl = null;
@@ -91,9 +104,41 @@ export class RecordDraft {
     this.changed();
   }
 
-  set(values: Partial<Pick<RecordDraft, 'categoryId' | 'rating' | 'watchedDate'>>): void {
-    Object.assign(this, values);
+  setRating(rating: Rating): void {
+    this.rating = rating;
     this.changed();
+  }
+
+  setCategory(categoryId: CategoryId): void {
+    this.categoryId = categoryId;
+    this.dates.setCategory(categoryId);
+    this.changed();
+  }
+
+  setStatus(status: RecordStatus): void {
+    this.dates.setStatus(status);
+    this.changed();
+  }
+
+  setDate(field: 'startDate' | 'endDate', date: string | null): void {
+    this.dates[field] = date;
+    this.changed();
+  }
+
+  setNote<K extends keyof RecordNotes>(field: K, value: RecordNotes[K]): void {
+    this.notes = { ...this.notes, [field]: value };
+    this.changed();
+  }
+
+  /** 시즌의 이름, 포스터, 회차를 채운다. 직접 고른 포스터는 그대로 둔다. */
+  pickSeason({ name, posterUrl, episodes }: WorkSeason): void {
+    if (posterUrl && !this.isPosterChosen && !this.posterUrl?.startsWith('data:')) {
+      this.posterUrl = posterUrl;
+    }
+    if (episodes) {
+      this.ownFields.set('episodes', episodes);
+    }
+    this.setNote('season', name);
   }
 
   getField(field: MetadataFieldName): FieldValue {
@@ -118,6 +163,7 @@ export class RecordDraft {
         return;
       }
       this.defaults = details;
+      this.seasons = details.seasons ?? [];
       this.reference = {
         ...reference,
         releaseYear: reference.releaseYear ?? details.releaseYear,
@@ -139,10 +185,11 @@ export class RecordDraft {
   /** 저장할 수 없으면 이유를 돌려준다. */
   build(): { ok: true; payload: NewRecordPayload } | { ok: false; field: 'title' | 'date' | 'info'; error: string } {
     const { editing, reference, posterUrl } = this;
+    const dates = this.dates.build();
     const validation = validateNewRecord({
       title: this.title,
       rating: isValidRating(this.rating) ? this.rating : 0,
-      watchedDate: this.watchedDate ?? '',
+      watchedDate: dates.watchedDate ?? '',
     });
     if (!validation.ok) {
       const { title, watchedDate } = validation.errors;
@@ -150,15 +197,21 @@ export class RecordDraft {
         ? { ok: false, field: 'title', error: title }
         : { ok: false, field: 'date', error: watchedDate ?? '입력한 내용을 확인해 주세요.' };
     }
-    const runtime = this.ownFields.get('runtime');
-    if (typeof runtime === 'number' && (!Number.isSafeInteger(runtime) || runtime < 1)) {
-      return { ok: false, field: 'info', error: '시간을 1분 이상의 정수로 입력해 주세요.' };
+    const dateError = this.dates.error;
+    if (dateError) {
+      return { ok: false, field: 'date', error: dateError };
+    }
+    if ((['runtime', 'episodes', 'pages'] as const).map((field) => this.ownFields.get(field))
+      .some((value) => typeof value === 'number' && (!Number.isSafeInteger(value) || value < 1))) {
+      return { ok: false, field: 'info', error: '시간, 회차, 쪽수는 1 이상의 정수로 입력해 주세요.' };
     }
     return {
       ok: true,
       payload: {
         categoryId: this.categoryId,
         ...validation.value,
+        ...dates,
+        notes: this.buildNotes(),
         posterUrl,
         // 직접 고른 사진은 커서 두 번 저장하지 않는다.
         movie: reference && { ...reference, posterUrl: posterUrl?.startsWith('data:') ? null : posterUrl },
@@ -170,6 +223,15 @@ export class RecordDraft {
     };
   }
 
+  /** 지금 카테고리에 있는 항목만, 빈 칸을 빼고 저장한다. */
+  private buildNotes(): RecordNotes | undefined {
+    const entries = getNoteFields(this.categoryId)
+      .map((field) => [field, this.notes[field]] as const)
+      .map(([field, value]) => [field, typeof value === 'string' ? value.trim() : value] as const)
+      .filter(([, value]) => value !== undefined && value !== '');
+    return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+  }
+
   private linkWork(reference: MovieReference, saved: Partial<MovieMetadata> = {}): void {
     this.reference = reference;
     for (const field of getMetadataFieldsFor(reference.mediaType)) {
@@ -177,7 +239,8 @@ export class RecordDraft {
         this.ownFields.set(field, saved[field]);
       }
     }
-    if (getMetadataFieldsFor(reference.mediaType).some((field) => !this.ownFields.has(field))) {
+    // 시즌 목록은 저장하지 않으므로 드라마는 늘 불러온다.
+    if (reference.mediaType === 'tv' || getMetadataFieldsFor(reference.mediaType).some((field) => !this.ownFields.has(field))) {
       void this.loadDetails();
     }
   }

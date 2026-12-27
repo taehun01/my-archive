@@ -1,16 +1,18 @@
 /** 작품 앞에 선 화면: 큰 포스터를 좌우로 넘기며 같은 목록의 이웃 작품을 이어 본다. */
 import type { Archive } from '../shared/archive';
-import { formatAgo, formatFullDate } from '../shared/dates';
+import { formatAgo } from '../shared/dates';
 import { h } from '../shared/dom';
 import { icon, type IconName } from '../shared/icons';
 import { confirmAction } from '../shared/ui/confirm';
 import { createStars, setStars } from '../shared/ui/stars';
 import { showToast } from '../shared/ui/toast';
 import { createWorkInfo } from '../shared/ui/workInfo';
+import { getAverageRating } from '../shared/works';
 import type { ArchiveRecord } from '../types/record';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
 import { PosterGlow, preloadGlow } from './posterGlow';
+import { createRecordEntries, formatPeriod, getStatusNote } from './recordEntries';
 
 interface DetailHandlers {
   onBack(): void;
@@ -30,7 +32,9 @@ export class Detail {
   private readonly stars = createStars(0);
   private readonly score = h('span', {});
   private readonly date = h('p', { class: 'lib-detail-date' });
-  /** 지난 기록과 작품 정보. */
+  /** 기록이 여러 개면 고치고 지우는 버튼은 기록마다 둔다. */
+  private readonly singleActions: readonly HTMLElement[];
+  /** 내 기록과 작품 정보. */
   private readonly more = h('div', {});
   private readonly glow: PosterGlow;
   private readonly flow = new Coverflow({
@@ -51,12 +55,19 @@ export class Detail {
   });
   private context: readonly string[] = [];
   private record: ArchiveRecord | undefined;
+  /** 보고 있는 작품의 기록. 하나를 지웠을 때 남은 기록으로 옮긴다. */
+  private workIds: readonly string[] = [];
+  private openIds = new Set<string>();
   private categoriesKey = '';
 
   constructor(archive: Archive, handlers: DetailHandlers) {
     this.archive = archive;
     this.handlers = handlers;
     this.glow = new PosterGlow(archive);
+    this.singleActions = [
+      this.createAction('edit', '수정', (record) => handlers.onEdit(record)),
+      this.createAction('trash', '삭제', (record) => void this.remove(record)),
+    ];
     this.element.append(this.glow.element,
       h('header', { class: 'lib-bar' },
         h('button', { class: 'round-btn', 'aria-label': '뒤로', onclick: () => handlers.onBack() }, icon('back')),
@@ -65,9 +76,7 @@ export class Detail {
       h('div', { class: 'lib-detail-info' }, this.kind, this.title,
         h('div', { class: 'lib-detail-rating' }, this.stars, this.score), this.date,
         h('div', { class: 'lib-detail-actions' },
-          this.createAction('again', '다시 기록', (record) => handlers.onAgain(record)),
-          this.createAction('edit', '수정', (record) => handlers.onEdit(record)),
-          this.createAction('trash', '삭제', (record) => void this.remove(record))),
+          this.createAction('again', '다시 기록', (record) => handlers.onAgain(record)), ...this.singleActions),
         this.more));
   }
 
@@ -75,13 +84,30 @@ export class Detail {
     return this.record;
   }
 
+  /** 기록이 바뀐 뒤에도 볼 기록. 보던 것이 지워졌으면 같은 작품의 남은 기록이고, 그것도 없으면 undefined다. */
+  getSurvivor(): string | undefined {
+    const gone = this.record?.id;
+    const id = [gone, ...this.workIds].find((item) => item !== undefined && this.archive.find(item));
+    if (id !== undefined && !this.context.includes(id)) {
+      this.context = this.context.map((item) => (item === gone ? id : item));
+    }
+    return id;
+  }
+
   get activePoster(): HTMLElement | null {
     return this.flow.activePoster;
   }
 
-  /** context는 좌우로 넘길 순서다. */
-  show(id: string, context: readonly string[] = this.context): void {
-    this.context = context.includes(id) ? context : [id];
+  /** 화면을 새로 연다. context는 좌우로 넘길 순서다. */
+  open(id: string, context: readonly string[]): void {
+    this.context = context;
+    this.workIds = [];
+    this.show(id);
+  }
+
+  /** 보던 순서와 펼친 기록을 지키며 다시 그린다. */
+  show(id: string): void {
+    this.context = this.context.includes(id) ? this.context : [id];
     const records = this.context.map((item) => this.archive.find(item)).filter((record) => record !== undefined);
     this.context = records.map((record) => record.id);
     this.record = undefined;
@@ -102,13 +128,27 @@ export class Detail {
   private handleMove(record: ArchiveRecord, index: number): void {
     const isFirst = this.record === undefined;
     this.record = record;
-    const { watchedDate, movie, rating } = record;
+    const { watchedDate, movie } = record;
+    const same = this.archive.getSameWork(record);
+    const isMany = same.length > 1;
+    const rating = isMany ? getAverageRating(same) : record.rating;
+    if (!this.workIds.includes(record.id)) {
+      this.openIds = new Set([record.id]);
+    }
+    this.workIds = same.map(({ id }) => id);
     this.position.textContent = this.context.length > 1 ? `${index + 1} / ${this.context.length}` : '';
     this.kind.textContent = [this.archive.getCategory(record.categoryId).label, movie?.releaseYear].filter(Boolean).join(' · ');
     this.title.textContent = record.title;
     setStars(this.stars, rating);
-    this.score.textContent = `${rating}점`;
-    this.date.textContent = watchedDate ? `${formatFullDate(watchedDate)}\n${formatAgo(watchedDate)}` : '날짜를 남기지 않았어요';
+    this.score.textContent = isMany ? `평균 ${rating}점` : `${rating}점`;
+    for (const button of this.singleActions) {
+      button.hidden = isMany;
+    }
+    const latest = same[0].watchedDate;
+    this.date.textContent = isMany
+      ? [`기록 ${same.length}개`, latest && `최근 ${formatAgo(latest)}`].filter(Boolean).join(' · ')
+      : [record.notes?.season, formatPeriod(record), [getStatusNote(record), watchedDate && formatAgo(watchedDate)].filter(Boolean).join(' · ')]
+        .filter(Boolean).join('\n');
     if (isFirst) {
       this.showMore(record);
       return;
@@ -119,22 +159,16 @@ export class Detail {
   }
 
   private showMore(record: ArchiveRecord): void {
-    this.more.replaceChildren(this.createHistory(record), createWorkInfo(record));
-  }
-
-  /** 같은 작품을 여러 번 기록했으면 날짜별로 보여 준다. */
-  private createHistory(record: ArchiveRecord): HTMLElement {
-    const same = this.archive.getSameWork(record);
-    return h('section', { class: 'lib-history', hidden: same.length < 2 },
-      h('h2', {}, `${same.length}번 만난 작품`),
-      h('ul', {}, ...same.map((item) => h('li', { 'aria-current': item.id === record.id ? 'true' : null },
-        h('button', { disabled: item.id === record.id, onclick: () => this.show(item.id) },
-          h('span', {}, item.watchedDate ? formatFullDate(item.watchedDate) : '날짜 없음'), createStars(item.rating))))));
+    this.more.replaceChildren(createRecordEntries(this.archive.getSameWork(record), this.openIds, {
+      onEdit: (item) => this.handlers.onEdit(item),
+      onRemove: (item) => void this.remove(item),
+    }), createWorkInfo(record));
   }
 
   private async remove(record: ArchiveRecord): Promise<void> {
+    const isMany = this.archive.getSameWork(record).length > 1;
     const confirmed = await confirmAction({
-      title: '이 작품을 서재에서 뺄까요?',
+      title: isMany ? `${record.notes?.season ?? '이'} 기록을 지울까요?` : '이 작품을 서재에서 뺄까요?',
       message: '삭제한 기록은 되돌릴 수 없어요.',
       action: '삭제',
       visual: createLibraryPoster(this.archive, record, 96, true),
@@ -148,6 +182,6 @@ export class Detail {
       return;
     }
     // 지운 뒤 앞 화면으로 돌아가는 일은 app.ts가 맡는다.
-    showToast('서재에서 뺐어요');
+    showToast(isMany ? '기록을 지웠어요' : '서재에서 뺐어요');
   }
 }

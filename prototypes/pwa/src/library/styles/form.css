@@ -162,6 +162,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+.lib-dates {
+  display: grid;
+  gap: 20px;
+}
+
+.lib-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lib-check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
 @media (min-width: 700px) {
   .sheet.lib-form {
     width: min(820px, 100vw - 48px);

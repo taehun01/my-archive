@@ -19,6 +19,7 @@
   color: var(--ink-2);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .lib-wall-tools {
@@ -127,10 +128,19 @@
   -webkit-line-clamp: 2;
 }
 
+.lib-wall-season,
 .lib-wall-date {
   margin-top: 2px;
   color: var(--ink-2);
   font-size: 13px;
+}
+
+.poster + .lib-wall-season {
+  margin-top: 7px;
+}
+
+.lib-wall-season + .stars {
+  margin-top: 3px;
 }
 
 .lib-wall-empty {

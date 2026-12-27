@@ -1,8 +1,28 @@
-import type { MovieDetails, MovieSearchResult } from '../src/types/movie.ts';
+import type { MovieDetails, MovieSearchResult, WorkSeason } from '../src/types/movie.ts';
 import { TMDB_POSTER_BASE_URL, TMDB_POSTER_PATH_PATTERN } from '../src/types/movie.ts';
 import { type ApiResponse, fetchJson, isObject, toFailure } from './shared.ts';
 
 export type TmdbMediaType = 'movie' | 'tv';
+
+function getPosterUrl(path: unknown): string | null {
+  return typeof path === 'string' && TMDB_POSTER_PATH_PATTERN.test(path) ? TMDB_POSTER_BASE_URL + path : null;
+}
+
+function getCount(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
+}
+
+/** 0번 시즌은 번외편 모음이라 뺀다. '기묘한 이야기 2'처럼 제목을 되풀이한 이름은 '시즌 2'로 바꾼다. */
+function getSeasons(entries: unknown, title: string): WorkSeason[] {
+  return (Array.isArray(entries) ? entries : [])
+    .filter(isObject)
+    .filter(({ season_number }) => getCount(season_number) !== null)
+    .map(({ name, season_number, poster_path, episode_count }) => ({
+      name: typeof name === 'string' && name.trim() && !name.includes(title) ? name.trim() : `시즌 ${season_number}`,
+      posterUrl: getPosterUrl(poster_path),
+      episodes: getCount(episode_count),
+    }));
+}
 
 function normalizeMovie(value: unknown, mediaType: TmdbMediaType): MovieSearchResult | null {
   if (!isObject(value)) {
@@ -22,9 +42,7 @@ function normalizeMovie(value: unknown, mediaType: TmdbMediaType): MovieSearchRe
   const releaseYear = typeof release_date === 'string'
     ? /^(\d{4})-\d{2}-\d{2}$/.exec(release_date)?.[1] ?? null
     : null;
-  const posterUrl = typeof poster_path === 'string' && TMDB_POSTER_PATH_PATTERN.test(poster_path)
-    ? TMDB_POSTER_BASE_URL + poster_path
-    : null;
+  const posterUrl = getPosterUrl(poster_path);
 
   return {
     mediaType,
@@ -62,9 +80,8 @@ function normalizeMovieDetails(data: unknown, mediaType: TmdbMediaType): MovieDe
   return {
     ...movie,
     genres: getNames(genres),
-    runtime: typeof runtime === 'number' && Number.isInteger(runtime) && runtime > 0
-      ? runtime
-      : null,
+    runtime: getCount(runtime),
+    ...(mediaType === 'tv' ? { episodes: getCount(data.number_of_episodes), seasons: getSeasons(data.seasons, movie.title) } : {}),
     overview: typeof overview === 'string' ? overview.trim() : '',
     directors: getNames(crew.filter((person) => isObject(person) && person.job === 'Director')),
     cast: getNames(isObject(credits) ? credits.cast : undefined).slice(0, 5),

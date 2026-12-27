@@ -12,32 +12,50 @@
 
 .star-input {
   display: flex;
+  border-radius: var(--radius-s);
+  cursor: pointer;
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.star-input-btn {
+.star-input-item {
   display: grid;
   flex: 1;
   place-items: center;
   min-height: 52px;
-  border-radius: var(--radius-s);
 }
 
-.star-input-btn .icon {
+.star-input-item > * {
+  grid-area: 1 / 1;
+}
+
+.star-input-item .icon {
   width: var(--star-input-size, 38px);
   height: var(--star-input-size, 38px);
   fill: var(--star-off);
   stroke: none;
   pointer-events: none;
-  transition: fill 0.12s ease, scale 0.4s var(--spring);
 }
 
-.star-input-btn.is-on .icon {
+.star-input-fill {
+  opacity: 0;
+  transition: opacity 0.12s ease, scale 0.4s var(--spring);
+}
+
+.star-input-fill .icon {
   fill: var(--star);
 }
 
-.star-input:active .star-input-btn.is-on .icon {
+.is-on .star-input-fill,
+.is-half .star-input-fill {
+  opacity: 1;
+}
+
+.is-half .star-input-fill {
+  clip-path: inset(0 50% 0 0);
+}
+
+.star-input:active .is-on .star-input-fill {
   scale: 1.14;
 }

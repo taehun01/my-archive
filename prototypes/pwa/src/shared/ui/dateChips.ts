@@ -5,13 +5,14 @@ import { icon } from '../icons';
 import { addDays, formatDate, today } from '../dates';
 
 export class DateChips {
-  readonly element = h('div', { class: 'date-chips', role: 'group', 'aria-label': '감상 날짜' });
+  readonly element = h('div', { class: 'date-chips', role: 'group' });
   private readonly input = h('input', { type: 'date', class: 'date-chip-input', 'aria-label': '다른 날 고르기' });
   private readonly otherLabel = h('span', {}, '다른 날');
   private readonly other = h('label', { class: 'date-chip' }, icon('calendar'), this.otherLabel, this.input);
   private readonly presets: readonly (readonly [HTMLButtonElement, string | null])[];
 
-  constructor(value: string | null, onChange: (date: string | null) => void) {
+  constructor(label: string, value: string | null, onChange: (date: string | null) => void) {
+    this.element.setAttribute('aria-label', label);
     const pick = (date: string | null): void => {
       this.set(date);
       onChange(date);

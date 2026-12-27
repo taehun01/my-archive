@@ -24,6 +24,8 @@ export interface MovieMetadata {
   readonly translators?: readonly string[];
   readonly developers?: readonly string[];
   readonly publishers?: readonly string[];
+  readonly episodes?: number | null;
+  readonly pages?: number | null;
 }
 
 export interface MovieSearchResult extends MovieReference {
@@ -34,7 +36,15 @@ export interface MovieSearchResult extends MovieReference {
   readonly metadata?: Partial<MovieMetadata>;
 }
 
-export interface MovieDetails extends MovieSearchResult, MovieMetadata {}
+export interface WorkSeason {
+  readonly name: string;
+  readonly posterUrl: string | null;
+  readonly episodes: number | null;
+}
+
+export interface MovieDetails extends MovieSearchResult, MovieMetadata {
+  readonly seasons?: readonly WorkSeason[];
+}
 
 const DATA_IMAGE_URL_PATTERN = /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/;
 const MAX_DATA_IMAGE_LENGTH = 350_000;

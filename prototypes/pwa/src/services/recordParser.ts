@@ -1,4 +1,4 @@
-import type { ArchiveRecord } from '../types/record';
+import type { ArchiveRecord, RecordNotes, RecordStatus } from '../types/record';
 import type { MovieMetadata, MovieReference } from '../types/movie';
 import { isValidCustomPosterUrl } from '../types/movie';
 import { isValidCalendarDate, isValidRating } from './validation';
@@ -92,10 +92,41 @@ export function parseStoredRecord(item: unknown): ArchiveRecord | null {
     rating,
     watchedDate: normalizedDate,
     createdAt: normalizedCreatedAt,
+    ...parsePeriod(item),
+    ...parseNotes(item.notes),
     ...(normalizedPosterUrl !== undefined ? { posterUrl: normalizedPosterUrl } : {}),
     movie: parseMovieReference(item.movie),
     movieMetadata: parseMovieMetadata(item.movieMetadata),
   };
+}
+
+const STATUSES: readonly unknown[] = ['watching', 'done', 'dropped'] satisfies RecordStatus[];
+
+function parsePeriod({ status, startDate, endDate }: Record<string, unknown>): Pick<ArchiveRecord, 'status' | 'startDate' | 'endDate'> {
+  if (!STATUSES.includes(status)) {
+    return {};
+  }
+  const parseDate = (value: unknown): string | null => (typeof value === 'string' && isValidCalendarDate(value) ? value : null);
+  return { status: status as RecordStatus, startDate: parseDate(startDate), endDate: parseDate(endDate) };
+}
+
+function parseNotes(value: unknown): Pick<ArchiveRecord, 'notes'> {
+  if (!isRecordObject(value)) {
+    return {};
+  }
+  const texts = (['season', 'place', 'seat', 'quote', 'review'] as const)
+    .map((field) => [field, value[field]] as const)
+    .filter(([, text]) => typeof text === 'string' && text.length > 0);
+  const { price } = value;
+  const notes: RecordNotes = {
+    ...Object.fromEntries(texts),
+    ...(typeof price === 'number' && Number.isSafeInteger(price) && price >= 0 ? { price } : {}),
+  };
+  return Object.keys(notes).length > 0 ? { notes } : {};
+}
+
+function parseCount(value: unknown): number | null | undefined {
+  return value === null || (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) ? value : undefined;
 }
 
 function parseNames(value: unknown): string[] | undefined {
@@ -117,12 +148,12 @@ function parseMovieMetadata(value: unknown): Partial<MovieMetadata> | undefined 
     translators,
     developers,
     publishers,
+    episodes,
+    pages,
   } = value;
   return {
     genres: parseNames(genres),
-    runtime: runtime === null || (typeof runtime === 'number' && Number.isSafeInteger(runtime) && runtime > 0)
-      ? runtime
-      : undefined,
+    runtime: parseCount(runtime),
     overview: typeof overview === 'string' ? overview : undefined,
     directors: parseNames(directors),
     cast: parseNames(cast),
@@ -131,5 +162,7 @@ function parseMovieMetadata(value: unknown): Partial<MovieMetadata> | undefined 
     translators: parseNames(translators),
     developers: parseNames(developers),
     publishers: parseNames(publishers),
+    episodes: parseCount(episodes),
+    pages: parseCount(pages),
   };
 }

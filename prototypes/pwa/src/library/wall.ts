@@ -1,13 +1,15 @@
-/** 진열장: 한 카테고리나 전체 작품을 포스터로 펼쳐 보고, 찾고, 정렬한다. */
+/** 진열장: 한 카테고리나 전체의 기록을 포스터로 하나씩 펼쳐 보고, 찾고, 정렬한다. */
 import type { Archive } from '../shared/archive';
 import { formatDate } from '../shared/dates';
 import { h } from '../shared/dom';
 import { icon } from '../shared/icons';
 import { createStars } from '../shared/ui/stars';
+import { pickWorks } from '../shared/works';
 import { sortRecords } from '../services/recordSort';
-import type { ArchiveRecord, CategoryId, Rating, SortOrder } from '../types/record';
+import { type ArchiveRecord, type CategoryId, type Rating, RATINGS, type SortOrder } from '../types/record';
 import { createLibraryPoster } from './cover';
 import { readPrefs, savePrefs } from './prefs';
+import { getStatusNote } from './recordEntries';
 
 interface WallHandlers {
   onBack(): void;
@@ -121,14 +123,15 @@ export class Wall {
     this.clearBtn.hidden = !query;
     const { sort, isLarge } = this.prefs;
     const inCategory = this.archive.records.filter(({ categoryId }) => this.categoryId === 'all' || categoryId === this.categoryId);
-    const records = sortRecords(inCategory.filter(({ title }) => title.toLowerCase().replace(/\s+/g, '').includes(query)), sort);
+    const records = sortRecords(inCategory.filter(({ title, notes }) => (title + (notes?.season ?? '')).toLowerCase().replace(/\s+/g, '').includes(query)), sort);
     this.shown = records;
     const key = JSON.stringify([isLarge, sort, this.archive.categories.items]);
     if (key !== this.itemsKey) {
       this.itemsKey = key;
       this.items.clear();
     }
-    this.count.textContent = String(records.length);
+    const workCount = pickWorks(records).length;
+    this.count.textContent = workCount === records.length ? String(records.length) : `작품 ${workCount} · 기록 ${records.length}`;
     this.element.classList.toggle('is-large', isLarge);
     if (records.length === 0) {
       const isEmpty = inCategory.length === 0;
@@ -140,7 +143,7 @@ export class Wall {
     }
     // 평점순은 점수마다 묶어 한 단으로 보여 준다.
     const groups: [Rating | null, ArchiveRecord[]][] = sort === 'recent' ? [[null, records]]
-      : ([5, 4, 3, 2, 1, 0] as const).map((rating) => [rating, records.filter((record) => record.rating === rating)]);
+      : RATINGS.map((rating) => [rating, records.filter((record) => record.rating === rating)]);
     this.grid.replaceChildren(...groups.filter(([, items]) => items.length > 0).map(([rating, items]) => h('section', { class: 'lib-wall-group' },
       rating !== null && h('h2', { class: 'lib-wall-score' }, createStars(rating), h('span', {}, `${items.length}개`)),
       h('ul', {}, ...items.map((record) => this.getItem(record))))));
@@ -154,13 +157,15 @@ export class Wall {
 
   private createItem(record: ArchiveRecord): HTMLElement {
     const { isLarge, sort } = this.prefs;
+    const { title, rating, watchedDate, notes } = record;
     const poster = createLibraryPoster(this.archive, record, isLarge ? 180 : 120);
     poster.dataset.id = record.id;
     return h('li', {}, h('button', {
-      class: 'lib-wall-item', 'aria-label': `${record.title}, ${record.rating}점`, onclick: () => this.handlers.onOpen(record, this.shown, poster),
+      class: 'lib-wall-item', 'aria-label': [title, notes?.season, `${rating}점`].filter(Boolean).join(', '), onclick: () => this.handlers.onOpen(record, this.shown, poster),
     }, poster,
-    isLarge && h('span', { class: 'lib-wall-name' }, record.title),
-    isLarge && record.watchedDate && h('span', { class: 'lib-wall-date' }, formatDate(record.watchedDate)),
-    sort === 'recent' && createStars(record.rating)));
+    isLarge && h('span', { class: 'lib-wall-name' }, title),
+    notes?.season && h('span', { class: 'lib-wall-season' }, notes.season),
+    isLarge && watchedDate && h('span', { class: 'lib-wall-date' }, [getStatusNote(record), formatDate(watchedDate)].filter(Boolean).join(' · ')),
+    sort === 'recent' && createStars(rating)));
   }
 }

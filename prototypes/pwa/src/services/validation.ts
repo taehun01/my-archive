@@ -25,7 +25,7 @@ export type RecordValidationResult =
 export function isValidRating(value: unknown): value is Rating {
   return (
     typeof value === 'number' &&
-    Number.isInteger(value) &&
+    Number.isInteger(value * 2) &&
     value >= 0 &&
     value <= 5
   );

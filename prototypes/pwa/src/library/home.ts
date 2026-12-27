@@ -1,11 +1,12 @@
-/** 서재 홈: 새로 꽂은 작품을 크게 넘겨 보고, 카테고리마다 한 칸씩 선반이 이어진다. */
+/** 서재 홈: 새로 꽂은 작품을 크게 넘겨 보고, 카테고리마다 한 칸씩 선반이 이어진다. 시즌이나 다시 본 기록은 작품 하나로 묶는다. */
 import type { Archive } from '../shared/archive';
 import { formatAgo } from '../shared/dates';
 import { h } from '../shared/dom';
 import { categoryIcon, icon } from '../shared/icons';
 import { createStars, setStars } from '../shared/ui/stars';
-import { getCategoryRecordsSorted } from '../services/recordSort';
-import type { ArchiveRecord, Category, CategoryId } from '../types/record';
+import { getAverageRating, pickWorks } from '../shared/works';
+import { getCategoryRecordsSorted, sortRecords } from '../services/recordSort';
+import type { ArchiveRecord, Category, CategoryId, Rating } from '../types/record';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
 import { PosterGlow, preloadGlow } from './posterGlow';
@@ -55,6 +56,7 @@ export class Home {
     onOpen: (record) => this.open(record, this.heroRecords, this.flow.activePoster),
   });
   private heroRecords: readonly ArchiveRecord[] = [];
+  private captioned: ArchiveRecord | undefined;
   private newest: readonly ArchiveRecord[] = [];
   private categoriesKey = '';
   private readonly shelfCache = new Map<CategoryId, Shelf>();
@@ -73,7 +75,7 @@ export class Home {
   render(): void {
     const { records, warning, categories } = this.archive;
     this.summary.textContent = records.length > 0
-      ? `작품 ${records.length.toLocaleString('ko-KR')}개를 꽂아 두었어요`
+      ? `작품 ${pickWorks(records).length.toLocaleString('ko-KR')}개를 꽂아 두었어요`
       : '아직 비어 있는 서재예요';
     this.notice.hidden = !warning;
     this.notice.textContent = warning;
@@ -84,12 +86,15 @@ export class Home {
     if (isFresh) {
       this.shelfCache.clear();
     }
-    const newest = [...records].sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0)).slice(0, HERO_COUNT);
+    const newest = pickWorks([...records].sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))).slice(0, HERO_COUNT);
     const isHeroSame = !isFresh && isSameList(newest, this.newest)
       && this.heroRecords.every((record) => this.archive.find(record.id) === record);
     this.newest = newest;
     if (isHeroSame && records.length > 0) {
-      // 보던 자리와 포스터를 그대로 둔다.
+      // 보던 자리와 포스터를 그대로 둔다. 평균 별점은 다른 시즌을 고쳐도 바뀐다.
+      if (this.captioned) {
+        this.showCaption(this.captioned);
+      }
     } else if (records.length > 0) {
       this.hero.replaceChildren(
         h('div', { class: 'lib-hero-head' }, this.heroTitle,
@@ -123,7 +128,7 @@ export class Home {
   }
 
   private shuffle(): void {
-    const pool = [...this.archive.records];
+    const pool = pickWorks(sortRecords(this.archive.records, 'recent'));
     for (let index = pool.length - 1; index > 0; index -= 1) {
       const other = Math.floor(Math.random() * (index + 1));
       [pool[index], pool[other]] = [pool[other], pool[index]];
@@ -159,18 +164,26 @@ export class Home {
   }
 
   private showCaption(record: ArchiveRecord): void {
+    this.captioned = record;
     // 넘기는 동안 계속 불리므로 요소를 다시 만들지 않고 값만 바꾼다.
     this.heroName.textContent = record.title;
-    setStars(this.heroStars, record.rating);
+    setStars(this.heroStars, this.getRating(record));
     this.heroDate.hidden = !record.watchedDate;
     this.heroDate.textContent = record.watchedDate ? formatAgo(record.watchedDate) : '';
   }
 
+  private getRating(record: ArchiveRecord): Rating {
+    return getAverageRating(this.archive.getSameWork(record));
+  }
+
   /** 선반과 그대로인 작품은 다시 만들지 않아 밀어 둔 자리가 남는다. */
   private getShelf(category: Category): HTMLElement {
-    const records = getCategoryRecordsSorted(this.archive.records, category.id, 'recent');
+    const records = pickWorks(getCategoryRecordsSorted(this.archive.records, category.id, 'recent'));
     const shelf = this.shelfCache.get(category.id) ?? this.createShelf(category);
     this.shelfCache.set(category.id, shelf);
+    for (const [record, book] of shelf.books) {
+      this.labelBook(record, book);
+    }
     if (shelf.records && isSameList(shelf.records, records)) {
       return shelf.element;
     }
@@ -198,10 +211,16 @@ export class Home {
   private createBook(record: ArchiveRecord, shelf: Shelf): HTMLElement {
     const poster = createLibraryPoster(this.archive, record, 110);
     poster.dataset.id = record.id;
-    return h('button', {
-      class: 'lib-book', 'aria-label': `${record.title}, ${record.rating}점`,
+    const book = h('button', {
+      class: 'lib-book',
       onclick: () => this.open(record, shelf.records ?? [], poster),
     }, poster, h('span', { class: 'lib-book-mirror', 'aria-hidden': 'true' }, createLibraryPoster(this.archive, record, 110)));
+    this.labelBook(record, book);
+    return book;
+  }
+
+  private labelBook(record: ArchiveRecord, book: HTMLElement): void {
+    book.setAttribute('aria-label', `${record.title}, ${this.getRating(record)}점`);
   }
 }
 

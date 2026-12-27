@@ -41,7 +41,10 @@ export function createWorkInfo(record: ArchiveRecord): HTMLElement {
 const labels: Record<MetadataFieldName, string> = {
   genres: '장르', runtime: '상영시간(분)', overview: '줄거리', directors: '감독', cast: '주요 출연진',
   authors: '저자', publisher: '출판사', translators: '번역', developers: '개발사', publishers: '배급사',
+  episodes: '회차', pages: '쪽수',
 };
+
+const numberFields: ReadonlySet<MetadataFieldName> = new Set(['runtime', 'episodes', 'pages']);
 
 function toText(value: MovieMetadata[MetadataFieldName]): string {
   return Array.isArray(value) ? value.join(', ') : String(value ?? '');
@@ -87,9 +90,10 @@ export class WorkInfoFields {
     const mediaType = this.draft.reference?.mediaType;
     this.inputs.clear();
     const rows = getMetadataFieldsFor(mediaType).map((field) => {
+      const isNumber = numberFields.has(field);
       const input = field === 'overview'
         ? h('textarea', { class: 'field-input', rows: 4 })
-        : h('input', { class: 'field-input', type: field === 'runtime' ? 'number' : 'text', inputmode: field === 'runtime' ? 'numeric' : 'text', min: field === 'runtime' ? '1' : '', autocomplete: 'off' });
+        : h('input', { class: 'field-input', type: isNumber ? 'number' : 'text', inputmode: isNumber ? 'numeric' : 'text', min: isNumber ? '1' : '', autocomplete: 'off' });
       input.addEventListener('input', () => this.draft.setField(field, this.read(field, input.value)));
       this.inputs.set(field, input);
       const label = field === 'overview' ? getOverviewHeading(mediaType)
@@ -101,7 +105,7 @@ export class WorkInfoFields {
   }
 
   private read(field: MetadataFieldName, value: string): MovieMetadata[MetadataFieldName] {
-    if (field === 'runtime') {
+    if (numberFields.has(field)) {
       return value === '' ? null : Number(value);
     }
     return field === 'overview' || field === 'publisher'

@@ -12,7 +12,22 @@ export interface Category {
   readonly background?: string;
 }
 
-export type Rating = 0 | 1 | 2 | 3 | 4 | 5;
+/** 높은 점수부터. 0점은 아직 매기지 않은 것이다. */
+export const RATINGS = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5, 0] as const;
+export type Rating = typeof RATINGS[number];
+
+export type RecordStatus = 'watching' | 'done' | 'dropped';
+
+/** 카테고리마다 적는 항목은 services/recordFields.ts에서 정한다. */
+export interface RecordNotes {
+  readonly season?: string;
+  readonly place?: string;
+  readonly seat?: string;
+  /** 원 */
+  readonly price?: number;
+  readonly quote?: string;
+  readonly review?: string;
+}
 
 export type SortOrder = 'recent' | 'rating';
 
@@ -21,8 +36,13 @@ export interface ArchiveRecord {
   readonly categoryId: CategoryId;
   readonly title: string;
   readonly rating: Rating;
+  /** 정렬과 표시에 쓰는 대표 날짜. 기간을 적는 기록은 종료일, 없으면 시작일이다. */
   readonly watchedDate: string | null;
   readonly createdAt: string;
+  readonly status?: RecordStatus;
+  readonly startDate?: string | null;
+  readonly endDate?: string | null;
+  readonly notes?: RecordNotes;
   readonly posterUrl?: string | null;
   readonly movie?: MovieReference;
   readonly movieMetadata?: Partial<MovieMetadata>;
@@ -34,12 +54,4 @@ export interface NewRecordDraft {
   readonly watchedDate: string;
 }
 
-export interface NewRecordPayload {
-  readonly categoryId: CategoryId;
-  readonly title: string;
-  readonly rating: Rating;
-  readonly watchedDate: string | null;
-  readonly posterUrl?: string | null;
-  readonly movie?: MovieReference;
-  readonly movieMetadata?: Partial<MovieMetadata>;
-}
+export type NewRecordPayload = Omit<ArchiveRecord, 'id' | 'createdAt'>;

@@ -4,6 +4,7 @@ import { parseStoredRecord } from '../services/recordParser';
 import { isUntouchedSample, LocalStorageRecordStore, type StorageDeleteResult, type StorageSaveResult } from '../services/recordStorage';
 import type { ArchiveRecord, Category, NewRecordPayload } from '../types/record';
 import type { SyncItem } from '../types/sync';
+import { getWorkKey } from './works';
 
 const RECORD_PREFIX = 'record:';
 const CATEGORIES = 'categories';
@@ -11,6 +12,7 @@ const CATEGORIES = 'categories';
 export class Archive {
   private current: readonly ArchiveRecord[] = [];
   private byId = new Map<string, ArchiveRecord>();
+  private byWork = new Map<string, ArchiveRecord[]>();
   /** 저장된 기록을 온전히 읽지 못했을 때 보여 줄 문구. */
   warning: string | null = null;
   private readonly store = new LocalStorageRecordStore();
@@ -36,6 +38,14 @@ export class Archive {
       return before && JSON.stringify(before) === JSON.stringify(record) ? before : record;
     });
     this.byId = new Map(this.current.map((record) => [record.id, record]));
+    this.byWork = new Map();
+    for (const record of this.current) {
+      const key = getWorkKey(record);
+      this.byWork.set(key, [...this.byWork.get(key) ?? [], record]);
+    }
+    for (const same of this.byWork.values()) {
+      same.sort((a, b) => (b.watchedDate ?? '').localeCompare(a.watchedDate ?? ''));
+    }
   }
 
   /** 기록이나 카테고리가 바뀔 때마다 부른다. */
@@ -151,18 +161,7 @@ export class Archive {
   }
 
   /** 같은 작품의 기록을 최근 것부터 돌려준다. 자신도 들어 있다. */
-  getSameWork(target: ArchiveRecord): ArchiveRecord[] {
-    const key = getWorkKey(target);
-    return this.records
-      .filter((record) => getWorkKey(record) === key)
-      .sort((a, b) => (b.watchedDate ?? '').localeCompare(a.watchedDate ?? ''));
+  getSameWork(target: ArchiveRecord): readonly ArchiveRecord[] {
+    return this.byWork.get(getWorkKey(target)) ?? [target];
   }
-}
-
-/** 검색으로 고른 작품은 작품 번호로, 직접 입력한 작품은 카테고리와 제목으로 구분한다. */
-function getWorkKey({ movie, categoryId, title }: ArchiveRecord): string {
-  const id = movie?.externalId ?? movie?.tmdbId;
-  return id !== undefined
-    ? `${movie?.mediaType ?? 'movie'}:${id}`
-    : `${categoryId}:${title.toLowerCase().replace(/\s+/g, '')}`;
 }

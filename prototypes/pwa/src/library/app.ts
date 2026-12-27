@@ -105,7 +105,7 @@ export class LibraryApp {
       if (!this.context.includes(route.id)) {
         this.context = sortRecords(this.archive.records, 'recent').map(({ id }) => id);
       }
-      this.detail.show(route.id, this.context);
+      this.detail.open(route.id, this.context);
     }
     window.scrollTo(0, scrollY);
   }
@@ -133,9 +133,9 @@ export class LibraryApp {
     if (current.screen === 'wall') {
       this.wall.render();
     } else if (current.screen === 'detail') {
-      // 넘기는 중에 바뀌어도 보고 있던 작품에 머문다. 여기나 다른 기기에서 지웠으면 돌아간다.
-      const id = this.detail.current?.id ?? current.id;
-      if (this.archive.find(id)) {
+      // 넘기는 중에 바뀌어도 보고 있던 작품에 머문다. 여기나 다른 기기에서 지웠으면 같은 작품의 남은 기록을 보여 주고, 없으면 돌아간다.
+      const id = this.detail.getSurvivor();
+      if (id !== undefined) {
         this.detail.show(id);
       } else {
         this.router.back();

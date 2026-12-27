@@ -33,8 +33,8 @@
 | 화면 연결 | `app.ts` (포스터가 이어지는 움직임 `posterFlight.ts`) |
 | 홈의 큰 포스터와 선반 | `home.ts` (넘기는 포스터 `coverflow.ts`) |
 | 진열장(전체·카테고리, 찾기, 정렬, 크기) | `wall.ts`  |
-| 상세, 삭제 | `detail.ts` |
-| 추가·수정 | `form/entryForm.ts` (표지 고르기 `coverSearch.ts`, 별점·날짜 `entryDetails.ts`) |
+| 상세, 삭제 | `detail.ts` (시즌·재감상 목록과 적은 내용 `recordEntries.ts`) |
+| 추가·수정 | `form/entryForm.ts` (표지 고르기 `coverSearch.ts`, 별점·카테고리 `entryDetails.ts`, 날짜·상태·엔딩 `dateFields.ts`, 더 적기 `noteFields.ts`) |
 | 포스터 없는 작품의 표지 | `cover.ts` |
 | 포스터에서 번지는 빛 | `posterGlow.ts` (자리 `styles/glow.css`) |
 | 큰 포스터를 사선·반듯이로 보는 설정 | `heroView.ts` |
@@ -47,9 +47,10 @@
 | --- | --- |
 | 요소 만들기, 아이콘, 날짜 계산·표시 | `dom.ts`, `icons.ts`, `dates.ts` |
 | 카테고리 이모지와 아이콘 연결 | `categoryIcons.ts` |
-| 기록·카테고리 창구, 같은 작품 찾기 | `archive.ts` |
+| 기록·카테고리 창구 | `archive.ts` |
+| 같은 작품으로 묶는 기준, 평균 별점 | `works.ts` |
 | 서버와 기록 맞추기 | `sync.ts` |
-| 작성 중인 기록의 값·검증·작품 연결 | `recordDraft.ts` |
+| 작성 중인 기록의 값·검증·작품 연결 | `recordDraft.ts` (날짜와 상태 `draftDates.ts`) |
 | 입력하는 동안 검색 | `liveSearch.ts` |
 | 화면 이동과 뒤로 가기, 키보드 높이 | `router.ts`, `keyboard.ts` |
 | 시트, 확인 창, 알림 | `ui/sheet.ts`, `ui/confirm.ts`, `ui/toast.ts` |
@@ -62,6 +63,7 @@
 | 고칠 내용 | 파일 |
 | --- | --- |
 | localStorage 읽기·쓰기 | `src/services/recordStorage.ts` (저장값 검사 `recordParser.ts`, 예시 기록 `sampleRecords.ts`) |
+| 카테고리마다 적는 날짜와 항목 | `src/services/recordFields.ts` |
 | 카테고리 저장·삭제·순서 규칙 | `src/services/categoryStore.ts` (기본값과 검색 API 연결 `categoryData.ts`, 아이콘 색 `iconColors.ts`) |
 | 이 기기의 동기화 상태 저장 | `src/services/syncState.ts` |
 | 작품 검색 요청 | `src/services/workSearch.ts` |

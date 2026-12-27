@@ -77,7 +77,10 @@ export class CoverSearch {
     this.tabs.replaceChildren(...this.archive.categories.items.map(({ id, label, icon: emoji }) => h('button', {
       class: 'lib-tab', 'aria-pressed': id === this.draft.categoryId,
       onclick: () => {
-        this.draft.categoryId = id;
+        const { isDirty } = this.draft;
+        this.draft.setCategory(id);
+        // 찾는 칸만 바꾼 것은 고친 것으로 보지 않는다.
+        this.draft.isDirty = isDirty;
         this.search.state = { ...this.search.state, results: [] };
         this.renderTabs();
         this.run(true);

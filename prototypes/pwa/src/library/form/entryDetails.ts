@@ -1,14 +1,15 @@
-/** 고른 표지 아래에 별점, 날짜, 카테고리를 적는 단계. */
+/** 고른 표지 아래에 별점, 날짜, 카테고리와 더 적을 내용을 적는 단계. */
 import type { Archive } from '../../shared/archive';
 import { h } from '../../shared/dom';
 import { categoryIcon, icon } from '../../shared/icons';
 import type { RecordDraft } from '../../shared/recordDraft';
-import { DateChips } from '../../shared/ui/dateChips';
 import { enablePhotoDrop, pickPhoto } from '../../shared/ui/photo';
 import { createPoster, type PosterOptions, setPoster } from '../../shared/ui/poster';
 import { StarInput } from '../../shared/ui/stars';
 import { WorkInfoFields } from '../../shared/ui/workInfo';
 import { createCover } from '../cover';
+import { DateFields } from './dateFields';
+import { NoteFields } from './noteFields';
 
 interface EntryDetailsHandlers {
   onChangeWork(): void;
@@ -27,6 +28,8 @@ export class EntryDetails {
   private readonly stars: StarInput;
   private readonly score = h('span', { class: 'lib-entry-score', 'aria-live': 'polite' });
   private readonly tabs = h('div', { class: 'lib-tabs is-wrapped', role: 'group', 'aria-label': '카테고리' });
+  private readonly dates: DateFields;
+  private readonly notes: NoteFields;
   private readonly info: WorkInfoFields;
   private shownPoster: string | undefined;
   private shownTabs: string | undefined;
@@ -38,8 +41,10 @@ export class EntryDetails {
       width: 180, eager: true, cover: () => createCover(draft.title, archive.getCategory(draft.categoryId)),
     };
     this.poster = createPoster(null, { ...this.posterOptions, class: 'lib-poster' });
+    this.dates = new DateFields(draft);
+    this.notes = new NoteFields(draft);
     this.info = new WorkInfoFields(draft);
-    this.stars = new StarInput({ value: draft.rating, onChange: (rating) => draft.set({ rating }) });
+    this.stars = new StarInput({ value: draft.rating, onChange: (rating) => draft.setRating(rating) });
     const photo = { onPick: (url: string) => draft.setPoster(url), onError: handlers.onError };
     const stage = h('div', { class: 'lib-entry-stage' }, this.poster,
       h('div', { class: 'lib-entry-photo' },
@@ -50,9 +55,9 @@ export class EntryDetails {
         h('div', { class: 'lib-entry-work' }, h('div', {}, this.title, this.year),
           h('button', { class: 'round-btn', 'aria-label': '작품이나 제목 바꾸기', onclick: handlers.onChangeWork }, icon('edit'))),
         h('div', { class: 'lib-entry-stars' }, this.stars.element, this.score),
-        h('div', { class: 'field' }, h('span', { class: 'field-label' }, '언제 만났나요?'),
-          new DateChips(draft.watchedDate, (watchedDate) => draft.set({ watchedDate })).element),
+        this.dates.element,
         h('div', { class: 'field' }, h('span', { class: 'field-label' }, '꽂을 칸'), this.tabs),
+        this.notes.element,
         this.info.element));
   }
 
@@ -73,9 +78,11 @@ export class EntryDetails {
     if (tabs !== this.shownTabs) {
       this.shownTabs = tabs;
       this.tabs.replaceChildren(...items.map(({ id, label, icon: emoji }) => h('button', {
-        class: 'lib-tab', 'aria-pressed': id === categoryId, onclick: () => this.draft.set({ categoryId: id }),
+        class: 'lib-tab', 'aria-pressed': id === categoryId, onclick: () => this.draft.setCategory(id),
       }, categoryIcon(emoji), label)));
     }
+    this.dates.update();
+    this.notes.update();
     this.info.update();
   }
 }

@@ -175,17 +175,7 @@ export class LocalStorageRecordStore implements RecordStore {
     }
 
     const existingIds = new Set(existing.records.map((item) => item.id));
-    const record: ArchiveRecord = {
-      id: createUniqueRecordId(existingIds),
-      categoryId: payload.categoryId,
-      title: payload.title,
-      rating: payload.rating,
-      watchedDate: payload.watchedDate,
-      createdAt: new Date().toISOString(),
-      ...(payload.posterUrl !== undefined ? { posterUrl: payload.posterUrl } : {}),
-      movie: payload.movie,
-      movieMetadata: payload.movieMetadata,
-    };
+    const record: ArchiveRecord = { ...payload, id: createUniqueRecordId(existingIds), createdAt: new Date().toISOString() };
 
     const nextRecords = [...existing.records, record];
 
@@ -209,17 +199,7 @@ export class LocalStorageRecordStore implements RecordStore {
     }
 
     const current = existing.records[index];
-    const updatedRecord: ArchiveRecord = {
-      id: current.id,
-      categoryId: payload.categoryId,
-      title: payload.title,
-      rating: payload.rating,
-      watchedDate: payload.watchedDate,
-      createdAt: current.createdAt,
-      ...(payload.posterUrl !== undefined ? { posterUrl: payload.posterUrl } : {}),
-      movie: payload.movie,
-      movieMetadata: payload.movieMetadata,
-    };
+    const updatedRecord: ArchiveRecord = { ...payload, id: current.id, createdAt: current.createdAt };
 
     const nextRecords = [...existing.records];
     nextRecords[index] = updatedRecord;

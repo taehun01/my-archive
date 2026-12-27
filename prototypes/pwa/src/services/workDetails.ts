@@ -13,18 +13,20 @@ export const ALL_METADATA_FIELDS = [
   'translators',
   'developers',
   'publishers',
+  'episodes',
+  'pages',
 ] as const;
 
 export type MetadataFieldName = typeof ALL_METADATA_FIELDS[number];
 
 export function getMetadataFieldsFor(mediaType?: MediaType): readonly MetadataFieldName[] {
   if (mediaType === 'book') {
-    return ['authors', 'publisher', 'translators', 'overview'];
+    return ['authors', 'publisher', 'translators', 'pages', 'overview'];
   }
   if (mediaType === 'game') {
     return ['genres', 'developers', 'publishers', 'overview'];
   }
-  return ['genres', 'runtime', 'overview', 'directors', 'cast'];
+  return ['genres', 'runtime', ...(mediaType === 'tv' ? ['episodes'] as const : []), 'overview', 'directors', 'cast'];
 }
 
 export function getDetailEndpoint(reference: MovieReference): string | null {
@@ -67,6 +69,7 @@ export function getWorkFacts(metadata?: Partial<MovieMetadata>, mediaType?: Medi
       ['저자', metadata?.authors?.join(', ')],
       ['출판사', metadata?.publisher],
       ['번역', metadata?.translators?.join(', ')],
+      ['쪽수', metadata?.pages ? metadata.pages + '쪽' : ''],
     ];
   }
   if (mediaType === 'game') {
@@ -79,6 +82,7 @@ export function getWorkFacts(metadata?: Partial<MovieMetadata>, mediaType?: Medi
   return [
     ['장르', metadata?.genres?.join(', ')],
     [mediaType === 'tv' ? '회당 시간' : '상영시간', metadata?.runtime ? metadata.runtime + '분' : ''],
+    ['회차', metadata?.episodes ? metadata.episodes + '화' : ''],
     ['감독', metadata?.directors?.join(', ')],
     ['주요 출연진', metadata?.cast?.join(', ')],
   ];
@@ -89,11 +93,11 @@ export function getRecordPosterUrl(record: ArchiveRecord): string | null | undef
   return record.posterUrl !== undefined ? record.posterUrl : record.movie?.posterUrl;
 }
 
-/** 저장하지 않은 작품 정보가 있고 서버에서 불러올 수 있는지. */
+/** 저장하지 않은 작품 정보가 있고 서버에서 불러올 수 있는지. 회차만 없는 예전 기록은 다시 불러오지 않는다. */
 export function hasMissingDetails({ movie, movieMetadata }: ArchiveRecord): boolean {
   return movie !== undefined
     && getDetailEndpoint(movie) !== null
-    && getMetadataFieldsFor(movie.mediaType).some((field) => movieMetadata?.[field] === undefined);
+    && getMetadataFieldsFor(movie.mediaType).some((field) => field !== 'episodes' && movieMetadata?.[field] === undefined);
 }
 
 const cache = new Map<string, Promise<MovieDetails>>();
