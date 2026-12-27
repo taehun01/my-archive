@@ -1,2 +1,4 @@
 # cmd.exe misreads batch files that use LF line endings.
 *.cmd text eol=crlf
+# macOS cannot run shell scripts that use CRLF line endings.
+*.command text eol=lf

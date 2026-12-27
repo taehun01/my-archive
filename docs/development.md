@@ -23,9 +23,9 @@ ACCESS_KEY=기기를_연결할_때_넣는_개인_열쇠(20자 이상)
 
 ## 서버
 
-- 화면 파일, API, DB(D1)를 Cloudflare Workers 한 곳에 둔다. 개발 서버와 `npm.cmd run preview`도 같은 `server/worker.ts`를 실행한다.
+- 화면 파일, API, DB(D1)를 Cloudflare Workers 한 곳에 둔다. 개발 서버와 `npm run preview`도 같은 `server/worker.ts`를 실행한다.
 - 도구는 `wrangler`가 아니라 `cf`다. 설정은 `cloudflare.config.ts`에 있고, 배포할 때 `.env.local`에서 선언한 세 값만 서버의 비밀 값으로 올린다.
-- 개발 서버의 DB는 `.cloudflare/state`에 있고 배포한 DB와 따로다. 처음에는 `npx.cmd cf d1 migrations apply <DB id> --local`로 표를 만든다. 배포한 DB는 `--local` 없이 적용한다.
+- 개발 서버의 DB는 `.cloudflare/state`에 있고 배포한 DB와 따로다. 처음에는 `npx cf d1 migrations apply <DB id> --local`로 표를 만든다. 배포한 DB는 `--local` 없이 적용한다.
 - 모든 `/api/*`는 연결한 기기에서만 쓸 수 있다. 개발 서버(`vite dev`)에서는 작품 검색만 열려 있다.
 - `ACCESS_KEY`를 바꾸고 배포하면 모든 기기의 연결이 끊기고, 새 열쇠를 넣으면 이어진다.
 - 경로는 `/api/<movies|tv|animation|books|games>/search?q=`와 `/api/<movies|tv|games>/<id>`이다.
@@ -68,7 +68,7 @@ ACCESS_KEY=기기를_연결할_때_넣는_개인_열쇠(20자 이상)
 - 한 번 연 앱은 오프라인에서도 열린다. 기록을 보고 직접 입력해 추가·수정할 수 있고, 작품 검색과 동기화는 인터넷이 필요하다.
 - 저장해 둔 화면을 먼저 열고 새 버전은 뒤에서 받으므로, 배포한 내용은 앱을 두 번째 열 때 보인다.
 - 본 포스터는 영화·드라마·게임 400장, 책 100장까지 기기에 두고 오래된 것부터 지운다. iOS가 공간이 부족해 지우면 다시 받는다.
-- 개발 서버에서는 서비스 워커를 쓰지 않는다. `npm.cmd run build` 뒤 `npm.cmd run preview`로 확인한다.
+- 개발 서버에서는 서비스 워커를 쓰지 않는다. `npm run build` 뒤 `npm run preview`로 확인한다.
 - 포스터는 보여 줄 때만 더 큰 주소를 쓰고, 저장하는 주소는 그대로 둔다.
 
 ## 아이폰에서 열기

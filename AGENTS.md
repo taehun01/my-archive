@@ -17,9 +17,11 @@
 
 ## 명령 (`prototypes/pwa/`에서 실행)
 
-- 타입 검사와 빌드: `npm.cmd run build` (화면과 `server/` 모두)
-- 배포: `npm.cmd run deploy`. 앱을 고치고 확인했으면 묻지 않고 배포한다.
-- 개발 서버: 저장소 루트의 `start-dev.cmd` (http://localhost:5183/)
+Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
+
+- 타입 검사와 빌드: `npm run build` (화면과 `server/` 모두)
+- 배포: `npm run deploy`. 앱을 고치고 확인했으면 묻지 않고 배포한다.
+- 개발 서버: 저장소 루트의 `start-dev.cmd`(Windows), `start-dev.command`(맥) (http://localhost:5183/)
 - 자동 테스트는 없다.
 
 ## 코드 지도 (`prototypes/pwa/`)
