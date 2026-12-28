@@ -36,7 +36,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 - 열기: Xcode로 `Archive.xcodeproj`. 파일을 폴더에 넣으면 프로젝트에 저절로 들어간다.
 - 빌드: `xcodebuild -project Archive.xcodeproj -scheme Archive -destination 'generic/platform=iOS Simulator' build`
 - 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 작성, 동기화)
-- 실행할 때 `-samples`를 붙이면 저장하지 않는 예시 기록으로 연다(디버그 빌드).
+- `Archive 예시` 스킴으로 실행하거나 `-samples`를 붙이면 저장하지 않는 예시 기록으로 연다(디버그 빌드).
 
 | 고칠 내용 | 파일 |
 | --- | --- |
