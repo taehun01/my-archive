@@ -32,8 +32,15 @@ struct HomeView: View {
             .background(Color.room)
             .scrollEdgeEffectStyle(.soft, for: .top)
             .navigationTitle("내 서재")
-            .navigationSubtitle(archive.records.isEmpty ? "아직 비어 있는 서재예요" : "작품 \(archive.records.uniqueWorks().count.formatted())개를 꽂아 두었어요")
+            .navigationSubtitle(subtitle)
             .toolbar {
+                if !archive.records.isEmpty {
+                    // 번지는 빛 위에서도 읽히게 기본 부제보다 밝게 그린다.
+                    ToolbarItem(placement: .largeSubtitle) {
+                        Text(subtitle).font(.subheadline).foregroundStyle(Color.inkOnGlow)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button("서재에서 찾기", systemImage: "magnifyingglass") { path.append(.wall(categoryId: nil, isSearching: true)) }
                     Button("설정", systemImage: "gearshape") { isSettingsOpen = true }
@@ -54,6 +61,10 @@ struct HomeView: View {
         }
         .sheet(item: $draft) { EntrySheet(draft: $0) }
         .sheet(isPresented: $isSettingsOpen) { SettingsView() }
+    }
+
+    private var subtitle: String {
+        archive.records.isEmpty ? "아직 비어 있는 서재예요" : "작품 \(archive.records.uniqueWorks().count.formatted())개를 꽂아 두었어요"
     }
 
     private func add(_ categoryId: String? = nil) {

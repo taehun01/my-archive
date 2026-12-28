@@ -7,9 +7,16 @@ struct Coverflow<Card: View>: View {
     /// 가운데 작품의 id.
     @Binding var current: String?
     let cardWidth: CGFloat
+    /// 넘긴 자리를 알려 줄 곳.
+    let flip: Flip
+    /// 바뀔 때마다 포스터를 아래에서 새로 펼친다.
+    var deal = 0
     @ViewBuilder let card: (ArchiveRecord) -> Card
     /// 설정에서 고른 '반듯이'.
     @AppStorage("isHeroFlat") private var isFlat = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
+    @State private var isDealt = true
 
     var body: some View {
         let center = records.firstIndex { $0.id == current } ?? 0
@@ -38,20 +45,62 @@ struct Coverflow<Card: View>: View {
                                     .scaleEffect(1 - abs(near) * look.shrink)
                                     .offset(x: offset * look.tuck * proxy.size.width)
                             }
+                            .offset(y: isDealt ? 0 : 40)
+                            .opacity(isDealt ? 1 : 0)
+                            .animation(isDealt ? .spring(duration: 0.55, bounce: 0.25).delay(Double(min(3, abs(index - center))) * 0.05) : nil, value: isDealt)
                             .zIndex(-Double(abs(index - center)))
                     }
                 }
                 .scrollTargetLayout()
+                .padding(.horizontal, max(0, middle - cardWidth / 2))
             }
-            .contentMargins(.horizontal, max(0, middle - cardWidth / 2), for: .scrollContent)
-            .scrollTargetBehavior(.viewAligned)
+            .scrollTargetBehavior(CardSnap(width: cardWidth))
             .scrollPosition(id: $current, anchor: .center)
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
             .coordinateSpace(.named("flow"))
+            // 넘기던 관성이 새로 펼친 작품을 밀어내지 않게 처음부터 다시 만든다.
+            .id(deal)
+            .onScrollGeometryChange(for: Double.self) { [cardWidth] geometry in
+                geometry.contentOffset.x / cardWidth
+            } action: { _, offset in
+                flip.offset = offset
+            }
         }
         .frame(height: cardWidth * 1.5)
         .sensoryFeedback(.selection, trigger: current)
+        .task(id: current) {
+            // 빠르게 넘겨도 빈 자리가 보이지 않게 가까운 포스터부터 미리 받는다.
+            for step in 1...6 {
+                for index in [center + step, center - step] where records.indices.contains(index) {
+                    guard !Task.isCancelled else { return }
+                    if let url = records[index].poster.value {
+                        _ = await PosterStore.shared.image(url, pixelWidth: cardWidth * displayScale)
+                    }
+                }
+            }
+        }
+        .onChange(of: deal) {
+            guard !reduceMotion else { return }
+            isDealt = false
+            Task {
+                try? await Task.sleep(for: .milliseconds(30))
+                isDealt = true
+            }
+        }
+    }
+}
+
+/// 가까운 포스터가 늘 가운데에 멈춘다. viewAligned는 움직이는 중에 목록이 바뀌면 어긋난 채 멈춘다.
+private nonisolated struct CardSnap: ScrollTargetBehavior {
+    let width: CGFloat
+
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        // id로 옮길 때는 화면이 아니라 카드의 자리와 anchor가 들어온다.
+        let anchor = target.anchor?.x ?? 0
+        let offset = target.rect.minX + anchor * (target.rect.width - context.containerSize.width)
+        target.rect = CGRect(origin: CGPoint(x: (offset / width).rounded() * width, y: 0), size: context.containerSize)
+        target.anchor = nil
     }
 }
 

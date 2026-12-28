@@ -14,6 +14,8 @@ struct DetailView: View {
     @State private var draft: RecordDraft?
     @State private var removing: ArchiveRecord?
     @State private var isRemoveFailed = false
+    @State private var flip = Flip()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(id: String, context: [String], origin: Route.Origin, namespace: Namespace.ID) {
         self.origin = origin
@@ -27,23 +29,31 @@ struct DetailView: View {
         let record = current.flatMap { archive.find($0) }
         ScrollView {
             VStack(spacing: 0) {
-                Coverflow(records: records, current: $current, cardWidth: 256) { RecordPoster(record: $0, width: 256, radius: 9) }
+                Coverflow(records: records, current: $current, cardWidth: 256, flip: flip) { RecordPoster(record: $0, width: 256, radius: 9) }
                     .padding(.top, 12)
                     .padding(.bottom, 30)
                 if let record {
                     let same = archive.sameWork(as: record)
-                    summary(record, same)
-                    VStack(alignment: .leading, spacing: 28) {
-                        RecordEntries(records: same, opened: record.id, onEdit: { draft = RecordDraft(editing: $0) }, onRemove: { removing = $0 })
-                        WorkInfoView(record: record)
+                    VStack(spacing: 28) {
+                        summary(record, same)
+                        VStack(alignment: .leading, spacing: 28) {
+                            RecordEntries(records: same, opened: record.id, onEdit: { draft = RecordDraft(editing: $0) }, onRemove: { removing = $0 })
+                            WorkInfoView(record: record)
+                        }
+                        .id(record.id)
                     }
-                    .id(record.id)
-                    .padding(.top, 28)
+                    // 넘길 때마다 새 작품의 설명이 아래에서 스며든다.
+                    .keyframeAnimator(initialValue: 1.0, trigger: record.id) { [reduceMotion] content, shown in
+                        content.opacity(shown).offset(y: reduceMotion ? 0 : (1 - shown) * 8)
+                    } keyframes: { _ in
+                        MoveKeyframe(0)
+                        CubicKeyframe(1, duration: 0.26)
+                    }
                 }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 40)
-            .background(alignment: .top) { PosterGlow(record: record).padding(.horizontal, -24) }
+            .background(alignment: .top) { PosterGlow(records: records, current: current, flip: flip).padding(.horizontal, -24) }
         }
         .background(Color.room)
         .scrollEdgeEffectStyle(.soft, for: .top)
@@ -67,7 +77,7 @@ struct DetailView: View {
         return VStack(spacing: 8) {
             Text([archive.category(record.categoryId).label, record.movie?.releaseYear].compactMap(\.self).joined(separator: " · "))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.inkOnGlow)
             Text(record.title).font(.title.bold())
             HStack(spacing: 10) {
                 Stars(rating: rating, size: 22)
@@ -75,7 +85,7 @@ struct DetailView: View {
             }
             Text(isMany ? manyText(same) : singleText(record))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.inkOnGlow)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
@@ -94,7 +104,7 @@ struct DetailView: View {
     private func toolbar(_ record: ArchiveRecord?, _ records: [ArchiveRecord]) -> some ToolbarContent {
         ToolbarItem(placement: .principal) {
             if records.count > 1, let index = records.firstIndex(where: { $0.id == current }) {
-                Text("\(index + 1) / \(records.count)").font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                Text("\(index + 1) / \(records.count)").font(.subheadline).monospacedDigit().foregroundStyle(Color.inkOnGlow)
             }
         }
         ToolbarItemGroup(placement: .topBarTrailing) {

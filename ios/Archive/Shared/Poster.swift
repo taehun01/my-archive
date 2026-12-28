@@ -10,6 +10,7 @@ struct Poster: View {
     let width: CGFloat
     var radius: CGFloat = 6
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var loaded: (url: String, image: UIImage?)?
 
     var body: some View {
@@ -18,22 +19,37 @@ struct Poster: View {
             .aspectRatio(2 / 3, contentMode: .fit)
             .overlay {
                 if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    Image(uiImage: image).resizable().scaledToFill().transition(.opacity)
                 } else if url == nil || loaded?.url == url {
                     Cover(title: title, category: category)
+                } else if let preview = url.flatMap({ PosterStore.shared.preview($0) }) {
+                    Image(uiImage: preview).resizable().scaledToFill()
                 } else {
-                    Color(white: 0.2)
+                    // 받는 동안 은은하게 밝아졌다 어두워진다.
+                    Color(white: 0.2).phaseAnimator([0, 0.09]) { $0.overlay(.white.opacity($1)) } animation: { _ in
+                        reduceMotion ? nil : .easeInOut(duration: 1.4)
+                    }
                 }
             }
             .clipShape(.rect(cornerRadius: radius))
             .task(id: url) {
                 guard let url, image == nil else { return }
+                let isBlank = PosterStore.shared.preview(url) == nil
                 let image = await PosterStore.shared.image(url, pixelWidth: width * displayScale)
                 if !Task.isCancelled {
-                    loaded = (url, image)
+                    withAnimation(isBlank ? .easeOut(duration: 0.3) : nil) { loaded = (url, image) }
                 }
             }
             .accessibilityHidden(true)
+    }
+}
+
+/// 포스터를 누르면 살짝 눌렸다가 튕겨 돌아온다.
+struct PosterButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(.spring(duration: 0.4, bounce: 0.35), value: configuration.isPressed)
     }
 }
 

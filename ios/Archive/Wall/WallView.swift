@@ -34,7 +34,7 @@ struct WallView: View {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: isLarge ? 150 : 100), spacing: isLarge ? 18 : 12, alignment: .top)], spacing: isLarge ? 26 : 16) {
                             ForEach(group.records) { record in
                                 Button { onOpen(.detail(id: record.id, context: ids, origin: .wall)) } label: { item(record) }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(PosterButtonStyle())
                             }
                         }
                     }

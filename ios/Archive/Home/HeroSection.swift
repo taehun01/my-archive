@@ -9,6 +9,8 @@ struct HeroSection: View {
     @State private var current: String?
     /// 무작위로 꺼낸 작품. 비어 있으면 새로 꽂은 작품을 보여 준다.
     @State private var shuffled: [String] = []
+    @State private var deal = 0
+    @State private var flip = Flip()
 
     private static let count = 12
 
@@ -23,18 +25,19 @@ struct HeroSection: View {
                     Text("새로 꽂은 작품")
                 } else {
                     Button("새로 꽂은 작품", systemImage: "chevron.left") {
-                        withAnimation { show([], newest.first?.id) }
+                        show([], newest.first?.id)
+                        deal += 1
                     }
                 }
                 Spacer()
                 if archive.records.count > 3 {
-                    Button("아무거나 꺼내기", systemImage: "shuffle") { withAnimation { shuffle() } }
+                    Button("아무거나 꺼내기", systemImage: "shuffle") { shuffle() }
                 }
             }
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 20)
 
-            Coverflow(records: records, current: $current, cardWidth: 226) { record in
+            Coverflow(records: records, current: $current, cardWidth: 226, flip: flip, deal: deal) { record in
                 Button { onOpen(.detail(id: record.id, context: records.map(\.id), origin: .hero)) } label: {
                     RecordPoster(record: record, width: 226, radius: 9)
                 }
@@ -49,7 +52,7 @@ struct HeroSection: View {
                     HStack(spacing: 10) {
                         Stars(rating: archive.sameWork(as: shown).averageRating)
                         if let date = shown.watchedDate {
-                            Text(CalendarDate.formatAgo(date)).font(.subheadline).foregroundStyle(.secondary)
+                            Text(CalendarDate.formatAgo(date)).font(.subheadline).foregroundStyle(Color.inkOnGlow)
                         }
                     }
                 }
@@ -57,10 +60,10 @@ struct HeroSection: View {
                 .padding(.top, 8)
             }
         }
-        .background(alignment: .top) { PosterGlow(record: shown) }
+        .background(alignment: .top) { PosterGlow(records: records, current: shown?.id, flip: flip) }
         .onChange(of: newest.first?.id, initial: true) { old, new in
-            // 새로 꽂은 작품을 바로 보여 준다.
-            if old == new { current = new } else { withAnimation { show([], new) } }
+            // 새로 꽂은 작품을 바로 보여 준다. 다른 화면에서 돌아올 때도 불리므로 보던 작품은 그대로 둔다.
+            if old != new { withAnimation { show([], new) } } else if current == nil { current = new }
         }
     }
 
@@ -72,6 +75,7 @@ struct HeroSection: View {
         let picked = Array(archive.records.sorted(by: .recent).uniqueWorks().shuffled().prefix(Self.count)).map(\.id)
         // 양옆에도 작품이 보이도록 가운데에서 시작한다.
         show(picked, picked[picked.count / 2])
+        deal += 1
     }
 
     private func show(_ ids: [String], _ id: String?) {

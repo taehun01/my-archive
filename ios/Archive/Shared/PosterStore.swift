@@ -6,15 +6,23 @@ import UIKit
 final class PosterStore {
     static let shared = PosterStore()
     private let memory = NSCache<NSString, UIImage>()
+    /// 크기와 상관없이 마지막으로 받은 이미지.
+    private let previews = NSCache<NSString, UIImage>()
     private var loads: [String: Task<UIImage?, Never>] = [:]
 
     private init() {
         memory.totalCostLimit = 150_000_000
+        previews.countLimit = 200
         Task { await Self.trim() }
     }
 
     func cached(_ url: String, pixelWidth: CGFloat) -> UIImage? {
         memory.object(forKey: Self.key(url, pixelWidth) as NSString)
+    }
+
+    /// 맞는 크기를 받는 동안 대신 보여 줄 다른 크기의 이미지.
+    func preview(_ url: String) -> UIImage? {
+        previews.object(forKey: url as NSString)
     }
 
     /// 받지 못하면 nil. 다음에 보일 때 다시 시도한다.
@@ -28,6 +36,7 @@ final class PosterStore {
         loads[key] = nil
         if let image {
             memory.setObject(image, forKey: key as NSString, cost: Int(image.size.width * image.size.height * 4))
+            previews.setObject(image, forKey: url as NSString)
         }
         return image
     }

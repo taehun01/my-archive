@@ -126,7 +126,7 @@ struct WorkSearchView: View {
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PosterButtonStyle())
     }
 
     /// 입력을 멈추면 찾는다. 글자나 카테고리가 바뀌면 앞의 요청은 취소된다.

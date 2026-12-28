@@ -22,7 +22,7 @@ struct ShelfView: View {
                 HStack(spacing: 8) {
                     Image(systemName: category.symbol).foregroundStyle(.secondary)
                     Text(category.label).font(.title3.bold())
-                    Text(records.count.formatted()).foregroundStyle(.secondary).monospacedDigit()
+                    Text(records.count.formatted()).foregroundStyle(Color.inkOnGlow).monospacedDigit()
                     Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary)
                 }
                 .frame(minHeight: 44)
@@ -82,7 +82,8 @@ struct ShelfView: View {
                     .scaleEffect(y: -1)
                     .frame(height: Self.foot - 1, alignment: .top)
                     .clipped()
-                    .opacity(0.28)
+                    // 유리에 닿는 발에서 가장 또렷하고 앞으로 올수록 옅어진다.
+                    .mask { LinearGradient(colors: [.black.opacity(0.4), .black.opacity(0.14)], startPoint: .top, endPoint: .bottom) }
                     .offset(y: Self.foot)
                     .allowsHitTesting(false)
             }
@@ -123,6 +124,6 @@ private struct BookButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .offset(y: configuration.isPressed ? -7 : 0)
-            .animation(.spring(duration: 0.3, bounce: 0.3), value: configuration.isPressed)
+            .animation(.spring(duration: 0.4, bounce: 0.35), value: configuration.isPressed)
     }
 }
