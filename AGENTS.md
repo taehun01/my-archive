@@ -35,7 +35,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 
 - 열기: Xcode로 `Archive.xcodeproj`. 파일을 폴더에 넣으면 프로젝트에 저절로 들어간다.
 - 빌드: `xcodebuild -project Archive.xcodeproj -scheme Archive -destination 'generic/platform=iOS Simulator' build`
-- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 상세에서 삭제한 뒤 옮길 자리, 작성, 서버의 기록 받기, 기록 파일)
+- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 상세에서 삭제한 뒤 옮길 자리, 작성, 서버의 기록 받기, 기록 파일, 작품 정보 채우기)
 - `Archive 예시` 스킴으로 실행하거나 `-samples`를 붙이면 저장하지 않는 예시 기록(`SampleRecords`)으로 연다(디버그 빌드).
 
 | 고칠 내용 | 파일 |
@@ -55,6 +55,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 기록 창구, 기기 저장(SQLite) | 같은 곳의 `Archive`, `Database` |
 | 서버 요청, 서버의 기록 받기, 작성 중인 기록 | 같은 곳의 `Server`, `ServerRecords`, `RecordDraft` |
 | 기록 파일의 형식, 내보내기와 불러오기 | 같은 곳의 `Backup` |
+| 빠진 작품 정보를 미리 받아 기록에 저장 | 같은 곳의 `WorkDetails` |
 
 - 화면 없이 되는 일은 `ArchiveCore`에 두고 시험을 붙인다. `ArchiveCore`는 SwiftUI를 쓰지 않는다.
 - 메뉴, 시트, 버튼은 iOS 기본 모습을 쓴다. 서재의 분위기(큰 포스터, 선반, 번지는 빛)만 직접 그린다.

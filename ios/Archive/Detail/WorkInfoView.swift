@@ -1,9 +1,10 @@
 import ArchiveCore
 import SwiftUI
 
-/// 상세 화면의 작품 정보. 저장하지 않은 항목은 서버에서 불러와 채운다.
+/// 상세 화면의 작품 정보. 저장하지 않은 항목은 서버에서 불러와 채우고 기록에 저장한다.
 struct WorkInfoView: View {
     let record: ArchiveRecord
+    @Environment(Archive.self) private var archive
     @Environment(Server.self) private var server
     @State private var loaded: WorkMetadata?
     @State private var isFailed = false
@@ -42,7 +43,10 @@ struct WorkInfoView: View {
         do {
             // 빠르게 넘기는 작품은 불러오지 않는다.
             try await Task.sleep(for: .milliseconds(250))
-            loaded = try await server.details(of: movie)?.metadata
+            guard let work = try await server.details(of: movie) else { return }
+            loaded = work.metadata
+            // 저장하지 못해도 화면에는 보여 준다. 다음에 다시 불러온다.
+            try? archive.fill(from: [work])
         } catch {
             isFailed = !Task.isCancelled
         }

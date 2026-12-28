@@ -67,7 +67,11 @@ extension Archive {
                 continue
             }
             // JSON은 같은 내용이라도 항목의 순서가 다를 수 있어 풀어서 견준다. 읽지 못하는 내용으로는 덮지 않는다.
-            if current != item.data, let record = Self.decode(item.data, key: item.key), record != Self.decode(current, key: item.key) {
+            guard current != item.data, let record = Self.decode(item.data, key: item.key) else { continue }
+            // 내보낸 뒤에 앱이 채운 작품 정보만 다르면 같은 기록으로 본다.
+            let known = Self.decode(current, key: item.key)
+            let isSameWork = known?.movie?.detailPath == record.movie?.detailPath
+            if (isSameWork ? record.filled(from: known?.movieMetadata, posterUrl: known?.movie?.posterUrl) : record) != known {
                 changed[item.key] = item.data
             }
         }

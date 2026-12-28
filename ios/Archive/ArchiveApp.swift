@@ -11,7 +11,7 @@ struct ArchiveApp: App {
             Group {
                 switch services {
                 case .success(let services):
-                    RootView()
+                    RootView(details: services.details)
                         .environment(services.archive)
                         .environment(services.server)
                         .environment(services.serverRecords)
@@ -31,11 +31,13 @@ private struct Services {
     let archive: Archive
     let server: Server
     let serverRecords: ServerRecords
+    let details: WorkDetails
 
     init() throws {
         archive = try Self.openArchive()
         server = Server(baseURL: URL(string: "https://my-archive.taehun01.workers.dev")!, tokens: KeychainTokenStore())
         serverRecords = ServerRecords(archive: archive, server: server)
+        details = WorkDetails(archive: archive, server: server)
     }
 
     private static func openArchive() throws -> Archive {
@@ -50,8 +52,10 @@ private struct Services {
     }
 }
 
-/// 서버의 기록을 받다가 끊겼으면 앱을 열거나 돌아올 때, 인터넷이 이어질 때 다시 받는다.
+/// 앱을 열거나 돌아올 때, 인터넷이 이어질 때 받다가 끊긴 서버의 기록과 빠진 작품 정보를 받는다.
 private struct RootView: View {
+    let details: WorkDetails
+    @Environment(Server.self) private var server
     @Environment(ServerRecords.self) private var serverRecords
     @Environment(\.scenePhase) private var scenePhase
 
@@ -59,7 +63,7 @@ private struct RootView: View {
         HomeView()
             .onChange(of: scenePhase, initial: true) {
                 if scenePhase == .active {
-                    Task { await serverRecords.resume() }
+                    Task { await catchUp() }
                 }
             }
             .task {
@@ -67,10 +71,18 @@ private struct RootView: View {
                 for await path in NWPathMonitor() {
                     let isOnline = path.status == .satisfied
                     if isOnline, !wasOnline {
-                        await serverRecords.resume()
+                        await catchUp()
                     }
                     wasOnline = isOnline
                 }
             }
+            // 설정에서 기록을 다 받았거나 서버에 연결하면 이어서 채운다.
+            .onChange(of: serverRecords.receivedCount) { Task { await details.fillMissing() } }
+            .onChange(of: server.isConnected) { Task { await details.fillMissing() } }
+    }
+
+    private func catchUp() async {
+        await serverRecords.resume()
+        await details.fillMissing()
     }
 }

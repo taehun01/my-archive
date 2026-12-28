@@ -126,7 +126,7 @@ public final class Archive {
         receivedCount = try database.meta(Self.receivedKey)
     }
 
-    private static func encode(_ record: ArchiveRecord) throws -> String {
+    static func encode(_ record: ArchiveRecord) throws -> String {
         String(decoding: try JSONEncoder().encode(record), as: UTF8.self)
     }
 
