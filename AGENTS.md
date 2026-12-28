@@ -36,7 +36,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 - 열기: Xcode로 `Archive.xcodeproj`. 파일을 폴더에 넣으면 프로젝트에 저절로 들어간다.
 - 빌드: `xcodebuild -project Archive.xcodeproj -scheme Archive -destination 'generic/platform=iOS Simulator' build`
 - 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 상세에서 삭제한 뒤 옮길 자리, 작성, 동기화)
-- `Archive 예시` 스킴으로 실행하거나 `-samples`를 붙이면 저장하지 않는 예시 기록으로 연다(디버그 빌드).
+- `Archive 예시` 스킴으로 실행하거나 `-samples`를 붙이면 저장하지 않는 예시 기록(`SampleRecords`)으로 연다(디버그 빌드).
 
 | 고칠 내용 | 파일 |
 | --- | --- |
@@ -44,7 +44,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 홈의 큰 포스터와 선반 | `Archive/Home/` (화면 연결 `HomeView`) |
 | 진열장(찾기, 정렬, 크기) | `Archive/Wall/` |
 | 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 삭제 확인 `RemoveRecord`) |
-| 추가·수정 | `Archive/Entry/` (작품 고르기 `WorkSearchView`, 별점·날짜·더 적기 `EntryForm`) |
+| 추가·수정 | `Archive/Entry/` (시트와 저장 `EntrySheet`, 작품 고르기 `WorkSearchView`, 별점·날짜·더 적기 `EntryForm`) |
 | 설정, 기기 연결 | `Archive/Settings/` |
 | 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리), 길게 누르기 메뉴 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`), `PosterMenu` |
 | 화면 이동, 별점, 카테고리 아이콘·색, 연결 증표, 함께 쓰는 설정 이름 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `KeychainTokenStore`, `SettingKey` |
@@ -67,7 +67,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 오프라인 실행과 포스터 캐시(서비스 워커) | `public/sw.js` |
 | 화면 연결 | `app.ts` (포스터가 이어지는 움직임 `posterFlight.ts`) |
 | 홈의 큰 포스터와 선반 | `home.ts` (넘기는 포스터 `coverflow.ts`) |
-| 진열장(전체·카테고리, 찾기, 정렬, 크기) | `wall.ts`  |
+| 진열장(전체·카테고리, 찾기, 정렬, 크기) | `wall.ts` |
 | 상세, 삭제 | `detail.ts` (시즌·재감상 목록과 적은 내용 `recordEntries.ts`) |
 | 추가·수정 | `form/entryForm.ts` (표지 고르기 `coverSearch.ts`, 별점·카테고리 `entryDetails.ts`, 날짜·상태·엔딩 `dateFields.ts`, 더 적기 `noteFields.ts`) |
 | 포스터 없는 작품의 표지 | `cover.ts` |
@@ -125,7 +125,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 - 화면끼리는 직접 부르지 않고 `app.ts`에서 콜백으로 잇는다. 화면 요소는 `shared/dom.ts`의 `h`로 만든다.
 - 서재의 클래스 이름은 `lib-`로 시작하고, 색·글꼴·모서리·그림자는 `tokens.css`의 변수로만 쓴다.
 - 같은 코드를 다시 쓰기 전에 `src/shared/`, `src/services/`, `server/shared.ts`를 확인한다.
-- 바탕색 `--bg`는 `index.html`과 `public/manifest.webmanifest`에도 같은 값으로 적는다.
+- 바탕색 `--bg`는 `index.html`, `public/manifest.webmanifest`와 아이폰 앱의 `CategoryStyle`(`Color.room`)에도 같은 값으로 적는다.
 - 번지는 빛의 밝기(`--glow-light`)를 올리면 흰 포스터에서 글자 대비를 다시 잰다.
 - 서재에는 View Transitions를 쓰지 않는다. WebKit에서 페이지가 꺼진다.
 - 아이폰에서 끊기지 않게, 넓은 면이나 여러 개에 CSS `filter`, `backdrop-filter`, `box-reflect`를 쓰지 않는다. 이징에 여러 점을 넣은 `linear()`를 쓰면 GPU로 움직이지 못하므로 `cubic-bezier`를 쓴다. 움직임은 `transform`과 `opacity`로만 만들고, 화면 밖에서도 도는 무한 애니메이션을 두지 않는다. 스크롤을 따라가는 움직임은 JS가 아니라 CSS `scroll-timeline`으로 만든다. 화면 전체의 `opacity`는 바꾸지 않고, 포스터가 날아가는 동안의 무거운 일은 `posterFlight.ts`의 `whenLanded` 뒤로 미룬다. 기록이 바뀌어도 `Archive`가 그대로인 기록의 객체를 지키므로, 객체가 바뀐 작품의 화면만 다시 만든다.
