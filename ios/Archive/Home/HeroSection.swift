@@ -15,9 +15,9 @@ struct HeroSection: View {
     private static let count = 12
 
     var body: some View {
-        let newest = newest
+        let newest = archive.records.newestWorks(Self.count)
         let picked = shuffled.compactMap { archive.find($0) }
-        let records = picked.isEmpty ? Self.placeInCenter(newest) : picked
+        let records = picked.isEmpty ? newest.placedAroundFirst() : picked
         let shown = records.first { $0.id == current } ?? records.first
         VStack(spacing: 16) {
             HStack {
@@ -67,12 +67,8 @@ struct HeroSection: View {
         }
     }
 
-    private var newest: [ArchiveRecord] {
-        Array(archive.records.sorted { $0.createdAt > $1.createdAt }.uniqueWorks().prefix(Self.count))
-    }
-
     private func shuffle() {
-        let picked = Array(archive.records.sorted(by: .recent).uniqueWorks().shuffled().prefix(Self.count)).map(\.id)
+        let picked = archive.records.randomWorks(Self.count).map(\.id)
         // 양옆에도 작품이 보이도록 가운데에서 시작한다.
         show(picked, picked[picked.count / 2])
         deal += 1
@@ -81,13 +77,5 @@ struct HeroSection: View {
     private func show(_ ids: [String], _ id: String?) {
         shuffled = ids
         current = id
-    }
-
-    /// 첫 작품을 가운데 두고 나머지를 오른쪽, 왼쪽 차례로 놓아 양옆이 비지 않게 한다.
-    private static func placeInCenter(_ records: [ArchiveRecord]) -> [ArchiveRecord] {
-        let indexed = records.enumerated().dropFirst()
-        let left = indexed.filter { $0.offset % 2 == 0 }.map(\.element).reversed()
-        let right = indexed.filter { $0.offset % 2 == 1 }.map(\.element)
-        return left + records.prefix(1) + right
     }
 }

@@ -13,7 +13,7 @@ struct Coverflow<Card: View>: View {
     var deal = 0
     @ViewBuilder let card: (ArchiveRecord) -> Card
     /// 설정에서 고른 '반듯이'.
-    @AppStorage("isHeroFlat") private var isFlat = false
+    @AppStorage(SettingKey.isHeroFlat) private var isFlat = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
     @State private var isDealt = true

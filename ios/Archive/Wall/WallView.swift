@@ -14,18 +14,17 @@ struct WallView: View {
     @AppStorage("isWallLarge") private var isLarge = false
 
     var body: some View {
-        let inCategory = archive.records.filter { categoryId == nil || $0.categoryId == categoryId }
-        let key = query.searchKey
-        let records = inCategory.filter { key.isEmpty || ($0.title + ($0.notes?.season ?? "")).searchKey.contains(key) }.sorted(by: sort)
+        let inCategory = archive.records.inCategory(categoryId)
+        let records = inCategory.matching(query).sorted(by: sort)
         let ids = records.map(\.id)
         ScrollView {
             LazyVStack(spacing: 34) {
                 // 평점순은 점수마다 묶어 한 단으로 보여 준다.
-                ForEach(groups(records), id: \.rating) { group in
+                ForEach(records.wallGroups(by: sort), id: \.rating) { group in
                     VStack(spacing: 14) {
-                        if sort == .rating {
+                        if let rating = group.rating {
                             HStack {
-                                Stars(rating: group.rating, size: 17)
+                                Stars(rating: rating, size: 17)
                                 Spacer()
                                 Text("\(group.records.count)개").font(.subheadline).foregroundStyle(.secondary)
                             }
@@ -111,11 +110,6 @@ struct WallView: View {
         } else {
             ContentUnavailableView("‘\(query)’ 작품은 서재에 없어요", systemImage: "magnifyingglass")
         }
-    }
-
-    private func groups(_ records: [ArchiveRecord]) -> [(rating: Double, records: [ArchiveRecord])] {
-        guard sort == .rating else { return records.isEmpty ? [] : [(-1, records)] }
-        return Dictionary(grouping: records, by: \.rating).sorted { $0.key > $1.key }.map { ($0.key, $0.value) }
     }
 
     private func count(_ records: [ArchiveRecord]) -> String {

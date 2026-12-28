@@ -4,7 +4,7 @@ import SwiftUI
 /// 설정: 큰 포스터 보기, 기기 연결, 앱 정보.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("isHeroFlat") private var isHeroFlat = false
+    @AppStorage(SettingKey.isHeroFlat) private var isHeroFlat = false
 
     var body: some View {
         NavigationStack {

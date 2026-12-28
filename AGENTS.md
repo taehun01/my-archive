@@ -35,7 +35,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 
 - 열기: Xcode로 `Archive.xcodeproj`. 파일을 폴더에 넣으면 프로젝트에 저절로 들어간다.
 - 빌드: `xcodebuild -project Archive.xcodeproj -scheme Archive -destination 'generic/platform=iOS Simulator' build`
-- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 작성, 동기화)
+- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 상세에서 삭제한 뒤 옮길 자리, 작성, 동기화)
 - `Archive 예시` 스킴으로 실행하거나 `-samples`를 붙이면 저장하지 않는 예시 기록으로 연다(디버그 빌드).
 
 | 고칠 내용 | 파일 |
@@ -43,13 +43,14 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 앱의 시작점, 서버 주소, 동기화하는 때 | `Archive/ArchiveApp.swift` |
 | 홈의 큰 포스터와 선반 | `Archive/Home/` (화면 연결 `HomeView`) |
 | 진열장(찾기, 정렬, 크기) | `Archive/Wall/` |
-| 상세, 삭제, 작품 정보 | `Archive/Detail/` |
+| 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 삭제 확인 `RemoveRecord`) |
 | 추가·수정 | `Archive/Entry/` (작품 고르기 `WorkSearchView`, 별점·날짜·더 적기 `EntryForm`) |
 | 설정, 기기 연결 | `Archive/Settings/` |
-| 포스터와 표지, 포스터 받기·보관, 번지는 빛, 넘기는 포스터 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`, `Coverflow` |
-| 화면 이동, 별점, 카테고리 아이콘·색, 연결 증표 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `KeychainTokenStore` |
+| 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리) | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`) |
+| 화면 이동, 별점, 카테고리 아이콘·색, 연결 증표, 함께 쓰는 설정 이름 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `KeychainTokenStore`, `SettingKey` |
 | 기록과 작품의 형식 | `ArchiveCore/Sources/ArchiveCore/`의 `ArchiveRecord`, `Work`, `Stored`, `PosterURL` |
 | 카테고리, 적는 날짜와 항목, 날짜 표시, 정렬·묶기 | 같은 곳의 `RecordCategory`, `RecordFields`, `CalendarDate`, `Works` |
+| 홈과 진열장에 놓는 순서·찾기, 상세에서 넘겨 보는 자리 | 같은 곳의 `Browsing`, `OpenedWorks` |
 | 기록 창구, 기기 저장(SQLite) | 같은 곳의 `Archive`, `Database` |
 | 서버 요청, 동기화, 작성 중인 기록 | 같은 곳의 `Server`, `Sync`, `RecordDraft` |
 

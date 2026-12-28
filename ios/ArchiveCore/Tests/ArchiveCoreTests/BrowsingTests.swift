@@ -1,0 +1,97 @@
+import Testing
+@testable import ArchiveCore
+
+@Suite struct BrowsingTests {
+    @Test func 새로_꽂은_작품은_저장한_순서다() {
+        let records = [created("a", "01", title: "가"), created("b", "03", title: "나"), created("c", "02", title: "가"), created("d", "04", title: "다")]
+        #expect(records.newestWorks(12).map(\.id) == ["d", "b", "c"])
+        #expect(records.newestWorks(2).map(\.id) == ["d", "b"])
+    }
+
+    @Test func 무작위로_꺼내도_작품이_겹치지_않는다() {
+        let records = [record("old", title: "가", date: "2025-01-01"), record("new", title: "가", date: "2026-01-01"), record("b", title: "나"), record("c", title: "다")]
+        #expect(Set(records.randomWorks(12).map(\.id)) == ["new", "b", "c"])
+        #expect(records.randomWorks(2).count == 2)
+        #expect([ArchiveRecord]().randomWorks(2).isEmpty)
+    }
+
+    @Test(arguments: [("", ""), ("a", "a"), ("ab", "ab"), ("abc", "cab"), ("abcde", "ecabd")])
+    func 첫_작품을_가운데_둔다(before: String, after: String) {
+        #expect(before.map { record(String($0)) }.placedAroundFirst().map(\.id).joined() == after)
+    }
+
+    @Test func 선반은_그_카테고리의_작품만_최근순으로_꽂는다() {
+        let records = [
+            record("a", title: "가", date: "2026-01-01"), record("b", title: "가", date: "2026-02-01"),
+            record("c", title: "나", date: "2026-03-01"), record("d", title: "다", date: "2026-04-01", category: "book"),
+        ]
+        #expect(records.shelfWorks(in: "movie").map(\.id) == ["c", "b"])
+        #expect(records.inCategory("book").map(\.id) == ["d"])
+        #expect(records.inCategory(nil).count == 4)
+    }
+
+    @Test func 제목과_시즌에서_찾는다() {
+        var season = record("b", title: "The Bear")
+        season.notes = RecordNotes(season: "시즌 2")
+        let records = [record("a", title: "어쩔 수가 없다"), season]
+        #expect(records.matching("어쩔수가").map(\.id) == ["a"])
+        #expect(records.matching("the bear").map(\.id) == ["b"])
+        #expect(records.matching("시즌2").map(\.id) == ["b"])
+        #expect(records.matching(" ").count == 2)
+        #expect(records.matching("없는 작품").isEmpty)
+    }
+
+    @Test func 평점순은_점수마다_묶는다() {
+        let records = [record("a", rating: 3), record("b", rating: 5), record("c"), record("d", rating: 3)].sorted(by: .rating)
+        let groups = records.wallGroups(by: .rating)
+        #expect(groups.map(\.rating) == [5, 3, 0])
+        #expect(groups.map { $0.records.map(\.id) } == [["b"], ["d", "a"], ["c"]])
+        #expect(records.wallGroups(by: .recent) == [WallGroup(rating: nil, records: records)])
+        #expect([ArchiveRecord]().wallGroups(by: .recent).isEmpty && [ArchiveRecord]().wallGroups(by: .rating).isEmpty)
+    }
+
+    private func created(_ id: String, _ day: String, title: String) -> ArchiveRecord {
+        ArchiveRecord(id: id, categoryId: "movie", title: title, createdAt: "2026-01-\(day)T00:00:00.000Z")
+    }
+}
+
+@MainActor
+@Suite struct OpenedWorksTests {
+    private func open(_ ids: [String], _ current: String) throws -> (Archive, OpenedWorks) {
+        let archive = try Archive(path: ":memory:")
+        for record in [record("a1", title: "가", date: "2026-01-01"), record("a2", title: "가", date: "2026-02-01"), record("b", title: "나")] {
+            try archive.save(record)
+        }
+        var opened = OpenedWorks(ids: ids, current: current)
+        opened.rememberWork(in: archive)
+        return (archive, opened)
+    }
+
+    @Test func 보던_기록을_지우면_같은_작품의_남은_기록으로_옮긴다() throws {
+        var (archive, opened) = try open(["a2", "b"], "a2")
+        try archive.remove("a2")
+        let isKept = opened.keepRecord(in: archive)
+        #expect(isKept)
+        #expect(opened.current == "a1" && opened.ids == ["a1", "b"])
+        // 남은 기록까지 지우면 보여 줄 것이 없다.
+        try archive.remove("a1")
+        let isLastKept = opened.keepRecord(in: archive)
+        #expect(!isLastKept)
+    }
+
+    @Test func 남은_기록이_이미_목록에_있으면_순서를_바꾸지_않는다() throws {
+        var (archive, opened) = try open(["a2", "b", "a1"], "a2")
+        try archive.remove("a2")
+        let isKept = opened.keepRecord(in: archive)
+        #expect(isKept)
+        #expect(opened.current == "a1" && opened.ids == ["a2", "b", "a1"])
+    }
+
+    @Test func 다른_기록을_지우면_그대로다() throws {
+        var (archive, opened) = try open(["a2", "b"], "a2")
+        try archive.remove("b")
+        let isKept = opened.keepRecord(in: archive)
+        #expect(isKept)
+        #expect(opened.current == "a2" && opened.ids == ["a2", "b"])
+    }
+}

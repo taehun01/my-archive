@@ -16,7 +16,7 @@ struct ShelfView: View {
     private static let edge: CGFloat = 9
 
     var body: some View {
-        let records = archive.records.filter { $0.categoryId == category.id }.sorted(by: .recent).uniqueWorks()
+        let records = archive.records.shelfWorks(in: category.id)
         VStack(alignment: .leading, spacing: 4) {
             Button { onOpen(.wall(categoryId: category.id)) } label: {
                 HStack(spacing: 8) {

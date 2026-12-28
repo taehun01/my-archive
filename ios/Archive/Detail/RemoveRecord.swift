@@ -1,0 +1,38 @@
+import ArchiveCore
+import SwiftUI
+
+extension View {
+    /// record가 정해지면 지울지 묻고, 그러겠다고 하면 지운다.
+    func confirmsRemoval(of record: Binding<ArchiveRecord?>) -> some View {
+        modifier(RemoveRecord(removing: record))
+    }
+}
+
+private struct RemoveRecord: ViewModifier {
+    @Binding var removing: ArchiveRecord?
+    @Environment(Archive.self) private var archive
+    @State private var isFailed = false
+
+    func body(content: Content) -> some View {
+        content
+            .confirmationDialog(title, isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { record in
+                Button("삭제", role: .destructive) { remove(record) }
+            } message: { _ in
+                Text("삭제한 기록은 되돌릴 수 없어요.")
+            }
+            .alert("기록을 지우지 못했어요", isPresented: $isFailed) {}
+    }
+
+    private var title: String {
+        guard let removing, archive.sameWork(as: removing).count > 1 else { return "이 작품을 서재에서 뺄까요?" }
+        return "\(removing.notes?.season ?? "이") 기록을 지울까요?"
+    }
+
+    private func remove(_ record: ArchiveRecord) {
+        do {
+            try archive.remove(record.id)
+        } catch {
+            isFailed = true
+        }
+    }
+}
