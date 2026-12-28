@@ -150,7 +150,7 @@ struct WorkSearchView: View {
         } catch {
             guard !Task.isCancelled else { return }
             let reason = switch error {
-            case ServerError.locked: "설정에서 이 기기를 연결하면 작품을 찾을 수 있어요."
+            case ServerError.locked: "설정에서 개인 열쇠를 넣으면 작품을 찾을 수 있어요."
             case ServerError.status(503): "작품 검색이 아직 설정되지 않았어요."
             case ServerError.status(429): "검색 요청이 많아요. 잠시 뒤에 다시 찾아 주세요."
             default: "작품을 찾지 못했어요. 연결을 확인하고 다시 시도해 주세요."

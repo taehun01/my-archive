@@ -5,8 +5,7 @@ public struct DatabaseError: Error {
     public let message: String
 }
 
-/// 기기에 두는 기록. 서버의 items 표처럼 JSON을 그대로 넣고, 아직 올리지 않은 항목과 동기화 상태를 함께 둔다.
-/// 기록과 '올릴 것' 표시를 한 번에 저장해, 도중에 앱이 꺼져도 고친 내용이 서버에서 빠지지 않는다.
+/// 기기에 두는 기록. 서버의 items 표처럼 JSON을 그대로 넣는다. 서버의 기록을 다 받기 전에는 이 기기에서 고친 항목도 적어 둔다.
 @MainActor
 final class Database {
     private nonisolated(unsafe) var handle: OpaquePointer?
@@ -17,6 +16,7 @@ final class Database {
         try run("PRAGMA journal_mode = WAL")
         // rowid가 저장한 순서다. 고쳐도 바뀌지 않는다.
         try run("CREATE TABLE IF NOT EXISTS items (key TEXT PRIMARY KEY, data TEXT NOT NULL)")
+        // 이 기기에서 고친 항목. 예전 버전이 서버에 올리지 못한 항목을 적던 표를 이어 쓴다. updated_at은 쓰지 않는다.
         try run("CREATE TABLE IF NOT EXISTS pending (key TEXT PRIMARY KEY, updated_at INTEGER NOT NULL)")
         try run("CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value INTEGER NOT NULL)")
     }
@@ -52,22 +52,21 @@ final class Database {
         }
     }
 
-    func pending() throws -> [(key: String, updatedAt: Int)] {
-        var items: [(key: String, updatedAt: Int)] = []
-        try run("SELECT key, updated_at FROM pending ORDER BY rowid") { row in
-            items.append((Self.text(row, 0), Int(sqlite3_column_int64(row, 1))))
+    /// 서버에서 받은 내용으로 덮지 않을 항목.
+    func editedKeys() throws -> Set<String> {
+        var keys: Set<String> = []
+        try run("SELECT key FROM pending") { row in
+            keys.insert(Self.text(row, 0))
         }
-        return items
+        return keys
     }
 
-    func setPending(_ key: String, _ updatedAt: Int) throws {
-        try run("INSERT INTO pending (key, updated_at) VALUES (?1, ?2) ON CONFLICT (key) DO UPDATE SET updated_at = excluded.updated_at",
-                [.text(key), .number(updatedAt)])
+    func markEdited(_ key: String) throws {
+        try run("INSERT OR IGNORE INTO pending (key, updated_at) VALUES (?1, 0)", [.text(key)])
     }
 
-    /// 보내는 동안 다시 고친 항목은 시각이 달라 남는다.
-    func clearPending(_ key: String, _ updatedAt: Int) throws {
-        try run("DELETE FROM pending WHERE key = ?1 AND updated_at = ?2", [.text(key), .number(updatedAt)])
+    func clearEdited() throws {
+        try run("DELETE FROM pending")
     }
 
     func meta(_ name: String) throws -> Int? {

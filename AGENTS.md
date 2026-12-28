@@ -7,7 +7,7 @@
 | 아이폰 앱 | `ios/` | SwiftUI, iOS 26 이상 |
 | PC에서 쓰는 웹 앱과 서버 | `prototypes/pwa/` | Vite + TypeScript, UI 프레임워크 없음, Cloudflare Workers |
 
-두 앱은 같은 서버로 기록을 맞춘다. 기록 형식이나 동기화 규칙을 바꾸면 양쪽을 함께 고친다.
+웹 앱의 기록은 서버에, 아이폰 앱의 기록은 아이폰에만 저장한다. 아이폰 앱은 서버의 기록을 한 번 받아 가고 작품 검색에만 서버를 쓴다. 받아 가는 기록의 형식이 같아야 하므로 형식을 바꾸면 양쪽을 함께 고친다.
 
 예전 화면(현재, 타임라인, 빠른 기록)과 지운 스타일은 `backup/timeline-current` 브랜치에 있다. 이 브랜치는 지우거나 고치지 않는다.
 
@@ -35,17 +35,17 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 
 - 열기: Xcode로 `Archive.xcodeproj`. 파일을 폴더에 넣으면 프로젝트에 저절로 들어간다.
 - 빌드: `xcodebuild -project Archive.xcodeproj -scheme Archive -destination 'generic/platform=iOS Simulator' build`
-- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 상세에서 삭제한 뒤 옮길 자리, 작성, 동기화)
+- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 상세에서 삭제한 뒤 옮길 자리, 작성, 서버의 기록 받기, 기록 파일)
 - `Archive 예시` 스킴으로 실행하거나 `-samples`를 붙이면 저장하지 않는 예시 기록(`SampleRecords`)으로 연다(디버그 빌드).
 
 | 고칠 내용 | 파일 |
 | --- | --- |
-| 앱의 시작점, 서버 주소, 동기화하는 때 | `Archive/ArchiveApp.swift` |
+| 앱의 시작점, 서버 주소 | `Archive/ArchiveApp.swift` |
 | 홈의 큰 포스터와 선반 | `Archive/Home/` (화면 연결 `HomeView`) |
 | 진열장(찾기, 정렬, 크기) | `Archive/Wall/` |
 | 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 삭제 확인 `RemoveRecord`) |
 | 추가·수정 | `Archive/Entry/` (시트와 저장 `EntrySheet`, 작품 고르기 `WorkSearchView`, 별점·날짜·더 적기 `EntryForm`) |
-| 설정, 기기 연결 | `Archive/Settings/` |
+| 설정 | `Archive/Settings/` (기록 파일 `BackupSection`, 서버 연결 `ServerSection`) |
 | 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리), 길게 누르기 메뉴 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`), `PosterMenu` |
 | 상세를 열고 닫을 때 포스터가 그대로 날아가는 움직임, 포스터가 놓인 자리 | `Archive/Shared/`의 `PosterFlight`, `PosterSpot` |
 | 화면 이동, 별점, 카테고리 아이콘·색, 연결 증표, 함께 쓰는 설정 이름 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `KeychainTokenStore`, `SettingKey` |
@@ -53,7 +53,8 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 카테고리, 적는 날짜와 항목, 날짜 표시, 정렬·묶기 | 같은 곳의 `RecordCategory`, `RecordFields`, `CalendarDate`, `Works` |
 | 홈과 진열장에 놓는 순서·찾기, 상세에서 넘겨 보는 자리 | 같은 곳의 `Browsing`, `OpenedWorks` |
 | 기록 창구, 기기 저장(SQLite) | 같은 곳의 `Archive`, `Database` |
-| 서버 요청, 동기화, 작성 중인 기록 | 같은 곳의 `Server`, `Sync`, `RecordDraft` |
+| 서버 요청, 서버의 기록 받기, 작성 중인 기록 | 같은 곳의 `Server`, `ServerRecords`, `RecordDraft` |
+| 기록 파일의 형식, 내보내기와 불러오기 | 같은 곳의 `Backup` |
 
 - 화면 없이 되는 일은 `ArchiveCore`에 두고 시험을 붙인다. `ArchiveCore`는 SwiftUI를 쓰지 않는다.
 - 메뉴, 시트, 버튼은 iOS 기본 모습을 쓴다. 서재의 분위기(큰 포스터, 선반, 번지는 빛)만 직접 그린다.

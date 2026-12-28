@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// 화면이 쓰는 기록·카테고리 창구. 고친 내용은 기기에 먼저 저장하고 onEdit으로 동기화를 부른다.
+/// 화면이 쓰는 기록·카테고리 창구. 기록은 이 기기에만 저장한다.
 @MainActor
 @Observable
 public final class Archive {
@@ -9,13 +9,15 @@ public final class Archive {
     public private(set) var categories = RecordCategory.defaults
     /// 형식을 알 수 없어 보여 주지 못하는 기록의 수. 원본은 지우지 않고 그대로 둔다.
     public private(set) var unreadableCount = 0
-    @ObservationIgnored var onEdit: () -> Void = {}
+    /// 서버에서 받은 기록의 수. 아직 다 받지 않았으면 nil.
+    private(set) var receivedCount: Int?
     @ObservationIgnored let database: Database
     @ObservationIgnored private var byId: [String: ArchiveRecord] = [:]
     @ObservationIgnored private var byWork: [String: [ArchiveRecord]] = [:]
 
     static let recordPrefix = "record:"
     static let categoriesKey = "categories"
+    private static let receivedKey = "receivedCount"
 
     /// path가 ":memory:"이면 저장하지 않는다.
     public init(path: String) throws {
@@ -48,30 +50,59 @@ public final class Archive {
     }
 
     private func edit(_ id: String, _ data: String?) throws {
-        let key = Self.recordPrefix + id
-        try database.transaction {
-            try database.setItem(key, data)
-            if let offset = try database.meta("clockOffset") {
-                try database.setPending(key, Int(Date.now.timeIntervalSince1970 * 1000) + offset)
-            }
-        }
-        try reload()
-        onEdit()
+        try change { try put(Self.recordPrefix + id, data) }
     }
 
-    /// 다른 기기에서 고친 내용을 넣는다. 읽을 수 없는 내용은 건너뛴다.
-    func apply(_ items: [SyncItem]) throws -> Bool {
-        var hasChange = false
-        for item in items {
-            if item.key == Self.categoriesKey {
-                guard let data = item.data, RecordCategory.parse(data) != nil else { continue }
-            } else if let data = item.data {
-                guard let record = Self.decode(data), Self.recordPrefix + record.id == item.key else { continue }
-            }
-            try database.setItem(item.key, item.data)
-            hasChange = true
+    /// 여러 항목을 한 번에 고치고 화면에 알린다. 도중에 실패하면 하나도 고치지 않는다.
+    func change(_ body: () throws -> Void) throws {
+        try database.transaction(body)
+        try reload()
+    }
+
+    /// change 안에서 부른다. data가 nil이면 지운다.
+    func put(_ key: String, _ data: String?) throws {
+        try database.setItem(key, data)
+        if receivedCount == nil {
+            try database.markEdited(key)
         }
-        return hasChange
+    }
+
+    /// change 안에서 부른다. 이 기기의 목록에 없는 카테고리만 뒤에 붙인다.
+    func addCategories(_ others: [RecordCategory]) throws {
+        let known = Set(categories.map(\.id))
+        let added = others.filter { !known.contains($0.id) }
+        // 카테고리를 받은 적이 없으면 기본 목록이므로 순서까지 그대로 따른다.
+        let merged = categories == RecordCategory.defaults ? others : categories + added
+        guard merged != categories else { return }
+        try database.setItem(Self.categoriesKey, String(decoding: JSONEncoder().encode(merged), as: UTF8.self))
+    }
+
+    /// 서버에서 받은 것을 모두 넣는다. 이 기기에서 고치거나 지운 기록은 그대로 둔다.
+    func receive(_ items: [ServerItem]) throws {
+        guard receivedCount == nil else { return }
+        try change {
+            let edited = try database.editedKeys()
+            let mine = Set(try database.items().map(\.key))
+            var received: Set<String> = []
+            for item in items {
+                if item.key == Self.categoriesKey {
+                    guard let data = item.data, RecordCategory.parse(data) != nil else { continue }
+                } else {
+                    if item.data == nil { received.remove(item.key) } else { received.insert(item.key) }
+                    // 읽지 못하는 기록도 잃지 않게 넣되, 이 기기에 있는 것을 덮지는 않는다.
+                    if let data = item.data, mine.contains(item.key), Self.decode(data, key: item.key) == nil { continue }
+                }
+                guard !edited.contains(item.key) else { continue }
+                try database.setItem(item.key, item.data)
+            }
+            try finishReceiving(received.count)
+        }
+    }
+
+    /// change 안에서 부른다. 이 뒤로는 서버에서 기록을 받지 않는다.
+    func finishReceiving(_ count: Int) throws {
+        try database.setMeta(Self.receivedKey, count)
+        try database.clearEdited()
     }
 
     func reload() throws {
@@ -81,7 +112,7 @@ public final class Archive {
         for (key, data) in try database.items() {
             if key == Self.categoriesKey {
                 categories = RecordCategory.parse(data) ?? categories
-            } else if let record = Self.decode(data) {
+            } else if let record = Self.decode(data, key: key) {
                 records.append(record)
             } else {
                 unreadable += 1
@@ -92,13 +123,15 @@ public final class Archive {
         self.records = records
         self.categories = categories
         unreadableCount = unreadable
+        receivedCount = try database.meta(Self.receivedKey)
     }
 
     private static func encode(_ record: ArchiveRecord) throws -> String {
         String(decoding: try JSONEncoder().encode(record), as: UTF8.self)
     }
 
-    private static func decode(_ data: String) -> ArchiveRecord? {
-        try? JSONDecoder().decode(ArchiveRecord.self, from: Data(data.utf8))
+    static func decode(_ data: String, key: String) -> ArchiveRecord? {
+        guard let record = try? JSONDecoder().decode(ArchiveRecord.self, from: Data(data.utf8)), recordPrefix + record.id == key else { return nil }
+        return record
     }
 }

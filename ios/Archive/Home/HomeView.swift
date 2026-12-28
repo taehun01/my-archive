@@ -20,7 +20,7 @@ struct HomeView: View {
                             .padding(.horizontal, 20)
                     }
                     if archive.records.isEmpty {
-                        EmptyLibrary(onAdd: { add() }, onConnect: { isSettingsOpen = true })
+                        EmptyLibrary(onAdd: { add() }, onImport: { isSettingsOpen = true })
                     } else {
                         HeroSection(onOpen: open, onDraft: { draft = $0 })
                     }
@@ -86,21 +86,21 @@ struct HomeView: View {
 
 private struct EmptyLibrary: View {
     let onAdd: () -> Void
-    let onConnect: () -> Void
-    @Environment(Sync.self) private var sync
+    let onImport: () -> Void
+    @Environment(ServerRecords.self) private var serverRecords
 
     var body: some View {
         ContentUnavailableView {
             Label("첫 작품을 꽂아 보세요", systemImage: "books.vertical")
         } description: {
-            if !sync.isConnected {
-                Text("PC에서 쓰던 기록이 있으면 설정에서 기기를 연결해 주세요.")
+            if serverRecords.status == .receiving {
+                Text("서버에서 기록을 받고 있어요.")
+            } else {
+                Text("쓰던 기록이 있으면 설정에서 파일이나 서버로 가져올 수 있어요.")
             }
         } actions: {
             Button("작품 꽂기", action: onAdd).buttonStyle(.glassProminent).foregroundStyle(.black)
-            if !sync.isConnected {
-                Button("기기 연결", action: onConnect).buttonStyle(.glass)
-            }
+            Button("기록 가져오기", action: onImport).buttonStyle(.glass)
         }
         .frame(minHeight: 360)
     }

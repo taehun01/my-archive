@@ -14,7 +14,7 @@ struct ArchiveApp: App {
                     RootView()
                         .environment(services.archive)
                         .environment(services.server)
-                        .environment(services.sync)
+                        .environment(services.serverRecords)
                 case .failure:
                     ContentUnavailableView("기록을 열지 못했어요", systemImage: "exclamationmark.triangle",
                                            description: Text("아이폰의 저장 공간을 확인하고 앱을 다시 열어 주세요."))
@@ -30,12 +30,12 @@ struct ArchiveApp: App {
 private struct Services {
     let archive: Archive
     let server: Server
-    let sync: Sync
+    let serverRecords: ServerRecords
 
     init() throws {
         archive = try Self.openArchive()
         server = Server(baseURL: URL(string: "https://my-archive.taehun01.workers.dev")!, tokens: KeychainTokenStore())
-        sync = Sync(archive: archive, server: server)
+        serverRecords = ServerRecords(archive: archive, server: server)
     }
 
     private static func openArchive() throws -> Archive {
@@ -50,16 +50,16 @@ private struct Services {
     }
 }
 
-/// 앱을 열거나 돌아올 때, 인터넷이 이어질 때 기록을 맞춘다.
+/// 서버의 기록을 받다가 끊겼으면 앱을 열거나 돌아올 때, 인터넷이 이어질 때 다시 받는다.
 private struct RootView: View {
-    @Environment(Sync.self) private var sync
+    @Environment(ServerRecords.self) private var serverRecords
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         HomeView()
             .onChange(of: scenePhase, initial: true) {
                 if scenePhase == .active {
-                    Task { await sync.run() }
+                    Task { await serverRecords.resume() }
                 }
             }
             .task {
@@ -67,7 +67,7 @@ private struct RootView: View {
                 for await path in NWPathMonitor() {
                     let isOnline = path.status == .satisfied
                     if isOnline, !wasOnline {
-                        await sync.run()
+                        await serverRecords.resume()
                     }
                     wasOnline = isOnline
                 }

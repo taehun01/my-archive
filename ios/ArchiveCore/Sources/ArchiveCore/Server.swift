@@ -16,14 +16,17 @@ public enum ServerError: Error {
     case status(Int)
 }
 
-/// 웹 앱과 같은 서버를 부른다. 서버는 쿠키로 기기를 확인하므로 받은 쿠키를 보관했다가 직접 붙인다.
+/// 작품을 찾고, 웹 앱과 함께 쓰던 기록을 받아 오는 서버. 서버는 쿠키로 기기를 확인하므로 받은 쿠키를 보관했다가 직접 붙인다.
 @MainActor
 @Observable
 public final class Server {
     /// 요청을 보내는 함수. 시험할 때 바꿔 넣는다.
     public typealias Transport = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
+    /// 증표가 있고, 서버가 그 증표를 거절한 적이 없다.
+    public private(set) var isConnected: Bool
     private static let cookieName = "my-archive-access"
+    private static let sessionPath = "/api/session"
     @ObservationIgnored private let baseURL: URL
     @ObservationIgnored private let tokens: any TokenStore
     @ObservationIgnored private let transport: Transport
@@ -32,6 +35,7 @@ public final class Server {
     public init(baseURL: URL, tokens: any TokenStore, transport: Transport? = nil) {
         self.baseURL = baseURL
         self.tokens = tokens
+        isConnected = tokens.token != nil
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpShouldSetCookies = false
         configuration.httpCookieAcceptPolicy = .never
@@ -42,17 +46,20 @@ public final class Server {
 
     /// 열쇠가 맞지 않으면 ServerError.locked를 던진다.
     func connect(key: String) async throws {
-        let (_, response) = try await send("/api/session", body: ["key": key])
+        let (_, response) = try await send(Self.sessionPath, body: ["key": key])
         guard let header = response.value(forHTTPHeaderField: "Set-Cookie"),
               let match = header.firstMatch(of: /my-archive-access=([0-9a-f]+)/) else {
             throw ServerError.status(response.statusCode)
         }
         tokens.token = String(match.1)
+        isConnected = true
     }
 
-    func sync(_ request: SyncRequest) async throws -> SyncResponse {
-        let (data, _) = try await send("/api/sync", body: request)
-        return try JSONDecoder().decode(SyncResponse.self, from: data)
+    /// 서버에 저장된 기록을 seq 뒤부터 한 쪽 받는다. 바꿀 내용(changes)을 비워 보내므로 서버의 기록은 그대로다.
+    func records(after seq: Int) async throws -> ServerPage {
+        struct Request: Encodable { let since: Int; let changes: [String] }
+        let (data, _) = try await send("/api/sync", body: Request(since: seq, changes: []))
+        return try JSONDecoder().decode(ServerPage.self, from: data)
     }
 
     /// 검색할 수 없는 카테고리면 비어 있다.
@@ -79,7 +86,8 @@ public final class Server {
             url.append(queryItems: [URLQueryItem(name: "q", value: query)])
         }
         var request = URLRequest(url: url)
-        if let token = tokens.token {
+        let token = tokens.token
+        if let token {
             request.setValue("\(Self.cookieName)=\(token)", forHTTPHeaderField: "Cookie")
         }
         if let body {
@@ -91,7 +99,10 @@ public final class Server {
         guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         switch response.statusCode {
         case 200: return (data, response)
-        case 401: throw ServerError.locked
+        case 401:
+            // 보내는 동안 다시 연결했으면 새 증표는 그대로 믿는다.
+            if token == tokens.token, path != Self.sessionPath { isConnected = false }
+            throw ServerError.locked
         default: throw ServerError.status(response.statusCode)
         }
     }
