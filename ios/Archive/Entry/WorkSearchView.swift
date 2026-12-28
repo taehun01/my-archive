@@ -77,7 +77,9 @@ struct WorkSearchView: View {
                             .foregroundStyle(isOn ? .black : .white)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 38)
-                            .background(isOn ? .white : .white.opacity(0.12), in: .capsule)
+                            .glassEffect(.regular.tint(isOn ? .white : nil).interactive(), in: .capsule)
+                            // 글자색과 유리색이 따로 바뀌며 글자가 묻히지 않게 한 번에 바꾼다.
+                            .transaction(value: isOn) { $0.animation = nil }
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -86,6 +88,8 @@ struct WorkSearchView: View {
         }
         .contentMargins(.horizontal, 20, for: .scrollContent)
         .scrollIndicators(.hidden)
+        // 누를 때 부푸는 유리가 위아래에서 잘리지 않게 한다.
+        .scrollClipDisabled()
     }
 
     @ViewBuilder

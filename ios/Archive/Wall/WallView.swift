@@ -7,6 +7,7 @@ struct WallView: View {
     @State var isSearching: Bool
     let namespace: Namespace.ID
     let onOpen: (Route) -> Void
+    let onDraft: (RecordDraft) -> Void
     let onAdd: (String?) -> Void
     @Environment(Archive.self) private var archive
     @State private var query = ""
@@ -34,6 +35,7 @@ struct WallView: View {
                             ForEach(group.records) { record in
                                 Button { onOpen(.detail(id: record.id, context: ids, origin: .wall)) } label: { item(record) }
                                     .buttonStyle(PosterButtonStyle())
+                                    .posterMenu([record], onDraft: onDraft)
                             }
                         }
                     }

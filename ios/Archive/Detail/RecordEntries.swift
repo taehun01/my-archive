@@ -25,7 +25,7 @@ struct RecordEntries: View {
                         entry(record).padding(.top, 8)
                     } label: {
                         HStack {
-                            Text(record.notes?.season ?? period(record)).multilineTextAlignment(.leading)
+                            Text(record.entryName).multilineTextAlignment(.leading)
                             Spacer()
                             Stars(rating: record.rating)
                         }
@@ -46,7 +46,7 @@ struct RecordEntries: View {
     private func entry(_ record: ArchiveRecord) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             if record.notes?.season != nil {
-                Text(period(record)).font(.subheadline).foregroundStyle(.secondary)
+                Text(record.periodSummary).font(.subheadline).foregroundStyle(.secondary)
             }
             if let notes = record.notes {
                 NotesView(notes: notes, categoryId: record.categoryId)
@@ -59,10 +59,6 @@ struct RecordEntries: View {
             .buttonStyle(.glass)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func period(_ record: ArchiveRecord) -> String {
-        [record.periodText, record.statusNote].compactMap(\.self).joined(separator: " · ")
     }
 
     private func isOpen(_ id: String) -> Binding<Bool> {

@@ -87,4 +87,12 @@ extension ArchiveRecord {
         case .period: return status == .done ? nil : RecordFields.statusLabel(status, categoryId)
         }
     }
+
+    /// 날짜와 상태를 한 줄로.
+    public var periodSummary: String {
+        [periodText, statusNote].compactMap(\.self).joined(separator: " · ")
+    }
+
+    /// 같은 작품의 기록들 가운데 이 기록을 가리키는 이름. 시즌이 없으면 날짜로 부른다.
+    public var entryName: String { notes?.season ?? periodSummary }
 }

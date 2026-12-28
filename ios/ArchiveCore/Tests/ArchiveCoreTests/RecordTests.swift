@@ -58,6 +58,16 @@ func record(_ id: String, title: String = "작품", rating: Double = 0, date: St
         #expect(CalendarDate.isValid("2024-02-29") && !CalendarDate.isValid("2026-02-29") && !CalendarDate.isValid("2026-1-1"))
     }
 
+    @Test func 여러_기록에서_하나를_가리키는_이름() {
+        func drama(_ notes: RecordNotes?) -> ArchiveRecord {
+            ArchiveRecord(id: "a", categoryId: "drama", title: "작품", rating: 0, watchedDate: "2025-04-16", createdAt: "2025-04-16T00:00:00Z",
+                          status: .watching, startDate: "2025-04-16", notes: notes)
+        }
+        #expect(drama(RecordNotes(season: "시즌 2")).entryName == "시즌 2")
+        #expect(drama(nil).entryName == "2025년 4월 16일부터 · 보는 중")
+        #expect(record("b", date: "2025-04-16").entryName == "2025년 4월 16일 수요일")
+    }
+
     @Test func 포스터_주소() {
         #expect(PosterURL.candidates(for: "https://image.tmdb.org/t/p/w154/a.jpg", pixelWidth: 700) ==
             ["https://image.tmdb.org/t/p/w780/a.jpg", "https://image.tmdb.org/t/p/w154/a.jpg"])

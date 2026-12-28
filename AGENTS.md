@@ -46,7 +46,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 삭제 확인 `RemoveRecord`) |
 | 추가·수정 | `Archive/Entry/` (작품 고르기 `WorkSearchView`, 별점·날짜·더 적기 `EntryForm`) |
 | 설정, 기기 연결 | `Archive/Settings/` |
-| 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리) | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`) |
+| 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리), 길게 누르기 메뉴 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`), `PosterMenu` |
 | 화면 이동, 별점, 카테고리 아이콘·색, 연결 증표, 함께 쓰는 설정 이름 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `KeychainTokenStore`, `SettingKey` |
 | 기록과 작품의 형식 | `ArchiveCore/Sources/ArchiveCore/`의 `ArchiveRecord`, `Work`, `Stored`, `PosterURL` |
 | 카테고리, 적는 날짜와 항목, 날짜 표시, 정렬·묶기 | 같은 곳의 `RecordCategory`, `RecordFields`, `CalendarDate`, `Works` |

@@ -21,10 +21,11 @@ struct HomeView: View {
                     if archive.records.isEmpty {
                         EmptyLibrary(onAdd: { add() }, onConnect: { isSettingsOpen = true })
                     } else {
-                        HeroSection(namespace: namespace) { path.append($0) }
+                        HeroSection(namespace: namespace, onOpen: { path.append($0) }, onDraft: { draft = $0 })
                     }
                     ForEach(archive.categories) { category in
-                        ShelfView(category: category, namespace: namespace, onOpen: { path.append($0) }, onAdd: { add(category.id) })
+                        ShelfView(category: category, namespace: namespace, onOpen: { path.append($0) },
+                                  onDraft: { draft = $0 }, onAdd: { add(category.id) })
                     }
                 }
                 .padding(.bottom, 24)
@@ -53,7 +54,8 @@ struct HomeView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .wall(let categoryId, let isSearching):
-                    WallView(categoryId: categoryId, isSearching: isSearching, namespace: namespace, onOpen: { path.append($0) }, onAdd: { add($0) })
+                    WallView(categoryId: categoryId, isSearching: isSearching, namespace: namespace, onOpen: { path.append($0) },
+                             onDraft: { draft = $0 }, onAdd: { add($0) })
                 case .detail(let id, let context, let origin):
                     DetailView(id: id, context: context, origin: origin, namespace: namespace)
                 }

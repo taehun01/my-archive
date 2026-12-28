@@ -5,6 +5,7 @@ import SwiftUI
 struct HeroSection: View {
     let namespace: Namespace.ID
     let onOpen: (Route) -> Void
+    let onDraft: (RecordDraft) -> Void
     @Environment(Archive.self) private var archive
     @State private var current: String?
     /// 무작위로 꺼낸 작품. 비어 있으면 새로 꽂은 작품을 보여 준다.
@@ -42,6 +43,7 @@ struct HeroSection: View {
                     RecordPoster(record: record, width: 226, radius: 9)
                 }
                 .buttonStyle(.plain)
+                .posterMenu(archive.sameWork(as: record), radius: 9, onDraft: onDraft)
                 .matchedTransitionSource(id: Route.Origin.hero.source(record.id), in: namespace) { $0.clipShape(.rect(cornerRadius: 9)) }
                 .accessibilityLabel(record.title)
             }

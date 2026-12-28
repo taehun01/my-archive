@@ -6,6 +6,7 @@ struct ShelfView: View {
     let category: RecordCategory
     let namespace: Namespace.ID
     let onOpen: (Route) -> Void
+    let onDraft: (RecordDraft) -> Void
     let onAdd: () -> Void
     @Environment(Archive.self) private var archive
 
@@ -38,6 +39,7 @@ struct ShelfView: View {
                             book(record)
                         }
                         .buttonStyle(BookButtonStyle())
+                        .posterMenu(archive.sameWork(as: record), onDraft: onDraft)
                         .accessibilityLabel("\(record.title), \(archive.sameWork(as: record).averageRating.formatted())점")
                     }
                     if records.isEmpty {

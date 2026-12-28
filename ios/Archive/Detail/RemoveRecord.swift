@@ -17,15 +17,23 @@ private struct RemoveRecord: ViewModifier {
         content
             .confirmationDialog(title, isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { record in
                 Button("삭제", role: .destructive) { remove(record) }
-            } message: { _ in
-                Text("삭제한 기록은 되돌릴 수 없어요.")
+            } message: { record in
+                Text(message(record))
             }
             .alert("기록을 지우지 못했어요", isPresented: $isFailed) {}
     }
 
     private var title: String {
-        guard let removing, archive.sameWork(as: removing).count > 1 else { return "이 작품을 서재에서 뺄까요?" }
-        return "\(removing.notes?.season ?? "이") 기록을 지울까요?"
+        guard let removing else { return "" }
+        guard archive.sameWork(as: removing).count > 1 else { return "‘\(removing.title)’ 작품을 서재에서 뺄까요?" }
+        return "‘\(removing.title)’의 \(removing.notes?.season ?? "이") 기록을 지울까요?"
+    }
+
+    /// 시즌 없는 기록이 여러 개면 어느 기록인지 날짜로 알린다.
+    private func message(_ record: ArchiveRecord) -> String {
+        let warning = "삭제한 기록은 되돌릴 수 없어요."
+        let isAmbiguous = record.notes?.season == nil && archive.sameWork(as: record).count > 1
+        return isAmbiguous ? "\(record.periodSummary)\n\(warning)" : warning
     }
 
     private func remove(_ record: ArchiveRecord) {
