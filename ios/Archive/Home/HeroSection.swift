@@ -65,6 +65,14 @@ struct HeroSection: View {
             // 새로 꽂은 작품을 바로 보여 준다. 다른 화면에서 돌아올 때도 불리므로 보던 작품은 그대로 둔다.
             if old != new { withAnimation { show([], new) } } else if current == nil { current = new }
         }
+        .onChange(of: records.map(\.id)) { _, ids in
+            // 보던 작품이 지워졌으면 가운데 작품으로 옮겨, 포스터와 아래 제목이 어긋나지 않게 한다.
+            if let gone = current, !ids.contains(gone) {
+                current = picked.isEmpty ? newest.first?.id : ids[ids.count / 2]
+                // 목록이 짧아지면 스크롤이 끝으로 밀려 옮긴 자리를 놓치므로 새로 펼친다.
+                deal += 1
+            }
+        }
     }
 
     private func shuffle() {
