@@ -34,6 +34,6 @@ struct WorkSummary: View {
 
     private var singleText: String {
         let last = [record.statusNote, record.watchedDate.map { CalendarDate.formatAgo($0) }].compactMap(\.self).joined(separator: " · ")
-        return [record.notes?.season, record.periodText, last.isEmpty ? nil : last].compactMap(\.self).joined(separator: "\n")
+        return [record.notes?.season, last.isEmpty ? nil : last, record.periodText].compactMap(\.self).joined(separator: "\n")
     }
 }

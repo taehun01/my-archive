@@ -14,6 +14,13 @@ struct HomeView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
+                    // 기본 부제는 번지는 빛 위에서 흐려서, 제목 바로 아래에 직접 그린다.
+                    Text(subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.inkOnGlow)
+                        .padding(.horizontal, 17)
+                        .padding(.bottom, -16)
+                        .zIndex(1)
                     if archive.unreadableCount > 0 {
                         Label("읽지 못한 기록이 \(archive.unreadableCount)개 있어요. 지우지 않고 그대로 두었어요.", systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
@@ -33,15 +40,14 @@ struct HomeView: View {
             .background(Color.room)
             .scrollEdgeEffectStyle(.soft, for: .top)
             .navigationTitle("내 서재")
-            .navigationSubtitle(subtitle)
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar(removing: .title)
             .toolbar {
-                if !archive.records.isEmpty {
-                    // 번지는 빛 위에서도 읽히게 기본 부제보다 밝게 그린다.
-                    ToolbarItem(placement: .largeSubtitle) {
-                        Text(subtitle).font(.subheadline).foregroundStyle(Color.inkOnGlow)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                // 기본 큰 제목은 버튼 아래 줄로 내려가고, 상세에서 끌어 돌아올 때 뒤로 버튼과 겹쳐서 직접 놓는다.
+                ToolbarItem(placement: .topBarLeading) {
+                    Text("내 서재").font(.largeTitle.bold()).fixedSize().accessibilityAddTraits(.isHeader)
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button("서재에서 찾기", systemImage: "magnifyingglass") { path.append(.wall(categoryId: nil, isSearching: true)) }
                     Button("설정", systemImage: "gearshape") { isSettingsOpen = true }

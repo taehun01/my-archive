@@ -20,7 +20,11 @@ struct DetailView: View {
         let record = opened.current.flatMap { archive.find($0) }
         ScrollView {
             VStack(spacing: 0) {
-                Coverflow(place: .detail, records: records, current: $opened.current, cardWidth: 256, flip: flip) { RecordPoster(record: $0, width: 256, radius: 9) }
+                Coverflow(place: .detail, records: records, current: $opened.current, cardWidth: 256, flip: flip) { record, tap in
+                    Button(action: tap) { RecordPoster(record: record, width: 256, radius: 9) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(record.title)
+                }
                     .background { PosterAnchor(spot: PosterSpot(place: .detail, id: opened.current ?? "")) }
                     .padding(.top, 12)
                     .padding(.bottom, 30)
@@ -57,6 +61,7 @@ struct DetailView: View {
         }
         .sheet(item: $draft) { EntrySheet(draft: $0) }
         .confirmsRemoval(of: $removing)
+        .accessibilityAction(.escape) { dismiss() }
     }
 
     @ToolbarContentBuilder

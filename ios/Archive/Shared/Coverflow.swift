@@ -12,7 +12,10 @@ struct Coverflow<Card: View>: View {
     let flip: Flip
     /// 바뀔 때마다 포스터를 아래에서 새로 펼친다.
     var deal = 0
-    @ViewBuilder let card: (ArchiveRecord) -> Card
+    /// 가운데 포스터를 눌렀을 때 할 일. 옆 포스터를 누르면 가운데로 온다.
+    var onOpen: ((ArchiveRecord) -> Void)?
+    /// 작품과, 그 포스터를 눌렀을 때 부를 일을 받아 그린다.
+    @ViewBuilder let card: (ArchiveRecord, @escaping () -> Void) -> Card
     /// 설정에서 고른 '반듯이'.
     @AppStorage(SettingKey.isHeroFlat) private var isFlat = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -21,20 +24,23 @@ struct Coverflow<Card: View>: View {
     @State private var swipe = Swipe()
     /// 넘기는 동안 보여 줄 자리의 범위. 손가락을 길게 끌어도 바로 옆 작품을 지나치지 않는다.
     @State private var reach: ClosedRange<Double>?
+    /// 스크롤이 놓인 작품. 길게 끌면 보여 주는 작품(current)을 지나칠 수 있어 따로 둔다.
+    @State private var scrolled: String?
 
     var body: some View {
         let center = records.firstIndex { $0.id == current } ?? 0
         let look = isFlat ? Look.flat : .tilted
         GeometryReader { proxy in
-            // 화면 폭만큼 끌어도 두 장이 넘어가지 않게 카드보다 넓게 띄워 두고, 보일 때만 모은다.
-            let stride = max(cardWidth * 1.1, proxy.size.width * 0.68)
+            // 포스터가 손가락과 똑같이 움직이게, 보이는 간격만큼 띄워 둔다.
+            let stride = cardWidth * (1 + look.tuck)
             // 옆 작품이 늦게 그려지지 않게 스크롤 영역을 양옆으로 한 칸씩 넓힌다.
             let width = proxy.size.width + stride * 2
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 0) {
                     ForEach(Array(records.enumerated()), id: \.element.id) { index, record in
                         let slot = Slot(index: Double(index), middle: width / 2, stride: stride, reach: reach)
-                        card(record)
+                        card(record) { tap(index) }
+                            .accessibilityHint(index == center ? "" : "가운데로 옮겨요")
                             .overlay {
                                 Color(hex: 0x0D0D0E)
                                     .clipShape(.rect(cornerRadius: 9))
@@ -52,7 +58,7 @@ struct Coverflow<Card: View>: View {
                                 return content
                                     .rotation3DEffect(.degrees(near * look.tilt), axis: (0, 1, 0), perspective: 0.35)
                                     .scaleEffect(1 - abs(near) * look.shrink)
-                                    .offset(x: offset * (1 + look.tuck) * proxy.size.width - scrolled * stride)
+                                    .offset(x: (offset - scrolled) * stride)
                             }
                             .frame(width: stride)
                             .offset(y: isDealt ? 0 : 40)
@@ -65,7 +71,7 @@ struct Coverflow<Card: View>: View {
                 .padding(.horizontal, (width - stride) / 2)
             }
             .scrollTargetBehavior(CardSnap(width: stride, count: records.count, swipe: swipe))
-            .scrollPosition(id: $current, anchor: .center)
+            .scrollPosition(id: $scrolled, anchor: .center)
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
             .coordinateSpace(.named("flow"))
@@ -74,6 +80,7 @@ struct Coverflow<Card: View>: View {
             .onScrollGeometryChange(for: Double.self) { geometry in
                 geometry.contentOffset.x / stride
             } action: { _, offset in
+                swipe.offset = offset
                 flip.offset = offset.held(in: reach)
             }
             .onScrollPhaseChange { old, new, context in
@@ -81,7 +88,10 @@ struct Coverflow<Card: View>: View {
                 case .tracking, .interacting:
                     guard !swipe.isHeld else { break }
                     // 넘어가는 중에 다시 넘기면 가려던 작품에서 한 장 더 간다.
-                    swipe.start = old == .decelerating ? swipe.goal : (context.geometry.contentOffset.x / stride).rounded()
+                    let offset = context.geometry.contentOffset.x / stride
+                    let isMoving = old == .decelerating || old == .animating
+                    swipe.start = isMoving ? swipe.goal : offset.rounded()
+                    swipe.grab = isMoving ? offset : swipe.start
                     swipe.isHeld = true
                     swipe.isActive = true
                     reach = swipe.start - 1...swipe.start + 1
@@ -91,12 +101,20 @@ struct Coverflow<Card: View>: View {
                     reach = nil
                 default:
                     swipe.isHeld = false
+                    // 손을 떼면 멈추기를 기다리지 않고 바로 가려는 작품으로 바꾼다.
+                    if swipe.isActive, records.indices.contains(Int(swipe.goal)) { current = records[Int(swipe.goal)].id }
                 }
             }
             .frame(width: width)
             .offset(x: -stride)
         }
         .frame(height: cardWidth * 1.5)
+        .onChange(of: scrolled) {
+            if let id = shown(scrolled) { current = id }
+        }
+        .onChange(of: current, initial: true) {
+            if !swipe.isActive, shown(scrolled) != current { scrolled = current }
+        }
         .sensoryFeedback(.selection, trigger: current)
         .task(id: current) {
             // 빠르게 넘겨도 빈 자리가 보이지 않게 가까운 포스터부터 미리 받는다.
@@ -118,18 +136,39 @@ struct Coverflow<Card: View>: View {
             }
         }
     }
+
+    private func tap(_ index: Int) {
+        // 멈추는 중이면 가운데로 가고 있는 작품을 가운데로 친다.
+        let center = swipe.isActive ? Int(swipe.goal) : records.firstIndex { $0.id == current } ?? 0
+        if index == center {
+            onOpen?(records[index])
+        } else {
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.12)) { scrolled = records[index].id }
+        }
+    }
+
+    /// 스크롤이 놓인 작품 대신 보여 줄 작품. 넘기는 동안에는 바로 옆까지만 간다.
+    private func shown(_ id: String?) -> String? {
+        guard let index = records.firstIndex(where: { $0.id == id }) else { return nil }
+        guard let reach else { return id }
+        let near = min(reach.upperBound, max(reach.lowerBound, Double(index)))
+        return records.indices.contains(Int(near)) ? records[Int(near)].id : id
+    }
 }
 
 /// 한 번 넘기는 손짓의 시작과 끝 자리.
 private nonisolated final class Swipe: @unchecked Sendable {
     var start = 0.0
     var goal = 0.0
+    /// 손가락이 닿은 자리와 지금 자리.
+    var grab = 0.0
+    var offset = 0.0
     /// 손가락이 닿아 있는지, 손을 뗀 뒤 멈출 때까지 포함해 넘기는 중인지.
     var isHeld = false
     var isActive = false
 }
 
-/// 한 번 넘길 때마다 한 장씩만 옮겨 가운데에 멈춘다. 조금만 끌면 제자리로 돌아온다.
+/// 한 번 넘길 때마다 한 장씩만 옮겨 가운데에 멈춘다. 거의 움직이지 않았으면 제자리로 돌아온다.
 private nonisolated struct CardSnap: ScrollTargetBehavior {
     let width: CGFloat
     let count: Int
@@ -147,8 +186,10 @@ private nonisolated struct CardSnap: ScrollTargetBehavior {
         let offset = (target.rect.minX + anchor * (target.rect.width - context.containerSize.width)) / width
         var goal = offset.rounded()
         if swipe.isActive, target.anchor == nil {
-            let moved = offset - swipe.start
-            goal = swipe.start + (abs(moved) < 0.2 ? 0 : moved.sign == .minus ? -1 : 1)
+            // 끈 거리에 손을 뗀 빠르기로 더 갈 거리를 더한다. 끌던 쪽과 반대로 튕기면 제자리로 돌아온다.
+            let moved = (offset - swipe.grab) * width
+            let isReturning = context.velocity.dx * (swipe.offset - swipe.grab) < 0
+            goal = swipe.start + (abs(moved) < 10 || isReturning ? 0 : moved < 0 ? -1 : 1)
         }
         swipe.goal = min(Double(max(0, count - 1)), max(0, goal))
         target.rect = CGRect(origin: CGPoint(x: swipe.goal * width, y: 0), size: context.containerSize)

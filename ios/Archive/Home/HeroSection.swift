@@ -37,8 +37,10 @@ struct HeroSection: View {
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 20)
 
-            Coverflow(place: .hero, records: records, current: $current, cardWidth: 226, flip: flip, deal: deal) { record in
-                Button { onOpen(.detail(id: record.id, context: records.map(\.id), origin: .hero)) } label: {
+            Coverflow(place: .hero, records: records, current: $current, cardWidth: 226, flip: flip, deal: deal) {
+                onOpen(.detail(id: $0.id, context: records.map(\.id), origin: .hero))
+            } card: { record, tap in
+                Button(action: tap) {
                     RecordPoster(record: record, width: 226, radius: 9)
                 }
                 .buttonStyle(.plain)
