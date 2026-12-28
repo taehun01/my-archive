@@ -30,6 +30,7 @@ struct HomeView: View {
                 .padding(.bottom, 24)
             }
             .background(Color.room)
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .navigationTitle("내 서재")
             .navigationSubtitle(archive.records.isEmpty ? "아직 비어 있는 서재예요" : "작품 \(archive.records.uniqueWorks().count.formatted())개를 꽂아 두었어요")
             .toolbar {

@@ -46,6 +46,7 @@ struct DetailView: View {
             .background(alignment: .top) { PosterGlow(record: record).padding(.horizontal, -24) }
         }
         .background(Color.room)
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(record, records) }
         .navigationTransition(.zoom(sourceID: origin.source(current ?? ""), in: namespace))

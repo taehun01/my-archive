@@ -78,8 +78,9 @@ struct ShelfView: View {
             .overlay(alignment: .bottom) {
                 // 포스터의 아랫단이 유리 윗면에 비친다.
                 RecordPoster(record: record, width: Self.width)
+                    .frame(width: Self.width, height: Self.width * 1.5)
                     .scaleEffect(y: -1)
-                    .frame(width: Self.width, height: Self.foot - 1, alignment: .top)
+                    .frame(height: Self.foot - 1, alignment: .top)
                     .clipped()
                     .opacity(0.28)
                     .offset(y: Self.foot)
@@ -105,7 +106,7 @@ struct ShelfView: View {
     }
 }
 
-private struct LedgeShape: Shape {
+private nonisolated struct LedgeShape: Shape {
     func path(in rect: CGRect) -> Path {
         Path { path in
             path.addLines([
