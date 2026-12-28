@@ -1,6 +1,13 @@
 # 내 기록 (my-archive)
 
-영화·드라마·책·게임 등의 감상을 기록하는 PWA. 모은 작품을 선반에 꽂아 두고 구경하는 '서재' 화면이다. Vite + TypeScript, UI 프레임워크 없음. 코드는 모두 `prototypes/pwa/`에 있다.
+영화·드라마·책·게임 등의 감상을 기록하는 앱. 모은 작품을 선반에 꽂아 두고 구경하는 '서재' 화면이다.
+
+| 앱 | 위치 | 기술 |
+| --- | --- | --- |
+| 아이폰 앱 | `ios/` | SwiftUI, iOS 26 이상 |
+| PC에서 쓰는 웹 앱과 서버 | `prototypes/pwa/` | Vite + TypeScript, UI 프레임워크 없음, Cloudflare Workers |
+
+두 앱은 같은 서버로 기록을 맞춘다. 기록 형식이나 동기화 규칙을 바꾸면 양쪽을 함께 고친다.
 
 예전 화면(현재, 타임라인, 빠른 기록)과 지운 스타일은 `backup/timeline-current` 브랜치에 있다. 이 브랜치는 지우거나 고치지 않는다.
 
@@ -15,16 +22,41 @@
 | API 키, 서버·배포 제약, 현재 동작 규칙 | [docs/development.md](docs/development.md) |
 | 새 앱이나 주요 기능의 방향이 열려 있을 때 (시작 전에 읽고 따른다) | [docs/product-interview.md](docs/product-interview.md) |
 
-## 명령 (`prototypes/pwa/`에서 실행)
+## 웹 앱 명령 (`prototypes/pwa/`에서 실행)
 
 Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 
 - 타입 검사와 빌드: `npm run build` (화면과 `server/` 모두)
 - 배포: `npm run deploy`. 앱을 고치고 확인했으면 묻지 않고 배포한다.
 - 개발 서버: 저장소 루트의 `start-dev.cmd`(Windows), `start-dev.command`(맥) (http://localhost:5183/)
-- 자동 테스트는 없다.
+- 웹 앱에는 자동 테스트가 없다.
 
-## 코드 지도 (`prototypes/pwa/`)
+## 아이폰 앱 (`ios/`)
+
+- 열기: Xcode로 `Archive.xcodeproj`. 파일을 폴더에 넣으면 프로젝트에 저절로 들어간다.
+- 빌드: `xcodebuild -project Archive.xcodeproj -scheme Archive -destination 'generic/platform=iOS Simulator' build`
+- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 작성, 동기화)
+- 실행할 때 `-samples`를 붙이면 저장하지 않는 예시 기록으로 연다(디버그 빌드).
+
+| 고칠 내용 | 파일 |
+| --- | --- |
+| 앱의 시작점, 서버 주소, 동기화하는 때 | `Archive/ArchiveApp.swift` |
+| 홈의 큰 포스터와 선반 | `Archive/Home/` (화면 연결 `HomeView`) |
+| 진열장(찾기, 정렬, 크기) | `Archive/Wall/` |
+| 상세, 삭제, 작품 정보 | `Archive/Detail/` |
+| 추가·수정 | `Archive/Entry/` (작품 고르기 `WorkSearchView`, 별점·날짜·더 적기 `EntryForm`) |
+| 설정, 기기 연결 | `Archive/Settings/` |
+| 포스터와 표지, 포스터 받기·보관, 번지는 빛, 넘기는 포스터 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`, `Coverflow` |
+| 화면 이동, 별점, 카테고리 아이콘·색, 연결 증표 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `KeychainTokenStore` |
+| 기록과 작품의 형식 | `ArchiveCore/Sources/ArchiveCore/`의 `ArchiveRecord`, `Work`, `Stored`, `PosterURL` |
+| 카테고리, 적는 날짜와 항목, 날짜 표시, 정렬·묶기 | 같은 곳의 `RecordCategory`, `RecordFields`, `CalendarDate`, `Works` |
+| 기록 창구, 기기 저장(SQLite) | 같은 곳의 `Archive`, `Database` |
+| 서버 요청, 동기화, 작성 중인 기록 | 같은 곳의 `Server`, `Sync`, `RecordDraft` |
+
+- 화면 없이 되는 일은 `ArchiveCore`에 두고 시험을 붙인다. `ArchiveCore`는 SwiftUI를 쓰지 않는다.
+- 메뉴, 시트, 버튼은 iOS 기본 모습을 쓴다. 서재의 분위기(큰 포스터, 선반, 번지는 빛)만 직접 그린다.
+
+## 웹 앱 코드 지도 (`prototypes/pwa/`)
 
 ### 서재 화면 (`src/library/`)
 
@@ -85,6 +117,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 
 - 커밋은 사용자가 요청할 때만 한다.
 - 위 지도에서 파일을 찾아 그 파일부터 읽는다. 전체를 훑지 않는다.
+- 아래에서 CSS, `app.ts`, `shared/` 등을 말하는 규칙은 웹 앱의 것이다.
 - 파일 하나는 화면이나 기능 하나만 맡는다. 새 기능은 새 파일로 만들고, 기존 파일이 약 300줄을 넘거나 두 가지 일을 하게 되면 나눈다. 짧은 코드를 억지로 쪼개지는 않는다.
 - 파일 이름만 보고 내용을 알 수 있게 짓는다. 여러 역할이 섞인 파일은 첫 줄에 맡은 일을 한 줄로 적는다.
 - 화면끼리는 직접 부르지 않고 `app.ts`에서 콜백으로 잇는다. 화면 요소는 `shared/dom.ts`의 `h`로 만든다.

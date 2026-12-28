@@ -71,6 +71,15 @@ ACCESS_KEY=기기를_연결할_때_넣는_개인_열쇠(20자 이상)
 - 개발 서버에서는 서비스 워커를 쓰지 않는다. `npm run build` 뒤 `npm run preview`로 확인한다.
 - 포스터는 보여 줄 때만 더 큰 주소를 쓰고, 저장하는 주소는 그대로 둔다.
 
+## 아이폰 앱
+
+- 기록은 기기의 SQLite에 저장하고, 아직 올리지 않은 항목도 같은 파일에 둔다. PWA의 localStorage와 이어지지 않으므로 기기 연결로 서버의 기록을 받는다.
+- 서버와 열쇠는 PWA와 같다. 연결 증표는 키체인에 둔다.
+- 예시 영화를 넣지 않는다. 카테고리는 서버의 목록을 보여 주기만 한다.
+- 읽을 수 없는 기록은 지우지 않고 홈에 개수를 알린다.
+- 본 포스터는 600장까지 기기에 둔다.
+
 ## 아이폰에서 열기
 
-배포한 주소(https://my-archive.taehun01.workers.dev)를 Safari에서 열어 홈 화면에 추가하고, 홈 화면 앱에서 기기를 연결한다. Safari와 홈 화면 앱은 저장 공간이 따로다. [Apple 안내](https://support.apple.com/ko-kr/guide/iphone/iphea86e5236/27/ios/27)
+- **아이폰 앱**: 아이폰을 맥에 연결하고 Xcode에서 `ios/Archive.xcodeproj`를 열어 Signing & Capabilities의 Team에 본인 Apple 계정을 고른 뒤 실행한다. 무료 계정으로 설치한 앱은 [7일 뒤 다시 설치](https://developer.apple.com/support/compare-memberships/)해야 한다.
+- **PWA**: 배포한 주소(https://my-archive.taehun01.workers.dev)를 Safari에서 열어 홈 화면에 추가하고, 홈 화면 앱에서 기기를 연결한다. Safari와 홈 화면 앱은 저장 공간이 따로다. [Apple 안내](https://support.apple.com/ko-kr/guide/iphone/iphea86e5236/27/ios/27)

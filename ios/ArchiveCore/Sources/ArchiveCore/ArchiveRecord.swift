@@ -1,0 +1,143 @@
+import Foundation
+
+public enum RecordStatus: String, Codable, Sendable, CaseIterable {
+    case watching, done, dropped
+}
+
+/// 카테고리마다 적는 항목은 RecordFields.swift에서 정한다.
+public struct RecordNotes: Codable, Equatable, Sendable {
+    public var season: String?
+    public var place: String?
+    public var seat: String?
+    /// 원
+    public var price: Int?
+    public var quote: String?
+    public var review: String?
+
+    public init(season: String? = nil, place: String? = nil, seat: String? = nil, price: Int? = nil, quote: String? = nil, review: String? = nil) {
+        self.season = season
+        self.place = place
+        self.seat = seat
+        self.price = price
+        self.quote = quote
+        self.review = review
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let box = try decoder.container(keyedBy: CodingKeys.self)
+        let text = { (key: CodingKeys) in box.lenient(String.self, key) { !$0.isEmpty } }
+        self.init(season: text(.season), place: text(.place), seat: text(.seat),
+                  price: box.lenient(Int.self, .price) { $0 >= 0 }, quote: text(.quote), review: text(.review))
+    }
+
+    public var isEmpty: Bool { self == RecordNotes() }
+}
+
+/// 감상 기록 하나. 웹 앱과 같은 JSON으로 주고받으므로 필드 이름을 바꾸지 않는다. 형식은 웹의 recordParser.ts와 같아야 한다.
+public struct ArchiveRecord: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public var categoryId: String
+    public var title: String
+    /// 0~5점, 0.5점 단위. 0점은 매기지 않은 것이다.
+    public var rating: Double
+    /// 정렬과 표시에 쓰는 대표 날짜(YYYY-MM-DD).
+    public var watchedDate: String?
+    public let createdAt: String
+    /// 상태가 생기기 전의 기록에는 없다. 없으면 시작일과 종료일도 쓰지 않는다.
+    public var status: RecordStatus?
+    public var startDate: String?
+    public var endDate: String?
+    public var notes: RecordNotes?
+    /// null은 사용자가 포스터를 뺀 것이다.
+    public var posterUrl: Stored<String>
+    public var movie: WorkReference?
+    public var movieMetadata: WorkMetadata?
+
+    public init(
+        id: String, categoryId: String, title: String, rating: Double = 0, watchedDate: String? = nil, createdAt: String,
+        status: RecordStatus? = nil, startDate: String? = nil, endDate: String? = nil, notes: RecordNotes? = nil,
+        posterUrl: Stored<String> = .missing, movie: WorkReference? = nil, movieMetadata: WorkMetadata? = nil
+    ) {
+        self.id = id
+        self.categoryId = categoryId
+        self.title = title
+        self.rating = rating
+        self.watchedDate = watchedDate
+        self.createdAt = createdAt
+        self.status = status
+        self.startDate = startDate
+        self.endDate = endDate
+        self.notes = notes
+        self.posterUrl = posterUrl
+        self.movie = movie
+        self.movieMetadata = movieMetadata
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, categoryId, title, rating, watchedDate, createdAt, status, startDate, endDate, notes, posterUrl, movie, movieMetadata
+    }
+
+    /// 필수값이 잘못되면 던지고, 나머지는 잘못된 값만 버린다.
+    public init(from decoder: any Decoder) throws {
+        let box = try decoder.container(keyedBy: CodingKeys.self)
+        func required<Value: Decodable>(_ type: Value.Type, _ key: CodingKeys, where isValid: (Value) -> Bool) throws -> Value {
+            let value = try box.decode(type, forKey: key)
+            guard isValid(value) else {
+                throw DecodingError.dataCorruptedError(forKey: key, in: box, debugDescription: "잘못된 값")
+            }
+            return value
+        }
+        id = try required(String.self, .id) { !$0.isBlank }
+        categoryId = try required(String.self, .categoryId) { !$0.isBlank }
+        title = try required(String.self, .title) { !$0.isBlank }.trimmed
+        rating = try required(Double.self, .rating, where: isValidRating)
+        let date = try box.decodeIfPresent(String.self, forKey: .watchedDate)?.trimmed ?? ""
+        guard date.isEmpty || CalendarDate.isValid(date) else {
+            throw DecodingError.dataCorruptedError(forKey: .watchedDate, in: box, debugDescription: "잘못된 날짜")
+        }
+        watchedDate = date.isEmpty ? nil : date
+        createdAt = box.lenient(String.self, .createdAt) { !$0.isEmpty } ?? "1970-01-01T00:00:00.000Z"
+        status = box.lenient(RecordStatus.self, .status)
+        startDate = status == nil ? nil : box.lenient(String.self, .startDate, where: CalendarDate.isValid)
+        endDate = status == nil ? nil : box.lenient(String.self, .endDate, where: CalendarDate.isValid)
+        notes = box.lenient(RecordNotes.self, .notes) { !$0.isEmpty }
+        posterUrl = box.stored(String.self, .posterUrl, where: PosterURL.isValid)
+        movie = box.lenient(WorkReference.self, .movie)
+        movieMetadata = box.lenient(WorkMetadata.self, .movieMetadata)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var box = encoder.container(keyedBy: CodingKeys.self)
+        try box.encode(id, forKey: .id)
+        try box.encode(categoryId, forKey: .categoryId)
+        try box.encode(title, forKey: .title)
+        try box.encode(rating, forKey: .rating)
+        try box.encode(watchedDate, forKey: .watchedDate)
+        try box.encode(createdAt, forKey: .createdAt)
+        if let status {
+            try box.encode(status, forKey: .status)
+            try box.encode(startDate, forKey: .startDate)
+            try box.encode(endDate, forKey: .endDate)
+        }
+        try box.encodeIfPresent(notes, forKey: .notes)
+        try box.encode(posterUrl, forKey: .posterUrl)
+        try box.encodeIfPresent(movie, forKey: .movie)
+        try box.encodeIfPresent(movieMetadata, forKey: .movieMetadata)
+    }
+
+    /// 보여 줄 포스터. missing이면 작품 정보에서 찾아야 한다.
+    public var poster: Stored<String> {
+        posterUrl.isMissing ? movie?.posterUrl ?? .missing : posterUrl
+    }
+}
+
+func isValidRating(_ value: Double) -> Bool {
+    (0...5).contains(value) && (value * 2).rounded() == value * 2
+}
+
+extension String {
+    public var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+    public var isBlank: Bool { trimmed.isEmpty }
+    /// 찾기와 비교에 쓰는 값. 띄어쓰기와 대소문자를 무시한다.
+    public var searchKey: String { lowercased().filter { !$0.isWhitespace } }
+}
