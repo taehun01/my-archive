@@ -41,6 +41,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 고칠 내용 | 파일 |
 | --- | --- |
 | 앱의 시작점, 서버 주소 | `Archive/ArchiveApp.swift` |
+| 앱 아이콘(Icon Composer로 연다. 유리 층 3개) | `Archive/AppIcon.icon` |
 | 홈의 큰 포스터와 선반 | `Archive/Home/` (화면 연결 `HomeView`) |
 | 진열장(찾기, 정렬, 크기) | `Archive/Wall/` |
 | 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 삭제 확인 `RemoveRecord`) |
