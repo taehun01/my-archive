@@ -1,0 +1,88 @@
+import SwiftUI
+import UIKit
+
+/// 포스터가 놓인 자리. 화면이 바뀔 때 어디서 어디로 날아갈지 찾는다.
+struct PosterSpot: Hashable {
+    enum Place {
+        case hero, shelf, wall, detail
+
+        var radius: CGFloat { self == .hero || self == .detail ? 9 : 6 }
+    }
+
+    let place: Place
+    let id: String
+}
+
+/// 지금 화면에 있는 포스터의 자리와, 날아가는 동안 숨길 자리.
+@Observable
+final class PosterSpots {
+    var hidden: Set<PosterSpot> = []
+    @ObservationIgnored private var views: [PosterSpot: Weak] = [:]
+
+    private struct Weak {
+        weak var view: UIView?
+    }
+
+    subscript(spot: PosterSpot) -> UIView? { views[spot]?.view }
+
+    /// 상세에서 지금 가운데에 있는 작품.
+    var opened: PosterSpot? {
+        views.first { $0.key.place == .detail && $0.value.view?.window != nil }?.key
+    }
+
+    fileprivate func move(_ view: UIView, from old: PosterSpot?, to new: PosterSpot?) {
+        if let old, views[old]?.view == nil || views[old]?.view === view { views[old] = nil }
+        if let new { views[new] = Weak(view: view) }
+    }
+}
+
+extension View {
+    /// 이 포스터의 자리를 알리고, 날아가는 동안 숨긴다.
+    func posterSpot(_ place: PosterSpot.Place, _ id: String) -> some View {
+        modifier(PosterSpotModifier(spot: PosterSpot(place: place, id: id)))
+    }
+}
+
+private struct PosterSpotModifier: ViewModifier {
+    let spot: PosterSpot
+    @Environment(PosterSpots.self) private var spots
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(spots.hidden.contains(spot) ? 0 : 1)
+            .background {
+                // 상세의 포스터는 처음 열릴 때 아직 놓이지 않았을 수 있어 바깥 틀이 자리를 알린다.
+                if spot.place != .detail { PosterAnchor(spot: spot) }
+            }
+    }
+}
+
+/// 자리를 재는 투명한 뷰.
+struct PosterAnchor: UIViewRepresentable {
+    let spot: PosterSpot
+    @Environment(PosterSpots.self) private var spots
+
+    final class Coordinator {
+        var spot: PosterSpot?
+        var spots: PosterSpots?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        guard context.coordinator.spot != spot else { return }
+        spots.move(view, from: context.coordinator.spot, to: spot)
+        context.coordinator.spot = spot
+        context.coordinator.spots = spots
+    }
+
+    static func dismantleUIView(_ view: UIView, coordinator: Coordinator) {
+        coordinator.spots?.move(view, from: coordinator.spot, to: nil)
+    }
+}

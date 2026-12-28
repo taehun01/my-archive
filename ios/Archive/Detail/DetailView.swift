@@ -3,8 +3,6 @@ import SwiftUI
 
 /// 작품 앞에 선 화면: 큰 포스터를 좌우로 넘기며 같은 목록의 이웃 작품을 이어 본다.
 struct DetailView: View {
-    let origin: Route.Origin
-    let namespace: Namespace.ID
     @Environment(Archive.self) private var archive
     @Environment(\.dismiss) private var dismiss
     @State private var opened: OpenedWorks
@@ -13,9 +11,7 @@ struct DetailView: View {
     @State private var flip = Flip()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(id: String, context: [String], origin: Route.Origin, namespace: Namespace.ID) {
-        self.origin = origin
-        self.namespace = namespace
+    init(id: String, context: [String]) {
         _opened = State(initialValue: OpenedWorks(ids: context, current: id))
     }
 
@@ -24,7 +20,8 @@ struct DetailView: View {
         let record = opened.current.flatMap { archive.find($0) }
         ScrollView {
             VStack(spacing: 0) {
-                Coverflow(records: records, current: $opened.current, cardWidth: 256, flip: flip) { RecordPoster(record: $0, width: 256, radius: 9) }
+                Coverflow(place: .detail, records: records, current: $opened.current, cardWidth: 256, flip: flip) { RecordPoster(record: $0, width: 256, radius: 9) }
+                    .background { PosterAnchor(spot: PosterSpot(place: .detail, id: opened.current ?? "")) }
                     .padding(.top, 12)
                     .padding(.bottom, 30)
                 if let record {
@@ -54,7 +51,6 @@ struct DetailView: View {
         .scrollEdgeEffectStyle(.soft, for: .top)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(record, records) }
-        .navigationTransition(.zoom(sourceID: origin.source(opened.current ?? ""), in: namespace))
         .onChange(of: opened.current, initial: true) { opened.rememberWork(in: archive) }
         .onChange(of: archive.records) {
             if !opened.keepRecord(in: archive) { dismiss() }

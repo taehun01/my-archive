@@ -4,8 +4,9 @@ import SwiftUI
 /// 서재 홈: 새로 꽂은 작품을 크게 넘겨 보고, 카테고리마다 한 칸씩 선반이 이어진다. 시즌이나 다시 본 기록은 작품 하나로 묶는다.
 struct HomeView: View {
     @Environment(Archive.self) private var archive
-    @Namespace private var namespace
+    @Environment(Server.self) private var server
     @State private var path: [Route] = []
+    @State private var flight = PosterFlight()
     @State private var draft: RecordDraft?
     @State private var isSettingsOpen = false
 
@@ -21,11 +22,10 @@ struct HomeView: View {
                     if archive.records.isEmpty {
                         EmptyLibrary(onAdd: { add() }, onConnect: { isSettingsOpen = true })
                     } else {
-                        HeroSection(namespace: namespace, onOpen: { path.append($0) }, onDraft: { draft = $0 })
+                        HeroSection(onOpen: open, onDraft: { draft = $0 })
                     }
                     ForEach(archive.categories) { category in
-                        ShelfView(category: category, namespace: namespace, onOpen: { path.append($0) },
-                                  onDraft: { draft = $0 }, onAdd: { add(category.id) })
+                        ShelfView(category: category, onOpen: open, onDraft: { draft = $0 }, onAdd: { add(category.id) })
                     }
                 }
                 .padding(.bottom, 24)
@@ -54,19 +54,29 @@ struct HomeView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .wall(let categoryId, let isSearching):
-                    WallView(categoryId: categoryId, isSearching: isSearching, namespace: namespace, onOpen: { path.append($0) },
-                             onDraft: { draft = $0 }, onAdd: { add($0) })
-                case .detail(let id, let context, let origin):
-                    DetailView(id: id, context: context, origin: origin, namespace: namespace)
+                    WallView(categoryId: categoryId, isSearching: isSearching, onOpen: open, onDraft: { draft = $0 }, onAdd: { add($0) })
+                case .detail(let id, let context, _):
+                    DetailView(id: id, context: context)
                 }
             }
         }
+        .environment(flight.spots)
         .sheet(item: $draft) { EntrySheet(draft: $0) }
         .sheet(isPresented: $isSettingsOpen) { SettingsView() }
     }
 
     private var subtitle: String {
         archive.records.isEmpty ? "아직 비어 있는 서재예요" : "작품 \(archive.records.uniqueWorks().count.formatted())개를 꽂아 두었어요"
+    }
+
+    private func open(_ route: Route) {
+        if case .detail(let id, _, let origin) = route {
+            flight.poster = { [archive, server] id in
+                archive.find(id).map { AnyView(RecordPoster(record: $0, width: 256, radius: 0).environment(archive).environment(server)) }
+            }
+            flight.prepare(from: PosterSpot(place: origin, id: id))
+        }
+        path.append(route)
     }
 
     private func add(_ categoryId: String? = nil) {

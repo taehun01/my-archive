@@ -5,7 +5,6 @@ import SwiftUI
 struct WallView: View {
     @State var categoryId: String?
     @State var isSearching: Bool
-    let namespace: Namespace.ID
     let onOpen: (Route) -> Void
     let onDraft: (RecordDraft) -> Void
     let onAdd: (String?) -> Void
@@ -79,7 +78,7 @@ struct WallView: View {
     private func item(_ record: ArchiveRecord) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             RecordPoster(record: record, width: isLarge ? 180 : 120)
-                .matchedTransitionSource(id: Route.Origin.wall.source(record.id), in: namespace) { $0.clipShape(.rect(cornerRadius: 6)) }
+                .posterSpot(.wall, record.id)
                 .shadow(color: .black.opacity(0.35), radius: 6, y: 5)
                 .padding(.bottom, 3)
             if isLarge {

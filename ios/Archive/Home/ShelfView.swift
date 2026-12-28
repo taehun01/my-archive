@@ -4,7 +4,6 @@ import SwiftUI
 /// 카테고리 한 칸: 벽에서 튀어나온 유리 선반에 포스터가 서 있다.
 struct ShelfView: View {
     let category: RecordCategory
-    let namespace: Namespace.ID
     let onOpen: (Route) -> Void
     let onDraft: (RecordDraft) -> Void
     let onAdd: () -> Void
@@ -74,7 +73,7 @@ struct ShelfView: View {
 
     private func book(_ record: ArchiveRecord) -> some View {
         RecordPoster(record: record, width: Self.width)
-            .matchedTransitionSource(id: Route.Origin.shelf.source(record.id), in: namespace) { $0.clipShape(.rect(cornerRadius: 6)) }
+            .posterSpot(.shelf, record.id)
             .shadow(color: .black.opacity(0.55), radius: 5, x: 3, y: 4)
             .frame(width: Self.width)
             .overlay(alignment: .bottom) {

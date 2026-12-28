@@ -3,7 +3,6 @@ import SwiftUI
 
 /// 홈의 큰 포스터: 새로 꽂은 작품이나 무작위로 꺼낸 작품을 넘겨 본다.
 struct HeroSection: View {
-    let namespace: Namespace.ID
     let onOpen: (Route) -> Void
     let onDraft: (RecordDraft) -> Void
     @Environment(Archive.self) private var archive
@@ -38,13 +37,12 @@ struct HeroSection: View {
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 20)
 
-            Coverflow(records: records, current: $current, cardWidth: 226, flip: flip, deal: deal) { record in
+            Coverflow(place: .hero, records: records, current: $current, cardWidth: 226, flip: flip, deal: deal) { record in
                 Button { onOpen(.detail(id: record.id, context: records.map(\.id), origin: .hero)) } label: {
                     RecordPoster(record: record, width: 226, radius: 9)
                 }
                 .buttonStyle(.plain)
                 .posterMenu(archive.sameWork(as: record), radius: 9, onDraft: onDraft)
-                .matchedTransitionSource(id: Route.Origin.hero.source(record.id), in: namespace) { $0.clipShape(.rect(cornerRadius: 9)) }
                 .accessibilityLabel(record.title)
             }
 
@@ -67,11 +65,14 @@ struct HeroSection: View {
             // 새로 꽂은 작품을 바로 보여 준다. 다른 화면에서 돌아올 때도 불리므로 보던 작품은 그대로 둔다.
             if old != new { withAnimation { show([], new) } } else if current == nil { current = new }
         }
-        .onChange(of: records.map(\.id)) { _, ids in
-            // 보던 작품이 지워졌으면 가운데 작품으로 옮겨, 포스터와 아래 제목이 어긋나지 않게 한다.
-            if let gone = current, !ids.contains(gone) {
+        .onChange(of: records.map(\.id)) { old, ids in
+            guard let id = current else { return }
+            if !ids.contains(id) {
+                // 보던 작품이 지워졌으면 가운데 작품으로 옮겨, 포스터와 아래 제목이 어긋나지 않게 한다.
                 current = picked.isEmpty ? newest.first?.id : ids[ids.count / 2]
-                // 목록이 짧아지면 스크롤이 끝으로 밀려 옮긴 자리를 놓치므로 새로 펼친다.
+                deal += 1
+            } else if let place = old.firstIndex(of: id), place != ids.firstIndex(of: id) {
+                // 다른 작품이 지워져 순서가 밀리면 스크롤이 옛 자리에 남으므로 새로 펼친다.
                 deal += 1
             }
         }

@@ -60,13 +60,16 @@ struct RecordPoster: View {
     var radius: CGFloat = 6
     @Environment(Archive.self) private var archive
     @Environment(Server.self) private var server
+    /// 찾은 주소. 다른 화면에서 다시 찾지 않게 함께 쓴다.
+    private static var foundURLs: [String: String] = [:]
     @State private var found: String?
 
     var body: some View {
-        Poster(url: record.poster.value ?? found, title: record.title, category: archive.category(record.categoryId), width: width, radius: radius)
+        Poster(url: record.poster.value ?? found ?? Self.foundURLs[record.id], title: record.title, category: archive.category(record.categoryId), width: width, radius: radius)
             .task(id: record.id) {
-                if record.poster.isMissing, let movie = record.movie {
+                if record.poster.isMissing, Self.foundURLs[record.id] == nil, let movie = record.movie {
                     found = try? await server.details(of: movie)?.reference.posterUrl.value
+                    Self.foundURLs[record.id] = found
                 }
             }
     }
