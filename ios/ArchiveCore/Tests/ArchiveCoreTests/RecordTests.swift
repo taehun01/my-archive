@@ -41,6 +41,26 @@ func record(_ id: String, title: String = "작품", rating: Double = 0, date: St
         #expect(records.sorted(by: .rating).map(\.id) == ["old", "none", "b", "a"])
     }
 
+    @Test func 오래된순은_날짜_없는_기록을_뒤에_둔다() {
+        let records = [record("none"), record("new", date: "2026-01-01"), record("old", date: "2025-01-01"), record("old2", date: "2025-01-01")]
+        #expect(records.sorted(by: .oldest).map(\.id) == ["old", "old2", "new", "none"])
+    }
+
+    @Test func 제목순은_가나다와_숫자_크기를_따른다() {
+        let records = [record("c", title: "토이 스토리 10"), record("a", title: "기생충"), record("b", title: "토이 스토리 2"), record("a2", title: "기생충", date: "2026-01-01")]
+        #expect(records.sorted(by: .title).map(\.id) == ["a2", "a", "b", "c"])
+    }
+
+    @Test func 추가한_순과_출시순() {
+        func saved(_ id: String, _ day: String, year: String?) -> ArchiveRecord {
+            ArchiveRecord(id: id, categoryId: "movie", title: id, createdAt: "2026-01-\(day)T00:00:00.000Z",
+                          movie: WorkReference(mediaType: .movie, tmdbId: 1, releaseYear: year))
+        }
+        let records = [saved("a", "02", year: "1999"), saved("b", "03", year: nil), saved("c", "01", year: "2024")]
+        #expect(records.sorted(by: .added).map(\.id) == ["b", "a", "c"])
+        #expect(records.sorted(by: .release).map(\.id) == ["c", "a", "b"])
+    }
+
     @Test func 같은_작품을_묶는다() {
         let movie = WorkReference(mediaType: .movie, tmdbId: 1)
         let tv = WorkReference(mediaType: .tv, tmdbId: 1)

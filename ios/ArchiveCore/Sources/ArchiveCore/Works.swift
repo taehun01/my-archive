@@ -2,7 +2,7 @@
 import Foundation
 
 public enum RecordOrder: String, Sendable, CaseIterable {
-    case recent, rating
+    case recent, oldest, added, title, release, rating
 }
 
 extension ArchiveRecord {
@@ -24,17 +24,34 @@ extension Double {
 }
 
 extension [ArchiveRecord] {
-    /// 최근순은 감상 날짜순이고 날짜 없는 기록은 뒤에 온다. 점수나 날짜가 같으면 나중에 저장한 기록이 앞선다.
+    /// 최근순과 오래된순은 감상 날짜순이다. 날짜나 출시 연도가 없는 기록은 어느 쪽이든 뒤에 온다.
+    /// 다른 순서에서 값이 같으면 최근순을 따르고, 날짜까지 같으면 나중에 저장한 기록이 앞선다.
     public func sorted(by order: RecordOrder) -> [ArchiveRecord] {
         enumerated().sorted { a, b in
-            if order == .rating, a.element.rating != b.element.rating {
-                return a.element.rating > b.element.rating
+            switch order {
+            case .recent: break
+            case .oldest:
+                // '~'는 숫자보다 뒤라 날짜 없는 기록이 가장 크다.
+                let (dateA, dateB) = (a.element.watchedDate ?? "~", b.element.watchedDate ?? "~")
+                return dateA != dateB ? dateA < dateB : a.offset < b.offset
+            case .added:
+                if a.element.createdAt != b.element.createdAt { return a.element.createdAt > b.element.createdAt }
+            case .title:
+                let result = a.element.title.compare(b.element.title, options: [.caseInsensitive, .numeric], locale: Self.korean)
+                if result != .orderedSame { return result == .orderedAscending }
+            case .release:
+                let (yearA, yearB) = (a.element.movie?.releaseYear ?? "", b.element.movie?.releaseYear ?? "")
+                if yearA != yearB { return yearA > yearB }
+            case .rating:
+                if a.element.rating != b.element.rating { return a.element.rating > b.element.rating }
             }
             // 날짜는 비어 있지 않으므로 날짜 없는 기록이 가장 작다.
             let (dateA, dateB) = (a.element.watchedDate ?? "", b.element.watchedDate ?? "")
             return dateA != dateB ? dateA > dateB : a.offset > b.offset
         }.map(\.element)
     }
+
+    private static var korean: Locale { Locale(identifier: "ko_KR") }
 
     /// 작품마다 앞에 있는 기록 하나만 남긴다.
     public func uniqueWorks() -> [ArchiveRecord] {

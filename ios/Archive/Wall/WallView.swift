@@ -10,10 +10,12 @@ struct WallView: View {
     let onAdd: (String?) -> Void
     @Environment(Archive.self) private var archive
     @Environment(PosterSpots.self) private var spots
-    @Environment(\.today) private var today
     @State private var query = ""
     @AppStorage("wallSort") private var sort = RecordOrder.recent
-    @AppStorage("isWallLarge") private var isLarge = false
+    @AppStorage("wallLayout") private var layout = WallLayout.grid
+
+    /// 목록의 맨 위.
+    private static let top = "top"
 
     var body: some View {
         let inCategory = archive.records.inCategory(categoryId)
@@ -37,11 +39,13 @@ struct WallView: View {
                                 }
                                 Divider()
                             }
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: isLarge ? 150 : 100), spacing: isLarge ? 18 : 12, alignment: .top)], spacing: isLarge ? 26 : 16) {
+                            LazyVGrid(columns: layout.columns, spacing: layout.spacing) {
                                 ForEach(group.records) { record in
-                                    Button { onOpen(.detail(id: record.id, context: ids, origin: .wall)) } label: { item(record) }
-                                        .buttonStyle(PosterButtonStyle())
-                                        .posterMenu([record], onDraft: onDraft)
+                                    Button { onOpen(.detail(id: record.id, context: ids, origin: .wall)) } label: {
+                                        WallItem(record: record, layout: layout, sort: sort, showsCategory: categoryId == nil)
+                                    }
+                                    .buttonStyle(PosterButtonStyle())
+                                    .posterMenu([record], onDraft: onDraft)
                                 }
                             }
                         }
@@ -49,9 +53,14 @@ struct WallView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
+                .id(Self.top)
             }
             // 정해 두지 않으면, 손가락으로 상세를 닫는 동안 목록이 옮겨 갔을 때 위쪽 막대의 바탕이 빠진다.
             .scrollEdgeEffectStyle(.hard, for: .top)
+            .onChange(of: [query, sort.rawValue, categoryId]) {
+                // 찾거나 순서를 바꾸면 결과의 처음부터 보여 준다.
+                scroll.scrollTo(Self.top, anchor: .top)
+            }
             .onChange(of: spots.returning) { _, spot in
                 // 상세에서 넘겨 본 작품으로 돌아갈 자리가 보이게 옮긴다.
                 if let spot, spot.place == .wall { scroll.scrollTo(spot.id) }
@@ -74,11 +83,12 @@ struct WallView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("보기", systemImage: "line.3.horizontal.decrease") {
-                    Picker("정렬", selection: $sort) {
-                        Label("최근순", systemImage: "calendar").tag(RecordOrder.recent)
-                        Label("평점순", systemImage: "star").tag(RecordOrder.rating)
+                    Picker("모양", selection: $layout) {
+                        ForEach(WallLayout.allCases, id: \.self) { Label($0.label, systemImage: $0.symbol).tag($0) }
                     }
-                    Toggle("크게 보기", systemImage: "square.grid.2x2", isOn: $isLarge)
+                    Picker("정렬", selection: $sort) {
+                        ForEach(RecordOrder.allCases, id: \.self) { Label($0.label, systemImage: $0.symbol).tag($0) }
+                    }
                 }
             }
             DefaultToolbarItem(kind: .search, placement: .bottomBar)
@@ -87,31 +97,6 @@ struct WallView: View {
                 Button("작품 꽂기", systemImage: "plus") { onAdd(categoryId) }
             }
         }
-    }
-
-    private func item(_ record: ArchiveRecord) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            RecordPoster(record: record, width: isLarge ? 180 : 120)
-                .posterSpot(.wall, record.id)
-                .shadow(color: .black.opacity(0.35), radius: 6, y: 5)
-                .padding(.bottom, 3)
-            if isLarge {
-                Text(record.title).font(.subheadline.bold()).lineLimit(2)
-            }
-            if let season = record.notes?.season {
-                Text(season).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
-            }
-            if isLarge, let date = record.watchedDate {
-                Text([record.statusNote, CalendarDate.format(date, today: today)].compactMap(\.self).joined(separator: " · "))
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-            if sort == .recent {
-                Stars(rating: record.rating, size: 11)
-            }
-        }
-        .contentShape(.rect)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([record.title, record.notes?.season, record.rating.ratingText].compactMap(\.self).joined(separator: ", "))
     }
 
     @ViewBuilder
