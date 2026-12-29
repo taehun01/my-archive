@@ -5,7 +5,7 @@ import FoundationNetworking
 import Testing
 @testable import ArchiveCore
 
-/// 작품 번호가 9면 없는 작품으로 답한다.
+/// 작품 번호가 9면 없는 작품으로, 8이면 읽을 수 없게 답한다.
 @MainActor
 private final class FakeCatalog {
     var isOffline = false
@@ -15,7 +15,7 @@ private final class FakeCatalog {
         guard !isOffline else { throw URLError(.notConnectedToInternet) }
         paths.append(request.url!.path)
         let id = Int(request.url!.lastPathComponent)!
-        let body = #"{"mediaType":"movie","tmdbId":\#(id),"title":"T","posterUrl":"https://a.com/\#(id).jpg","genres":["드라마"],"runtime":null,"overview":"줄거리","directors":["감독"],"cast":[]}"#
+        let body = id == 8 ? "{}" : #"{"mediaType":"movie","tmdbId":\#(id),"title":"T","posterUrl":"https://a.com/\#(id).jpg","genres":["드라마"],"runtime":null,"overview":"줄거리","directors":["감독"],"cast":[]}"#
         return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: id == 9 ? 404 : 200, httpVersion: nil, headerFields: nil)!)
     }
 }
@@ -48,6 +48,13 @@ private final class FakeCatalog {
         #expect(!a.hasMissingDetails && !b.hasMissingDetails && archive.find("c") == record("c"))
         await details.fillMissing()
         #expect(fake.paths == ["/api/movies/9", "/api/movies/1"])
+    }
+
+    @Test func 답이_잘못된_작품은_건너뛴다() async throws {
+        let (archive, details) = try makeDetails([record("broken", movie: movie(8)), record("a", movie: movie(1))])
+        await details.fillMissing()
+        #expect(archive.find("broken")?.hasMissingDetails == true && archive.find("a")?.hasMissingDetails == false)
+        #expect(archive.hasRecord(of: movie(1)) && !archive.hasRecord(of: movie(2)))
     }
 
     @Test func 끊기면_나중에_이어서_받고_연결하지_않았으면_묻지_않는다() async throws {

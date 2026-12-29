@@ -58,6 +58,11 @@ func record(_ id: String, title: String = "작품", rating: Double = 0, date: St
         #expect(CalendarDate.isValid("2024-02-29") && !CalendarDate.isValid("2026-02-29") && !CalendarDate.isValid("2026-1-1"))
     }
 
+    @Test func 매기지_않은_별점과_시즌만_적은_기록() {
+        #expect(0.0.ratingText == "별점 없음" && 3.0.ratingText == "3점" && 4.5.ratingText == "4.5점")
+        #expect(!RecordNotes(season: "시즌 1").hasDetails && RecordNotes(season: "시즌 1", review: "좋았다").hasDetails)
+    }
+
     @Test func 여러_기록에서_하나를_가리키는_이름() {
         func drama(_ notes: RecordNotes?) -> ArchiveRecord {
             ArchiveRecord(id: "a", categoryId: "drama", title: "작품", rating: 0, watchedDate: "2025-04-16", createdAt: "2025-04-16T00:00:00Z",
@@ -73,6 +78,8 @@ func record(_ id: String, title: String = "작품", rating: Double = 0, date: St
             ["https://image.tmdb.org/t/p/w780/a.jpg", "https://image.tmdb.org/t/p/w154/a.jpg"])
         #expect(PosterURL.candidates(for: "https://search1.kakaocdn.net/thumb/R120x174.q85/?fname=x", pixelWidth: 300).first ==
             "https://search1.kakaocdn.net/thumb/R600x0.q85/?fname=x")
+        #expect(PosterURL.otherSizes(of: "https://image.tmdb.org/t/p/w154/a.jpg").first == "https://image.tmdb.org/t/p/w780/a.jpg")
+        #expect(PosterURL.otherSizes(of: "https://a.com/a.jpg").isEmpty)
         #expect(PosterURL.isValid("data:image/jpeg;base64,AAAA") && !PosterURL.isValid("http://a.com/a.jpg"))
     }
 }

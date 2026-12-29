@@ -1,20 +1,32 @@
 import ArchiveCore
 import CryptoKit
+import Observation
 import UIKit
 
 /// 포스터를 받아 줄이고, 본 것은 기기에 두어 오프라인에서도 보이게 한다. iOS가 공간이 부족해 지우면 다시 받는다.
+@Observable
 final class PosterStore {
     static let shared = PosterStore()
     private let memory = NSCache<NSString, UIImage>()
-    /// 크기와 상관없이 마지막으로 받은 이미지.
+    /// 크기와 상관없이 지금까지 받은 가장 큰 이미지.
     private let previews = NSCache<NSString, UIImage>()
-    private var loads: [String: Task<UIImage?, Never>] = [:]
+    @ObservationIgnored private var loads: [String: Task<Loaded?, Never>] = [:]
+    /// 인터넷이 이어질 때마다 바뀐다. 화면에 있는 포스터 가운데 받지 못한 것을 다시 받는다.
+    private(set) var attempt = 0
+
+    private nonisolated struct Loaded: Sendable {
+        let image: UIImage
+        /// 원하던 크기를 받지 못해 기기에 있던 다른 크기를 쓴 것.
+        var isSubstitute = false
+    }
 
     private init() {
         memory.totalCostLimit = 150_000_000
-        previews.countLimit = 200
+        previews.totalCostLimit = 80_000_000
         Task { await Self.trim() }
     }
+
+    func retry() { attempt += 1 }
 
     func cached(_ url: String, pixelWidth: CGFloat) -> UIImage? {
         memory.object(forKey: Self.key(url, pixelWidth) as NSString)
@@ -29,14 +41,20 @@ final class PosterStore {
     func image(_ url: String, pixelWidth: CGFloat) async -> UIImage? {
         if let image = cached(url, pixelWidth: pixelWidth) { return image }
         let key = Self.key(url, pixelWidth)
-        if let load = loads[key] { return await load.value }
+        if let load = loads[key] { return await load.value?.image }
         let load = Task { await Self.load(url, pixelWidth: pixelWidth) }
         loads[key] = load
-        let image = await load.value
+        let loaded = await load.value
         loads[key] = nil
-        if let image {
-            memory.setObject(image, forKey: key as NSString, cost: Int(image.size.width * image.size.height * 4))
-            previews.setObject(image, forKey: url as NSString)
+        guard let loaded else { return nil }
+        let image = loaded.image
+        let cost = Int(image.size.width * image.size.height * 4)
+        // 대신 쓴 이미지는 남기지 않아, 다음에 보일 때 원하던 크기를 다시 받는다.
+        if !loaded.isSubstitute {
+            memory.setObject(image, forKey: key as NSString, cost: cost)
+        }
+        if image.size.width > preview(url)?.size.width ?? 0 {
+            previews.setObject(image, forKey: url as NSString, cost: cost)
         }
         return image
     }
@@ -44,26 +62,35 @@ final class PosterStore {
     private static func key(_ url: String, _ pixelWidth: CGFloat) -> String { "\(Int(pixelWidth)) \(url)" }
 
     private nonisolated static let folder = URL.cachesDirectory.appending(path: "posters")
-    private nonisolated static let limit = 600
+    private nonisolated static let limit = 1500
 
     @concurrent
-    private nonisolated static func load(_ url: String, pixelWidth: CGFloat) async -> UIImage? {
+    private nonisolated static func load(_ url: String, pixelWidth: CGFloat) async -> Loaded? {
         if PosterURL.isData(url) {
-            return PosterURL.decodeData(url).flatMap { shrink($0, pixelWidth) }
+            return PosterURL.decodeData(url).flatMap { shrink($0, pixelWidth) }.map { Loaded(image: $0) }
         }
         for candidate in PosterURL.candidates(for: url, pixelWidth: pixelWidth) {
-            let name = SHA256.hash(data: Data(candidate.utf8)).map { String(format: "%02x", $0) }.joined()
-            let file = folder.appending(path: name)
-            if let data = try? Data(contentsOf: file), let image = shrink(data, pixelWidth) {
-                return image
-            }
+            if let image = saved(candidate, pixelWidth) { return Loaded(image: image) }
             guard let remote = URL(string: candidate), let (data, response) = try? await URLSession.shared.data(from: remote),
                   (response as? HTTPURLResponse)?.statusCode == 200, let image = shrink(data, pixelWidth) else { continue }
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try? data.write(to: file, options: .atomic)
-            return image
+            try? data.write(to: file(for: candidate), options: .atomic)
+            return Loaded(image: image)
         }
-        return nil
+        // 인터넷이 없으면 다른 화면에서 본 크기라도 보여 준다.
+        return PosterURL.otherSizes(of: url).lazy.compactMap { saved($0, pixelWidth) }.first.map { Loaded(image: $0, isSubstitute: true) }
+    }
+
+    private nonisolated static func file(for url: String) -> URL {
+        folder.appending(path: SHA256.hash(data: Data(url.utf8)).map { String(format: "%02x", $0) }.joined())
+    }
+
+    /// 기기에 둔 포스터. 본 때를 적어 두어 자주 보는 포스터가 먼저 지워지지 않게 한다.
+    private nonisolated static func saved(_ url: String, _ pixelWidth: CGFloat) -> UIImage? {
+        let file = file(for: url)
+        guard let data = try? Data(contentsOf: file), let image = shrink(data, pixelWidth) else { return nil }
+        try? FileManager.default.setAttributes([.modificationDate: Date.now], ofItemAtPath: file.path(percentEncoded: false))
+        return image
     }
 
     /// 보여 줄 크기로 미리 풀어 두어 넘길 때 끊기지 않게 한다.
@@ -78,7 +105,7 @@ final class PosterStore {
         return UIImage(cgImage: image)
     }
 
-    /// 오래된 것부터 지운다.
+    /// 본 지 오래된 것부터 지운다.
     @concurrent
     private nonisolated static func trim() async {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []

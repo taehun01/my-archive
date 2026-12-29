@@ -23,8 +23,14 @@ struct EntryForm: View {
             Section {
                 HStack {
                     StarInput(rating: $draft.rating)
-                    Spacer()
-                    Text("\(draft.rating.formatted())점").font(.headline).monospacedDigit()
+                    Spacer(minLength: 0)
+                    // 좁은 화면에서는 '별점 없음'이 잘리지 않게 '없음'만 적는다.
+                    ViewThatFits(in: .horizontal) {
+                        Text(draft.rating.ratingText)
+                        Text(draft.rating > 0 ? draft.rating.ratingText : "없음").minimumScaleFactor(0.7)
+                    }
+                    .font(.headline).monospacedDigit().lineLimit(1)
+                    .foregroundStyle(draft.rating > 0 ? .primary : .secondary)
                 }
             }
             Section { dates }
@@ -117,10 +123,19 @@ struct EntryForm: View {
                 TextField("시즌 (예: 시즌 4 파트 1)", text: $draft.notes.season.orEmpty)
             case .place: TextField(label, text: $draft.notes.place.orEmpty)
             case .seat: TextField(label, text: $draft.notes.seat.orEmpty)
-            case .price: TextField("\(label)(원)", value: $draft.notes.price, format: .number).keyboardType(.numberPad)
+            case .price: TextField("\(label)(원)", text: $draft.notes.price.digits).keyboardType(.numberPad)
             case .quote: TextField(label, text: $draft.notes.quote.orEmpty, axis: .vertical).lineLimit(2...)
             case .review: TextField(label, text: $draft.notes.review.orEmpty, axis: .vertical).lineLimit(4...)
             }
+        }
+    }
+}
+
+extension Binding where Value == Int? {
+    /// 숫자만 받아 적는 대로 저장한다. value와 format을 받는 입력란은 입력을 마치기 전에 저장을 누르면 값을 놓칠 수 있다.
+    var digits: Binding<String> {
+        Binding<String> { wrappedValue.map { $0.formatted() } ?? "" } set: { text in
+            wrappedValue = Int(String(text.filter { ("0"..."9").contains($0) }.prefix(12)))
         }
     }
 }

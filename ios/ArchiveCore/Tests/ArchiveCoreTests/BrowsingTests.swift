@@ -41,6 +41,31 @@ import Testing
         #expect(records.matching("없는 작품").isEmpty)
     }
 
+    @Test func 부호를_빼거나_첫소리로_찾는다() {
+        let records = [record("a", title: "스파이더맨: 노 웨이 홈"), record("b", title: "기생충"), record("c", title: "?!")]
+        #expect(records.matching("스파이더맨 노웨이홈").map(\.id) == ["a"])
+        #expect(records.matching("ㄱㅅㅊ").map(\.id) == ["b"])
+        // 적는 중인 글자도 찾던 작품을 놓치지 않는다. 받침은 마지막 글자에서만 빠질 수 있다.
+        for typing in ["기ㅅ", "기새", "기생ㅊ", "기생추"] {
+            #expect(records.matching(typing).map(\.id) == ["b"])
+        }
+        #expect(records.matching("스파이더매 노").isEmpty)
+        #expect(records.matching("?").map(\.id) == ["c"])
+    }
+
+    @Test func 사람_이름은_두_글자부터_찾는다() {
+        var movie = record("a", title: "괴물")
+        movie.movieMetadata = WorkMetadata()
+        movie.movieMetadata?.directors = ["봉준호"]
+        movie.movieMetadata?.cast = ["송강호", "배두나"]
+        let records = [movie, record("b", title: "봉")]
+        #expect(records.matching("봉준호").map(\.id) == ["a"])
+        #expect(records.matching("ㅂㄷㄴ").map(\.id) == ["a"])
+        #expect(records.matching("봉").map(\.id) == ["b"])
+        // 서로 다른 이름을 이어 붙여 찾지는 않는다.
+        #expect(records.matching("강호배두").isEmpty)
+    }
+
     @Test func 평점순은_점수마다_묶는다() {
         let records = [record("a", rating: 3), record("b", rating: 5), record("c"), record("d", rating: 3)].sorted(by: .rating)
         let groups = records.wallGroups(by: .rating)

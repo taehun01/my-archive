@@ -19,7 +19,7 @@ struct PosterLight: View {
                 archive.category(record.categoryId).tint.opacity(0.35).background(Color.room)
             }
         }
-        .task(id: url) {
+        .task(id: PosterRequest(url: url, attempt: PosterStore.shared.attempt)) {
             guard let url, image == nil else { return }
             let image = await Self.image(for: url)
             if !Task.isCancelled {

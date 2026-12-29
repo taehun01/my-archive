@@ -7,6 +7,7 @@ struct HeroSection: View {
     let onDraft: (RecordDraft) -> Void
     @Environment(Archive.self) private var archive
     @Environment(PosterSpots.self) private var spots
+    @Environment(\.today) private var today
     @State private var current: String?
     /// 무작위로 꺼낸 작품. 비어 있으면 새로 꽂은 작품을 보여 준다.
     @State private var shuffled: [String] = []
@@ -55,7 +56,7 @@ struct HeroSection: View {
                     HStack(spacing: 10) {
                         Stars(rating: archive.sameWork(as: shown).averageRating)
                         if let date = shown.watchedDate {
-                            Text(CalendarDate.formatAgo(date)).font(.subheadline).foregroundStyle(Color.inkOnGlow)
+                            Text(CalendarDate.formatAgo(date, today: today)).font(.subheadline).foregroundStyle(Color.inkOnGlow)
                         }
                     }
                 }

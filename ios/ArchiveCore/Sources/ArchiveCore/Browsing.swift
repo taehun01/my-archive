@@ -36,12 +36,6 @@ extension [ArchiveRecord] {
         filter { categoryId == nil || $0.categoryId == categoryId }
     }
 
-    /// 제목과 시즌에서 찾는다. 찾는 말이 비어 있으면 모두 남긴다.
-    public func matching(_ query: String) -> [ArchiveRecord] {
-        let key = query.searchKey
-        return filter { key.isEmpty || ($0.title + ($0.notes?.season ?? "")).searchKey.contains(key) }
-    }
-
     /// 이미 order로 정렬한 기록을 진열장의 단으로 나눈다.
     public func wallGroups(by order: RecordOrder) -> [WallGroup] {
         guard order == .rating else { return isEmpty ? [] : [WallGroup(rating: nil, records: self)] }

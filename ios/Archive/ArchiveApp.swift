@@ -61,6 +61,7 @@ private struct RootView: View {
 
     var body: some View {
         HomeView()
+            .tracksToday()
             .onChange(of: scenePhase, initial: true) {
                 if scenePhase == .active {
                     Task { await catchUp() }
@@ -71,6 +72,7 @@ private struct RootView: View {
                 for await path in NWPathMonitor() {
                     let isOnline = path.status == .satisfied
                     if isOnline, !wasOnline {
+                        PosterStore.shared.retry()
                         await catchUp()
                     }
                     wasOnline = isOnline

@@ -14,6 +14,8 @@ public final class Archive {
     @ObservationIgnored let database: Database
     @ObservationIgnored private var byId: [String: ArchiveRecord] = [:]
     @ObservationIgnored private var byWork: [String: [ArchiveRecord]] = [:]
+    /// 마지막으로 읽은 JSON과 그 기록. 하나를 고칠 때 바뀌지 않은 기록까지 다시 풀지 않는다.
+    @ObservationIgnored private var decoded: [String: (data: String, record: ArchiveRecord?)] = [:]
 
     static let recordPrefix = "record:"
     static let categoriesKey = "categories"
@@ -38,6 +40,12 @@ public final class Archive {
     public func sameWork(as record: ArchiveRecord) -> [ArchiveRecord] {
         _ = records
         return byWork[record.workKey] ?? [record]
+    }
+
+    /// 검색에서 찾은 작품의 기록이 이미 있는지.
+    public func hasRecord(of work: WorkReference) -> Bool {
+        _ = records
+        return work.workKey.map { byWork[$0] != nil } ?? false
     }
 
     /// id가 같은 기록이 있으면 고치고 없으면 추가한다.
@@ -109,15 +117,22 @@ public final class Archive {
         var records: [ArchiveRecord] = []
         var categories = RecordCategory.defaults
         var unreadable = 0
+        var decoded: [String: (data: String, record: ArchiveRecord?)] = [:]
         for (key, data) in try database.items() {
             if key == Self.categoriesKey {
                 categories = RecordCategory.parse(data) ?? categories
-            } else if let record = Self.decode(data, key: key) {
+                continue
+            }
+            let known = self.decoded[key]
+            let record = if let known, known.data == data { known.record } else { Self.decode(data, key: key) }
+            decoded[key] = (data, record)
+            if let record {
                 records.append(record)
             } else {
                 unreadable += 1
             }
         }
+        self.decoded = decoded
         byId = Dictionary(records.map { ($0.id, $0) }) { _, last in last }
         byWork = Dictionary(grouping: records, by: \.workKey).mapValues { $0.sorted(by: .recent) }
         self.records = records

@@ -1,4 +1,5 @@
 /// 정렬과, 같은 작품의 기록을 하나로 묶는 기준.
+import Foundation
 
 public enum RecordOrder: String, Sendable, CaseIterable {
     case recent, rating
@@ -7,11 +8,19 @@ public enum RecordOrder: String, Sendable, CaseIterable {
 extension ArchiveRecord {
     /// 검색으로 고른 작품은 작품 번호로, 직접 입력한 작품은 카테고리와 제목으로 구분한다.
     public var workKey: String {
-        if let movie, let id = movie.externalId ?? movie.tmdbId.map(String.init) {
-            return "\(movie.mediaType.rawValue):\(id)"
-        }
-        return "\(categoryId):\(title.searchKey)"
+        movie?.workKey ?? "\(categoryId):\(title.searchKey)"
     }
+}
+
+extension WorkReference {
+    var workKey: String? {
+        (externalId ?? tmdbId.map(String.init)).map { "\(mediaType.rawValue):\($0)" }
+    }
+}
+
+extension Double {
+    /// 별점을 글자로. 0점은 매기지 않은 것이다.
+    public var ratingText: String { self == 0 ? "별점 없음" : "\(formatted())점" }
 }
 
 extension [ArchiveRecord] {

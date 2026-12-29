@@ -20,10 +20,10 @@ struct Poster: View {
             .overlay {
                 if let image {
                     Image(uiImage: image).resizable().scaledToFill().transition(.opacity)
-                } else if url == nil || loaded?.url == url {
-                    Cover(title: title, category: category)
                 } else if let preview = url.flatMap({ PosterStore.shared.preview($0) }) {
                     Image(uiImage: preview).resizable().scaledToFill()
+                } else if url == nil || loaded?.url == url {
+                    Cover(title: title, category: category)
                 } else {
                     // 받는 동안 은은하게 밝아졌다 어두워진다.
                     Color(white: 0.2).phaseAnimator([0, 0.09]) { $0.overlay(.white.opacity($1)) } animation: { _ in
@@ -32,7 +32,7 @@ struct Poster: View {
                 }
             }
             .clipShape(.rect(cornerRadius: radius))
-            .task(id: url) {
+            .task(id: PosterRequest(url: url, attempt: PosterStore.shared.attempt)) {
                 guard let url, image == nil else { return }
                 let isBlank = PosterStore.shared.preview(url) == nil
                 let image = await PosterStore.shared.image(url, pixelWidth: width * displayScale)
@@ -42,6 +42,12 @@ struct Poster: View {
             }
             .accessibilityHidden(true)
     }
+}
+
+/// 주소가 바뀌거나 인터넷이 다시 이어지면 포스터를 새로 받는다.
+struct PosterRequest: Equatable {
+    let url: String?
+    let attempt: Int
 }
 
 /// 포스터를 누르면 살짝 눌렸다가 튕겨 돌아온다.

@@ -1,3 +1,4 @@
+import ArchiveCore
 import SwiftUI
 
 /// 별점 표시.
@@ -11,7 +12,7 @@ struct Stars: View {
         }
         .font(.system(size: size))
         .accessibilityElement()
-        .accessibilityLabel("별점 5점 만점에 \(rating.formatted())점")
+        .accessibilityLabel(rating == 0 ? rating.ratingText : "별점 5점 만점에 \(rating.ratingText)")
     }
 }
 
@@ -35,7 +36,7 @@ struct StarInput: View {
         .sensoryFeedback(.selection, trigger: rating)
         .accessibilityElement()
         .accessibilityLabel("별점")
-        .accessibilityValue("\(rating.formatted())점")
+        .accessibilityValue(rating.ratingText)
         .accessibilityAdjustableAction { direction in
             rating = min(5, max(0, rating + (direction == .increment ? 0.5 : -0.5)))
         }

@@ -29,7 +29,9 @@ public final class WorkDetails {
                 guard let work = try await server.details(of: movie) else { continue }
                 works.append(work)
             } catch ServerError.status(let code) where code != 429 && code != 503 {
-                // 없어졌거나 답이 잘못된 작품은 건너뛴다. 뒤의 작품까지 막히지 않게 한다.
+                // 없어진 작품은 건너뛴다. 뒤의 작품까지 막히지 않게 한다.
+            } catch is DecodingError {
+                // 답이 잘못된 작품도 건너뛴다.
             } catch {
                 break
             }

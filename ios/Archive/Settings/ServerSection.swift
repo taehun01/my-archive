@@ -17,9 +17,23 @@ struct ServerSection: View {
                     .autocorrectionDisabled()
                     .submitLabel(.go)
                     .onSubmit { connect() }
-                Button("연결") { connect() }.disabled(key.isBlank || isConnecting)
+                Button { connect() } label: {
+                    HStack {
+                        Text("연결")
+                        Spacer()
+                        if isConnecting { ProgressView() }
+                    }
+                }
+                .disabled(key.isBlank || isConnecting)
             } else if records.receivedCount == nil {
-                Button("서버의 기록 받기") { Task { await records.receive() } }.disabled(records.status == .receiving)
+                Button { Task { await records.receive() } } label: {
+                    HStack {
+                        Text("서버의 기록 받기")
+                        Spacer()
+                        if records.status == .receiving { ProgressView() }
+                    }
+                }
+                .disabled(records.status == .receiving)
             } else {
                 LabeledContent("작품 검색", value: "연결됨")
             }

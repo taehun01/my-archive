@@ -30,8 +30,16 @@ public enum PosterURL {
         return urls.enumerated().filter { index, item in !urls[..<index].contains(item) }.map(\.element)
     }
 
+    /// 같은 이미지의 다른 크기. 큰 것부터. 인터넷이 없을 때 받아 둔 것이 있는지 찾는다.
+    public static func otherSizes(of url: String) -> [String] {
+        guard let match = url.wholeMatch(of: tmdb) else { return [] }
+        return tmdbWidths.reversed().map { "\(match.1)w\($0)\(match.2)" }
+    }
+
+    private static var tmdb: Regex<(Substring, Substring, Substring)> { /(https:\/\/image\.tmdb\.org\/t\/p\/)w[0-9]+(\/.+)/ }
+
     private static func sized(_ url: String, pixelWidth: Double) -> String {
-        if let match = url.wholeMatch(of: /(https:\/\/image\.tmdb\.org\/t\/p\/)w[0-9]+(\/.+)/) {
+        if let match = url.wholeMatch(of: tmdb) {
             let width = tmdbWidths.first { Double($0) >= pixelWidth * 0.8 } ?? 780
             return "\(match.1)w\(width)\(match.2)"
         }

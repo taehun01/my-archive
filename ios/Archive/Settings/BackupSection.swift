@@ -5,6 +5,8 @@ import UniformTypeIdentifiers
 /// 모든 기록을 파일로 내보내고, 내보낸 파일을 다시 불러온다.
 struct BackupSection: View {
     @Environment(Archive.self) private var archive
+    @Environment(\.today) private var today
+    @AppStorage(SettingKey.lastExport) private var lastExport: String?
     @State private var file: BackupFile?
     @State private var isImporting = false
     @State private var plan: RestorePlan?
@@ -22,7 +24,9 @@ struct BackupSection: View {
                 .fileExporter(isPresented: isPresented($file), document: file, contentType: .json,
                               defaultFilename: "내 서재 \(CalendarDate.today())") { result in
                     switch result {
-                    case .success: notice = Notice(title: "기록을 파일로 내보냈어요")
+                    case .success:
+                        lastExport = CalendarDate.today()
+                        notice = Notice(title: "기록을 파일로 내보냈어요")
                     case .failure: notice = Notice(title: "내보내지 못했어요", message: "저장 공간을 확인하고 다시 시도해 주세요.")
                     }
                 }
@@ -47,9 +51,14 @@ struct BackupSection: View {
         } header: {
             Text("기록 파일")
         } footer: {
-            Text("앱을 지우면 기록도 함께 지워져요. 가끔 파일로 내보내 iCloud Drive처럼 아이폰 밖에 두세요. 직접 올린 사진도 파일에 들어가요.")
+            Text(exported + "앱을 지우면 기록도 함께 지워져요. 가끔 파일로 내보내 iCloud Drive처럼 아이폰 밖에 두세요. 직접 올린 사진도 파일에 들어가요.")
         }
         .alert(notice?.title ?? "", isPresented: isPresented($notice), presenting: notice) { _ in } message: { Text($0.message) }
+    }
+
+    private var exported: String {
+        guard let lastExport, CalendarDate.isValid(lastExport) else { return "" }
+        return "마지막으로 내보낸 날: \(CalendarDate.format(lastExport, today: today)) (\(CalendarDate.formatAgo(lastExport, today: today)))\n"
     }
 
     private func isPresented<Value>(_ value: Binding<Value?>) -> Binding<Bool> {

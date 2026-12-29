@@ -34,7 +34,7 @@ struct RecordEntries: View {
                     }
                 }
             }
-        } else if let record = records.first, let notes = record.notes {
+        } else if let record = records.first, let notes = record.notes, notes.hasDetails {
             VStack(alignment: .leading, spacing: 12) {
                 Divider()
                 Text("내 기록").font(.headline)
@@ -48,7 +48,7 @@ struct RecordEntries: View {
             if record.notes?.season != nil {
                 Text(record.periodSummary).font(.subheadline).foregroundStyle(.secondary)
             }
-            if let notes = record.notes {
+            if let notes = record.notes, notes.hasDetails {
                 NotesView(notes: notes, categoryId: record.categoryId)
             }
             HStack {

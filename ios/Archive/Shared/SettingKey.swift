@@ -2,4 +2,6 @@
 enum SettingKey {
     /// 큰 포스터를 '반듯이' 보기.
     static let isHeroFlat = "isHeroFlat"
+    /// 기록 파일을 마지막으로 내보낸 날.
+    static let lastExport = "lastExport"
 }

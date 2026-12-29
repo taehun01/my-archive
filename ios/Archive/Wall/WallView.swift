@@ -10,6 +10,7 @@ struct WallView: View {
     let onAdd: (String?) -> Void
     @Environment(Archive.self) private var archive
     @Environment(PosterSpots.self) private var spots
+    @Environment(\.today) private var today
     @State private var query = ""
     @AppStorage("wallSort") private var sort = RecordOrder.recent
     @AppStorage("isWallLarge") private var isLarge = false
@@ -26,7 +27,11 @@ struct WallView: View {
                         VStack(spacing: 14) {
                             if let rating = group.rating {
                                 HStack {
-                                    Stars(rating: rating, size: 17)
+                                    if rating > 0 {
+                                        Stars(rating: rating, size: 17)
+                                    } else {
+                                        Text(rating.ratingText).font(.subheadline.weight(.semibold))
+                                    }
                                     Spacer()
                                     Text("\(group.records.count)개").font(.subheadline).foregroundStyle(.secondary)
                                 }
@@ -65,7 +70,7 @@ struct WallView: View {
                 ForEach(archive.categories) { Label($0.label, systemImage: $0.symbol).tag(Optional($0.id)) }
             }
         }
-        .searchable(text: $query, isPresented: $isSearching, prompt: "서재에서 찾기")
+        .searchable(text: $query, isPresented: $isSearching, prompt: "제목, 사람, 초성")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("보기", systemImage: "line.3.horizontal.decrease") {
@@ -97,7 +102,7 @@ struct WallView: View {
                 Text(season).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
             }
             if isLarge, let date = record.watchedDate {
-                Text([record.statusNote, CalendarDate.format(date)].compactMap(\.self).joined(separator: " · "))
+                Text([record.statusNote, CalendarDate.format(date, today: today)].compactMap(\.self).joined(separator: " · "))
                     .font(.footnote).foregroundStyle(.secondary)
             }
             if sort == .recent {
@@ -106,7 +111,7 @@ struct WallView: View {
         }
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([record.title, record.notes?.season, "\(record.rating.formatted())점"].compactMap(\.self).joined(separator: ", "))
+        .accessibilityLabel([record.title, record.notes?.season, record.rating.ratingText].compactMap(\.self).joined(separator: ", "))
     }
 
     @ViewBuilder

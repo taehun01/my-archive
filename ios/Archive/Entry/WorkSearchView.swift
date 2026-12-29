@@ -46,7 +46,8 @@ struct WorkSearchView: View {
                             .accessibilityLabel("적은 제목 그대로 꽂기: \(title)")
                     }
                     ForEach(Array(results.enumerated()), id: \.offset) { _, work in
-                        tile(work.reference.posterUrl.value, work.title, category, name: work.title, note: work.note) { draft.select(work) }
+                        tile(work.reference.posterUrl.value, work.title, category, name: work.title, note: work.note,
+                             isOwned: archive.hasRecord(of: work.reference)) { draft.select(work) }
                     }
                 }
                 .opacity(status == .loading && !results.isEmpty ? 0.5 : 1)
@@ -112,7 +113,8 @@ struct WorkSearchView: View {
         .foregroundStyle(.secondary)
     }
 
-    private func tile(_ url: String?, _ title: String, _ category: RecordCategory, name: String, note: String?, pick: @escaping () -> Void) -> some View {
+    private func tile(_ url: String?, _ title: String, _ category: RecordCategory, name: String, note: String?, isOwned: Bool = false,
+                      pick: @escaping () -> Void) -> some View {
         Button {
             pick()
             if draft.categoryId != categoryId {
@@ -126,6 +128,9 @@ struct WorkSearchView: View {
                 Text(name).font(.footnote.bold()).lineLimit(2)
                 if let note {
                     Text(note).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                }
+                if isOwned {
+                    Label("서재에 있어요", systemImage: "checkmark").font(.caption.weight(.semibold)).labelIconToTitleSpacing(4)
                 }
             }
             .contentShape(.rect)

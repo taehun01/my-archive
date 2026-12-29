@@ -31,6 +31,8 @@ public struct RecordNotes: Codable, Equatable, Sendable {
     }
 
     public var isEmpty: Bool { self == RecordNotes() }
+    /// 시즌은 제목 아래에 따로 보여 주므로, 시즌 말고 적은 내용이 있는지.
+    public var hasDetails: Bool { self != RecordNotes(season: season) }
 }
 
 /// 감상 기록 하나. 웹 앱과 같은 JSON으로 주고받으므로 필드 이름을 바꾸지 않는다. 형식은 웹의 recordParser.ts와 같아야 한다.
@@ -138,6 +140,6 @@ func isValidRating(_ value: Double) -> Bool {
 extension String {
     public var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
     public var isBlank: Bool { trimmed.isEmpty }
-    /// 찾기와 비교에 쓰는 값. 띄어쓰기와 대소문자를 무시한다.
+    /// 직접 적은 제목이 같은 작품인지 견주는 값. 띄어쓰기와 대소문자를 무시한다.
     public var searchKey: String { lowercased().filter { !$0.isWhitespace } }
 }

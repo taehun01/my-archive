@@ -42,7 +42,7 @@ struct ShelfView: View {
                             }
                             .buttonStyle(BookButtonStyle())
                             .posterMenu(archive.sameWork(as: record), onDraft: onDraft)
-                            .accessibilityLabel("\(record.title), \(archive.sameWork(as: record).averageRating.formatted())점")
+                            .accessibilityLabel("\(record.title), \(archive.sameWork(as: record).averageRating.ratingText)")
                         }
                         if records.isEmpty {
                             Button("\(category.label)에 첫 작품 꽂기", systemImage: "plus", action: onAdd)

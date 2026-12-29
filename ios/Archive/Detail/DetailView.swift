@@ -34,7 +34,8 @@ struct DetailView: View {
                         WorkSummary(record: record, same: same)
                         VStack(alignment: .leading, spacing: 28) {
                             RecordEntries(records: same, opened: record.id, onEdit: { draft = RecordDraft(editing: $0) }, onRemove: { removing = $0 })
-                            WorkInfoView(record: record)
+                            // 다른 작품으로 고쳐 연결하면 앞 작품의 정보를 버리고 새로 불러온다.
+                            WorkInfoView(record: record).id(record.workKey)
                         }
                         .id(record.id)
                     }
