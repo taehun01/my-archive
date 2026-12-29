@@ -221,6 +221,20 @@ extension ArchiveRecord {
     }
 }
 
+extension ArchiveRecord {
+    /// 목록에 한 줄로 적는 만든 사람. 감독, 저자, 개발사 가운데 있는 것.
+    public var creator: String? {
+        let metadata = movieMetadata
+        return [metadata?.directors, metadata?.authors, metadata?.developers].compactMap { $0?.first }.first
+    }
+
+    /// 목록에 적는 짧은 글. 직접 적은 감상평이나 명대사, 없으면 줄거리.
+    public var excerpt: String? {
+        [notes?.review, notes?.quote, movieMetadata?.overview].compactMap(\.self).first { !$0.isBlank }?
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+}
+
 public struct WorkSeason: Decodable, Hashable, Sendable {
     public let name: String
     public let posterUrl: String?

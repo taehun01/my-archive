@@ -57,22 +57,35 @@ struct WallItem: View {
     }
 
     private var row: some View {
-        HStack(spacing: 14) {
-            poster(58).frame(width: 58)
+        HStack(alignment: .top, spacing: 14) {
+            poster(76).frame(width: 76)
             VStack(alignment: .leading, spacing: 4) {
                 Text(record.title).font(.headline).lineLimit(2)
-                Group {
-                    if let text = line([showsCategory ? archive.category(record.categoryId).label : nil, year, record.notes?.season]) { Text(text) }
-                    if let text = line([record.statusNote, date]) { Text(text) }
+                if let text = line([showsCategory ? archive.category(record.categoryId).label : nil, record.notes?.season, year, record.creator]) {
+                    Text(text).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                 }
-                .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                if sort != .rating {
-                    Stars(rating: record.rating, size: 12)
+                if let excerpt = record.excerpt {
+                    Text(excerpt).font(.footnote).foregroundStyle(.white.opacity(0.78)).lineLimit(2)
+                }
+                Spacer(minLength: 4)
+                HStack {
+                    if sort != .rating {
+                        Stars(rating: record.rating, size: 12)
+                    }
+                    Spacer(minLength: 8)
+                    if let text = line([record.statusNote, date]) {
+                        Text(text).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                    }
                 }
             }
             .multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        // 별점과 날짜를 포스터의 아랫단에 맞춘다.
+        .fixedSize(horizontal: false, vertical: true)
+        // 행 사이를 가르는 선. 글이 시작하는 자리부터 긋는다.
+        .padding(.bottom, 14)
+        .overlay(alignment: .bottom) { Divider().padding(.leading, 90) }
     }
 
     private func poster(_ width: CGFloat) -> some View {

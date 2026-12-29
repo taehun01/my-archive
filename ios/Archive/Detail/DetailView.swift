@@ -1,7 +1,7 @@
 import ArchiveCore
 import SwiftUI
 
-/// 작품 앞에 선 화면: 큰 포스터를 좌우로 넘기며 같은 목록의 이웃 작품을 이어 본다.
+/// 작품 앞에 선 화면: 좌우로 넘기며 같은 목록의 이웃 작품을 이어 본다.
 struct DetailView: View {
     @Environment(Archive.self) private var archive
     @Environment(\.dismiss) private var dismiss
@@ -9,6 +9,8 @@ struct DetailView: View {
     @State private var draft: RecordDraft?
     @State private var removing: ArchiveRecord?
     @State private var flip = Flip()
+    /// 작품 정보의 높이. 그 위의 바까지가 좌우로 넘기는 자리다.
+    @State private var infoHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(id: String, context: [String]) {
@@ -20,7 +22,7 @@ struct DetailView: View {
         let record = opened.current.flatMap { archive.find($0) }
         ScrollView {
             VStack(spacing: 0) {
-                Coverflow(place: .detail, records: records, current: $opened.current, cardWidth: 256, flip: flip) { record, tap in
+                Coverflow(place: .detail, records: records, current: $opened.current, cardWidth: 256, sideDim: 0.16, flip: flip) { record, tap in
                     Button(action: tap) { RecordPoster(record: record, width: 256, radius: 9) }
                         .buttonStyle(.plain)
                         .accessibilityLabel(record.title)
@@ -36,6 +38,7 @@ struct DetailView: View {
                             RecordEntries(records: same, opened: record.id, onEdit: { draft = RecordDraft(editing: $0) }, onRemove: { removing = $0 })
                             // 다른 작품으로 고쳐 연결하면 앞 작품의 정보를 버리고 새로 불러온다.
                             WorkInfoView(record: record).id(record.workKey)
+                                .onGeometryChange(for: CGFloat.self, of: \.size.height) { infoHeight = $0 }
                         }
                         .id(record.id)
                     }
@@ -48,9 +51,10 @@ struct DetailView: View {
                     }
                 }
             }
+            .background { FlipArea().padding(.bottom, infoHeight) }
             .padding(.horizontal, 24)
             .padding(.bottom, 40)
-            .background(alignment: .top) { PosterGlow(records: records, current: opened.current, flip: flip).padding(.horizontal, -24) }
+            .background(alignment: .top) { PosterGlow(records: records, current: opened.current, flip: flip, dim: 0.35).padding(.horizontal, -24) }
         }
         .background(Color.room)
         .scrollEdgeEffectStyle(.soft, for: .top)

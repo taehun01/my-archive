@@ -83,6 +83,19 @@ func record(_ id: String, title: String = "작품", rating: Double = 0, date: St
         #expect(!RecordNotes(season: "시즌 1").hasDetails && RecordNotes(season: "시즌 1", review: "좋았다").hasDetails)
     }
 
+    @Test func 목록에_적는_만든_사람과_짧은_글() throws {
+        func make(_ rest: String) throws -> ArchiveRecord {
+            try decode(#"{"id":"a","categoryId":"movie","title":"b","rating":0,"createdAt":"x""# + rest + "}")
+        }
+        let metadata = #","movieMetadata":{"genres":[],"overview":"줄거리\n 둘째 줄","directors":["감독","둘째"],"cast":["배우"]}"#
+        let plain = try make(metadata)
+        #expect(plain.creator == "감독" && plain.excerpt == "줄거리 둘째 줄")
+        #expect(try make(metadata + #","notes":{"quote":"명대사"}"#).excerpt == "명대사")
+        #expect(try make(metadata + #","notes":{"quote":"명대사","review":"감상"}"#).excerpt == "감상")
+        let empty = try make("")
+        #expect(empty.creator == nil && empty.excerpt == nil)
+    }
+
     @Test func 여러_기록에서_하나를_가리키는_이름() {
         func drama(_ notes: RecordNotes?) -> ArchiveRecord {
             ArchiveRecord(id: "a", categoryId: "drama", title: "작품", rating: 0, watchedDate: "2025-04-16", createdAt: "2025-04-16T00:00:00Z",

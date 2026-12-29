@@ -8,6 +8,10 @@ struct Coverflow<Card: View>: View {
     /// 가운데 작품의 id.
     @Binding var current: String?
     let cardWidth: CGFloat
+    /// 양옆 포스터의 크기와 간격을 정하는 폭. 상세의 가운데 포스터는 더 크지만 양옆은 홈과 같다.
+    var sideWidth: CGFloat = 226
+    /// 양옆 포스터를 더 어둡게 하는 정도. 상세에서는 가운데 작품이 도드라지게 한다.
+    var sideDim = 0.0
     /// 넘긴 자리를 알려 줄 곳.
     let flip: Flip
     /// 바뀔 때마다 포스터를 아래에서 새로 펼친다.
@@ -30,7 +34,8 @@ struct Coverflow<Card: View>: View {
 
     var body: some View {
         let center = records.firstIndex { $0.id == current } ?? 0
-        let look = isFlat ? Look.flat : .tilted
+        let look = (isFlat ? Look.flat : .tilted).resized(by: sideWidth / cardWidth)
+        let dim = look.dim + sideDim
         GeometryReader { proxy in
             // 포스터가 손가락과 똑같이 움직이게, 보이는 간격만큼 띄워 둔다.
             let stride = cardWidth * (1 + look.tuck)
@@ -46,7 +51,7 @@ struct Coverflow<Card: View>: View {
                                 Color(hex: 0x0D0D0E)
                                     .clipShape(.rect(cornerRadius: 9))
                                     .visualEffect { content, proxy in
-                                        content.opacity(min(1, abs(slot.distance(proxy).shown)) * look.dim)
+                                        content.opacity(min(1, abs(slot.distance(proxy).shown)) * dim)
                                     }
                                     .allowsHitTesting(false)
                             }
@@ -231,4 +236,9 @@ private nonisolated struct Look: Sendable {
 
     static let tilted = Look(tilt: -44, tuck: -0.22, shrink: 0.13, dim: 0.45)
     static let flat = Look(tilt: 0, tuck: 0.04, shrink: 0.16, dim: 0.5)
+
+    /// 가운데는 그대로 두고 양옆의 크기와 간격만 바꾼다.
+    func resized(by ratio: Double) -> Look {
+        Look(tilt: tilt, tuck: (1 + tuck) * ratio - 1, shrink: 1 - (1 - shrink) * ratio, dim: dim)
+    }
 }

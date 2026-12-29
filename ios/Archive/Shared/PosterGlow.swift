@@ -6,6 +6,8 @@ struct PosterGlow: View {
     let records: [ArchiveRecord]
     let current: String?
     let flip: Flip
+    /// 빛을 어둡게 하는 정도. 상세에서는 가운데 포스터가 도드라지게 한다.
+    var dim = 0.0
 
     /// 화면 위로 넘치는 높이. 제목 막대와 상태 막대 뒤, 끌어내린 자리까지 빛이 이어진다.
     private static let spill: CGFloat = 390
@@ -29,6 +31,7 @@ struct PosterGlow: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: Self.spill + Self.height)
+        .overlay { Color.room.opacity(dim) }
         .mask {
             LinearGradient(stops: [.init(color: .black, location: (Self.spill + Self.height * 0.58) / (Self.spill + Self.height)), .init(color: .clear, location: 1)],
                            startPoint: .top, endPoint: .bottom)
