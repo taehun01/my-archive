@@ -35,14 +35,15 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 
 - 열기: Xcode로 `Archive.xcodeproj`. 파일을 폴더에 넣으면 프로젝트에 저절로 들어간다.
 - 빌드: `xcodebuild -project Archive.xcodeproj -scheme Archive -destination 'generic/platform=iOS Simulator' build`
-- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 상세에서 삭제한 뒤 옮길 자리, 작성, 서버의 기록 받기, 기록 파일, 작품 정보 채우기)
+- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 상세에서 삭제한 뒤 옮길 자리, 작성, 서버의 기록 받기, 기록 파일, 작품 정보 채우기, 리캡 집계)
 - `Archive 예시` 스킴으로 실행하거나 `-samples`를 붙이면 저장하지 않는 예시 기록(`SampleRecords`)으로 연다(디버그 빌드).
 
 | 고칠 내용 | 파일 |
 | --- | --- |
 | 앱의 시작점, 서버 주소 | `Archive/ArchiveApp.swift` |
 | 앱 아이콘(Icon Composer로 연다. 유리 층 3개) | `Archive/AppIcon.icon` |
-| 홈의 큰 포스터와 선반 | `Archive/Home/` (화면 연결 `HomeView`) |
+| 홈의 큰 포스터와 선반, 리캡 카드 | `Archive/Home/` (화면 연결 `HomeView`) |
+| 월간·연간 리캡 | `Archive/Recap/` (화면과 기간 옮기기 `RecapView`, 표지·달력·열두 달 같은 포스터 `RecapPosters`, 숫자·막대·남긴 말 `RecapNumbers`) |
 | 진열장(찾기, 정렬, 모양) | `Archive/Wall/` (기록 하나 `WallItem`, 모양과 정렬 이름 `WallLayout`) |
 | 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 좌우로 넘기는 자리 `FlipArea`, 삭제 확인 `RemoveRecord`) |
 | 추가·수정 | `Archive/Entry/` (시트와 저장 `EntrySheet`, 작품 고르기 `WorkSearchView`, 별점·날짜·더 적기 `EntryForm`) |
@@ -53,6 +54,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 기록과 작품의 형식 | `ArchiveCore/Sources/ArchiveCore/`의 `ArchiveRecord`, `Work`, `Stored`, `PosterURL` |
 | 카테고리, 적는 날짜와 항목, 날짜 표시, 정렬·묶기 | 같은 곳의 `RecordCategory`, `RecordFields`, `CalendarDate`, `Works` |
 | 홈과 진열장에 놓는 순서, 찾기, 상세에서 넘겨 보는 자리 | 같은 곳의 `Browsing`, `Finding`, `OpenedWorks` |
+| 리캡의 기간과 집계 | 같은 곳의 `Recap` |
 | 기록 창구, 기기 저장(SQLite) | 같은 곳의 `Archive`, `Database` |
 | 서버 요청, 서버의 기록 받기, 작성 중인 기록 | 같은 곳의 `Server`, `ServerRecords`, `RecordDraft` |
 | 기록 파일의 형식, 내보내기와 불러오기 | 같은 곳의 `Backup` |

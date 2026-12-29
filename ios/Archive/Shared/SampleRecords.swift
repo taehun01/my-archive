@@ -9,16 +9,42 @@ enum SampleRecords {
         let start = try Date("2026-12-27T12:00:00Z", strategy: .iso8601)
         for (column, shelf) in shelves.enumerated() {
             for (row, sample) in shelf.samples.enumerated() {
-                // 카테고리가 번갈아 최근에 오도록 하루씩 어긋나게 둔다.
-                let time = start.addingTimeInterval(-86_400 * Double(row * shelves.count + column)).formatted(.iso8601)
+                // 카테고리가 번갈아 최근에 오도록 하루씩 어긋나게 둔다. 한 해의 리캡이 비지 않게 오래된 것은 더 띄운다.
+                let order = row * shelves.count + column
+                // 하루에 두 작품이 있는 달력도 볼 수 있게 네 번째 작품은 세 번째와 같은 날에 둔다.
+                let days = order == 3 ? 2 : order < 24 ? order : 24 + (order - 24) * 9
+                let time = start.addingTimeInterval(-86_400 * Double(days)).formatted(.iso8601)
                 try archive.save(ArchiveRecord(
                     id: "sample-\(shelf.category)-\(row)", categoryId: shelf.category, title: sample.title, rating: sample.rating,
                     watchedDate: String(time.prefix(10)), createdAt: time,
-                    notes: sample.season.map { RecordNotes(season: $0, review: "다시 봐도 좋았다. 다음 시즌도 기다린다.") },
-                    posterUrl: Stored(sample.poster)))
+                    notes: sample.season.map { RecordNotes(season: $0, review: "다시 봐도 좋았다. 다음 시즌도 기다린다.") }
+                        ?? sample.quote.map { RecordNotes(quote: $0) },
+                    posterUrl: Stored(sample.poster), movieMetadata: metadata[sample.title].map(makeMetadata)))
             }
         }
         return archive
+    }
+
+    /// 리캡의 장르와 이름을 볼 수 있게 몇 작품에만 붙인 작품 정보.
+    private static let metadata: [String: (genres: [String], directors: [String], cast: [String])] = [
+        "인터스텔라": (["모험", "드라마", "SF"], ["크리스토퍼 놀란"], ["매튜 맥커너히", "앤 해서웨이"]),
+        "기생충": (["코미디", "스릴러", "드라마"], ["봉준호"], ["송강호", "이선균"]),
+        "라라랜드": (["코미디", "드라마", "로맨스"], ["데이미언 셔젤"], ["라이언 고슬링", "엠마 스톤"]),
+        "헤어질 결심": (["스릴러", "미스터리", "로맨스"], ["박찬욱"], ["탕웨이", "박해일"]),
+        "위플래쉬": (["드라마", "음악"], ["데이미언 셔젤"], ["마일스 텔러"]),
+        "올드보이": (["드라마", "스릴러", "미스터리"], ["박찬욱"], ["최민식"]),
+        "오펜하이머": (["드라마", "역사"], ["크리스토퍼 놀란"], ["킬리언 머피"]),
+        "다크 나이트": (["드라마", "액션", "범죄"], ["크리스토퍼 놀란"], ["크리스찬 베일"]),
+        "나의 아저씨": (["드라마"], ["김원석"], ["이선균"]),
+        "시그널": (["드라마", "범죄"], ["김원석"], ["이제훈"]),
+    ]
+
+    private static func makeMetadata(_ sample: (genres: [String], directors: [String], cast: [String])) -> WorkMetadata {
+        var result = WorkMetadata()
+        result.genres = sample.genres
+        result.directors = sample.directors
+        result.cast = sample.cast
+        return result
     }
 
     private struct Sample {
@@ -26,12 +52,14 @@ enum SampleRecords {
         let rating: Double
         let poster: String?
         let season: String?
+        let quote: String?
 
-        init(_ title: String, _ rating: Double, _ poster: String? = nil, season: String? = nil) {
+        init(_ title: String, _ rating: Double, _ poster: String? = nil, season: String? = nil, quote: String? = nil) {
             self.title = title
             self.rating = rating
             self.poster = poster
             self.season = season
+            self.quote = quote
         }
     }
 
@@ -43,7 +71,7 @@ enum SampleRecords {
     /// 카테고리마다 작품 10개. 포스터가 없는 작품은 제목으로 만든 표지를 보여 준다.
     private static let shelves: [(category: String, samples: [Sample])] = [
         ("movie", [
-            Sample("인터스텔라", 5, tmdb("gDN2NWtHbs8ZWEBQM8Dh5OVXdb4")),
+            Sample("인터스텔라", 5, tmdb("gDN2NWtHbs8ZWEBQM8Dh5OVXdb4"), quote: "예시로 적어 둔 명대사예요."),
             Sample("기생충", 5, tmdb("jjHccoFjbqlfr4VGLVLT7yek0Xn")),
             Sample("라라랜드", 4, tmdb("ad9ndytwOckyShSc0A6tx1rZRkW")),
             Sample("헤어질 결심", 4.5, "https://upload.wikimedia.org/wikipedia/ko/c/c6/%ED%97%A4%EC%96%B4%EC%A7%88_%EA%B2%B0%EC%8B%AC_%ED%8F%AC%EC%8A%A4%ED%84%B0.jpg"),

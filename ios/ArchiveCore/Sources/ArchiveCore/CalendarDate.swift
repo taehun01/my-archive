@@ -34,8 +34,17 @@ public enum CalendarDate {
         guard iso.wholeMatch(of: /[0-9]{4}-[0-9]{2}-[0-9]{2}/) != nil else { return false }
         let (year, month, day) = split(iso)
         guard year > 0, (1...12).contains(month), day >= 1 else { return false }
-        let days = [31, year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-        return day <= days[month - 1]
+        return day <= dayCount(year, month)
+    }
+
+    /// 그 달의 날수.
+    static func dayCount(_ year: Int, _ month: Int) -> Int {
+        [31, year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+    }
+
+    /// 일요일부터 적는 달력에서 그 달의 1일 앞에 비는 칸의 수.
+    static func leadingBlanks(_ year: Int, _ month: Int) -> Int {
+        utc.component(.weekday, from: utcDate(iso(year, month, 1))) - 1
     }
 
     /// 올해면 '12월 24일', 다른 해면 '2025년 12월 24일'.

@@ -5,8 +5,23 @@ import UIKit
 struct PosterSpot: Hashable {
     enum Place {
         case hero, shelf, wall, detail
+        /// 리캡의 표지, 달력, 별점이 높은 작품, 남긴 말, 모든 작품. 같은 작품이 여러 곳에 놓여 따로 둔다.
+        case recapCover, recapSlot, recapBest, recapWords, recapAll
 
-        var radius: CGFloat { self == .hero || self == .detail ? 9 : 6 }
+        var radius: CGFloat {
+            switch self {
+            case .hero, .detail, .recapCover: 9
+            case .recapSlot: 4
+            default: 6
+            }
+        }
+
+        var isInRecap: Bool {
+            switch self {
+            case .recapCover, .recapSlot, .recapBest, .recapWords, .recapAll: true
+            default: false
+            }
+        }
     }
 
     let place: Place
