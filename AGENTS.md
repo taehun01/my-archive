@@ -47,7 +47,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 삭제 확인 `RemoveRecord`) |
 | 추가·수정 | `Archive/Entry/` (시트와 저장 `EntrySheet`, 작품 고르기 `WorkSearchView`, 별점·날짜·더 적기 `EntryForm`) |
 | 설정 | `Archive/Settings/` (기록 파일 `BackupSection`, 서버 연결 `ServerSection`) |
-| 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리), 길게 누르기 메뉴 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`), `PosterMenu` |
+| 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리)와 그 그림자, 길게 누르기 메뉴 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`), `PosterShadow`, `PosterMenu` |
 | 상세를 열고 닫을 때 포스터가 그대로 날아가는 움직임, 뒤로 가는 손짓, 포스터가 놓인 자리 | `Archive/Shared/`의 `PosterFlight`, `BackPan`, `PosterSpot` |
 | 화면 이동, 별점, 카테고리 아이콘·색, 연결 증표, 함께 쓰는 설정 이름 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `KeychainTokenStore`, `SettingKey` |
 | 기록과 작품의 형식 | `ArchiveCore/Sources/ArchiveCore/`의 `ArchiveRecord`, `Work`, `Stored`, `PosterURL` |

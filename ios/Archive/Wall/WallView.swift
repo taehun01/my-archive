@@ -9,6 +9,7 @@ struct WallView: View {
     let onDraft: (RecordDraft) -> Void
     let onAdd: (String?) -> Void
     @Environment(Archive.self) private var archive
+    @Environment(PosterSpots.self) private var spots
     @State private var query = ""
     @AppStorage("wallSort") private var sort = RecordOrder.recent
     @AppStorage("isWallLarge") private var isLarge = false
@@ -17,31 +18,39 @@ struct WallView: View {
         let inCategory = archive.records.inCategory(categoryId)
         let records = inCategory.matching(query).sorted(by: sort)
         let ids = records.map(\.id)
-        ScrollView {
-            LazyVStack(spacing: 34) {
-                // 평점순은 점수마다 묶어 한 단으로 보여 준다.
-                ForEach(records.wallGroups(by: sort), id: \.rating) { group in
-                    VStack(spacing: 14) {
-                        if let rating = group.rating {
-                            HStack {
-                                Stars(rating: rating, size: 17)
-                                Spacer()
-                                Text("\(group.records.count)개").font(.subheadline).foregroundStyle(.secondary)
+        ScrollViewReader { scroll in
+            ScrollView {
+                LazyVStack(spacing: 34) {
+                    // 평점순은 점수마다 묶어 한 단으로 보여 준다.
+                    ForEach(records.wallGroups(by: sort), id: \.rating) { group in
+                        VStack(spacing: 14) {
+                            if let rating = group.rating {
+                                HStack {
+                                    Stars(rating: rating, size: 17)
+                                    Spacer()
+                                    Text("\(group.records.count)개").font(.subheadline).foregroundStyle(.secondary)
+                                }
+                                Divider()
                             }
-                            Divider()
-                        }
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: isLarge ? 150 : 100), spacing: isLarge ? 18 : 12, alignment: .top)], spacing: isLarge ? 26 : 16) {
-                            ForEach(group.records) { record in
-                                Button { onOpen(.detail(id: record.id, context: ids, origin: .wall)) } label: { item(record) }
-                                    .buttonStyle(PosterButtonStyle())
-                                    .posterMenu([record], onDraft: onDraft)
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: isLarge ? 150 : 100), spacing: isLarge ? 18 : 12, alignment: .top)], spacing: isLarge ? 26 : 16) {
+                                ForEach(group.records) { record in
+                                    Button { onOpen(.detail(id: record.id, context: ids, origin: .wall)) } label: { item(record) }
+                                        .buttonStyle(PosterButtonStyle())
+                                        .posterMenu([record], onDraft: onDraft)
+                                }
                             }
                         }
                     }
                 }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            // 정해 두지 않으면, 손가락으로 상세를 닫는 동안 목록이 옮겨 갔을 때 위쪽 막대의 바탕이 빠진다.
+            .scrollEdgeEffectStyle(.hard, for: .top)
+            .onChange(of: spots.returning) { _, spot in
+                // 상세에서 넘겨 본 작품으로 돌아갈 자리가 보이게 옮긴다.
+                if let spot, spot.place == .wall { scroll.scrollTo(spot.id) }
+            }
         }
         .overlay {
             if records.isEmpty { empty(isBlank: inCategory.isEmpty) }

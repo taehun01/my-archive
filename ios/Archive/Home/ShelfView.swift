@@ -8,8 +8,10 @@ struct ShelfView: View {
     let onDraft: (RecordDraft) -> Void
     let onAdd: () -> Void
     @Environment(Archive.self) private var archive
+    @Environment(PosterSpots.self) private var spots
 
     private static let count = 16
+    private static let more = "more"
     private static let width: CGFloat = 104
     /// 포스터 발 앞으로 보이는 윗면의 폭과 선반 앞면의 두께.
     private static let foot: CGFloat = 12
@@ -31,43 +33,51 @@ struct ShelfView: View {
             .buttonStyle(.plain)
             .padding(.horizontal, 20)
 
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .bottom, spacing: 9) {
-                    ForEach(records.prefix(Self.count)) { record in
-                        Button { onOpen(.detail(id: record.id, context: records.map(\.id), origin: .shelf)) } label: {
-                            book(record)
-                        }
-                        .buttonStyle(BookButtonStyle())
-                        .posterMenu(archive.sameWork(as: record), onDraft: onDraft)
-                        .accessibilityLabel("\(record.title), \(archive.sameWork(as: record).averageRating.formatted())점")
-                    }
-                    if records.isEmpty {
-                        Button("\(category.label)에 첫 작품 꽂기", systemImage: "plus", action: onAdd)
-                            .labelStyle(.iconOnly)
-                            .foregroundStyle(.secondary)
-                            .frame(width: Self.width, height: Self.width * 1.5)
-                            .background { RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.17), style: .init(lineWidth: 1.5, dash: [5])) }
-                    } else if records.count > Self.count {
-                        Button { onOpen(.wall(categoryId: category.id)) } label: {
-                            VStack(spacing: 4) {
-                                Text("+\(records.count - Self.count)").font(.title3)
-                                Text("모두 보기").font(.subheadline)
+            ScrollViewReader { scroll in
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .bottom, spacing: 9) {
+                        ForEach(records.prefix(Self.count)) { record in
+                            Button { onOpen(.detail(id: record.id, context: records.map(\.id), origin: .shelf)) } label: {
+                                book(record)
                             }
-                            .foregroundStyle(.secondary)
-                            .frame(width: Self.width, height: Self.width * 1.5)
+                            .buttonStyle(BookButtonStyle())
+                            .posterMenu(archive.sameWork(as: record), onDraft: onDraft)
+                            .accessibilityLabel("\(record.title), \(archive.sameWork(as: record).averageRating.formatted())점")
                         }
-                        .buttonStyle(.plain)
+                        if records.isEmpty {
+                            Button("\(category.label)에 첫 작품 꽂기", systemImage: "plus", action: onAdd)
+                                .labelStyle(.iconOnly)
+                                .foregroundStyle(.secondary)
+                                .frame(width: Self.width, height: Self.width * 1.5)
+                                .background { RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.17), style: .init(lineWidth: 1.5, dash: [5])) }
+                        } else if records.count > Self.count {
+                            Button { onOpen(.wall(categoryId: category.id)) } label: {
+                                VStack(spacing: 4) {
+                                    Text("+\(records.count - Self.count)").font(.title3)
+                                    Text("모두 보기").font(.subheadline)
+                                }
+                                .foregroundStyle(.secondary)
+                                .frame(width: Self.width, height: Self.width * 1.5)
+                            }
+                            .buttonStyle(.plain)
+                            .id(Self.more)
+                        }
                     }
+                    .padding(.top, 10)
+                    .padding(.bottom, Self.foot)
                 }
-                .padding(.top, 10)
-                .padding(.bottom, Self.foot)
+                .frame(height: Self.width * 1.5 + 10 + Self.foot)
+                .contentMargins(.horizontal, 20, for: .scrollContent)
+                .scrollIndicators(.hidden)
+                .background(alignment: .bottom) { ledge }
+                .padding(.bottom, Self.edge)
+                .overlay(alignment: .bottom) { front }
+                .onChange(of: spots.returning) { _, spot in
+                    // 상세에서 넘겨 본 작품으로 돌아갈 자리가 보이게 옮긴다. 선반에 없는 작품이면 끝을 보여 준다.
+                    guard let spot, spot.place == .shelf, let index = records.firstIndex(where: { $0.id == spot.id }) else { return }
+                    scroll.scrollTo(index < Self.count ? spot.id : Self.more)
+                }
             }
-            .frame(height: Self.width * 1.5 + 10 + Self.foot)
-            .contentMargins(.horizontal, 20, for: .scrollContent)
-            .scrollIndicators(.hidden)
-            .background(alignment: .bottom) { ledge }
-            .padding(.bottom, Self.edge)
-            .overlay(alignment: .bottom) { front }
         }
     }
 

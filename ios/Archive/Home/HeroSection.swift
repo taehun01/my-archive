@@ -6,6 +6,7 @@ struct HeroSection: View {
     let onOpen: (Route) -> Void
     let onDraft: (RecordDraft) -> Void
     @Environment(Archive.self) private var archive
+    @Environment(PosterSpots.self) private var spots
     @State private var current: String?
     /// 무작위로 꺼낸 작품. 비어 있으면 새로 꽂은 작품을 보여 준다.
     @State private var shuffled: [String] = []
@@ -66,6 +67,9 @@ struct HeroSection: View {
         .onChange(of: newest.first?.id, initial: true) { old, new in
             // 새로 꽂은 작품을 바로 보여 준다. 다른 화면에서 돌아올 때도 불리므로 보던 작품은 그대로 둔다.
             if old != new { withAnimation { show([], new) } } else if current == nil { current = new }
+        }
+        .onChange(of: spots.returning) { _, spot in
+            if let spot, spot.place == .hero, records.contains(where: { $0.id == spot.id }) { current = spot.id }
         }
         .onChange(of: records.map(\.id)) { old, ids in
             guard let id = current else { return }

@@ -33,6 +33,7 @@ final class PosterFlight: NSObject, UINavigationControllerDelegate {
     fileprivate func finish(isClosed: Bool) {
         isDragging = false
         dragged = nil
+        spots.returning = nil
         if isClosed, navigation?.delegate === self { navigation?.delegate = base }
     }
 
@@ -45,7 +46,9 @@ final class PosterFlight: NSObject, UINavigationControllerDelegate {
             return PosterFlightAnimator(flight: self, list: spot, isOpening: true)
         }
         guard operation == .pop else { return nil }
-        let animator = PosterFlightAnimator(flight: self, list: spots.opened.map { PosterSpot(place: origin, id: $0.id) }, isOpening: false)
+        let list = spots.opened.map { PosterSpot(place: origin, id: $0.id) }
+        spots.returning = list
+        let animator = PosterFlightAnimator(flight: self, list: list, isOpening: false)
         if isDragging { dragged = animator }
         return animator
     }
@@ -106,7 +109,7 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
     func animateTransition(using context: any UIViewControllerContextTransitioning) {
         guard setUp(context) else { return context.completeTransition(false) }
         page?.alpha = isOpening ? 0 : 1
-        card?.place(inDetail: !isOpening)
+        if isOpening { card?.place(inDetail: false) }
         fly(toDetail: isOpening)
     }
 
@@ -154,6 +157,7 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
 
     private func fly(toDetail: Bool, velocity: CGPoint = .zero) {
         let fade = UIViewPropertyAnimator(duration: 0.3, curve: .easeOut) { self.page?.alpha = toDetail ? 1 : 0 }
+        if !toDetail { card?.findList() }
         guard let card else {
             fade.addCompletion { _ in self.complete() }
             return fade.startAnimation()
@@ -164,6 +168,8 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
         move.addCompletion { _ in
             // 제자리의 포스터가 다시 그려진 다음에 날아온 포스터를 치워 깜빡이지 않게 한다.
             self.flight.spots.hidden = []
+            // 그림자는 겹치면 그동안 더 어두워지므로 바로 넘겨준다.
+            card.view.layer.shadowOpacity = 0
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                 card.view.removeFromSuperview()
                 self.complete()
@@ -183,13 +189,15 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
 
 /// 두 화면 사이를 나는 포스터. 큰 포스터의 크기로 그려 두고 줄여서 쓴다.
 private final class FlyingPoster {
-    let view = UIView()
+    let view = PosterShadowView()
     private let host: UIHostingController<AnyView>
     private let shade = UIView()
     private let radius: CGFloat
     /// 목록의 자리. 화면에 보이지 않으면 nil이고, 그때는 떠 있던 데서 작아지며 사라진다.
-    private let small: CGRect?
+    private var small: CGRect?
     private let large: CGRect
+    private let spots: PosterSpots
+    private let list: PosterSpot
 
     /// 상세의 큰 포스터가 화면에 보이지 않으면 nil.
     init?(flight: PosterFlight, list: PosterSpot, in container: UIView) {
@@ -200,18 +208,14 @@ private final class FlyingPoster {
         let frame = stage.convert(stage.bounds, to: container)
         large = CGRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2, width: size.width, height: size.height)
         guard container.bounds.intersects(large) else { return nil }
-        let spot = flight.spots[list].map { $0.convert($0.bounds, to: container) }
-        small = spot.flatMap { $0.width > 1 && container.bounds.intersects($0) ? $0 : nil }
+        small = flight.spots[list].map { $0.convert($0.bounds, to: container) }
+        spots = flight.spots
+        self.list = list
         radius = list.place.radius
 
         host = UIHostingController(rootView: poster)
         host.safeAreaRegions = []
         view.bounds.size = size
-        view.isUserInteractionEnabled = false
-        view.layer.shadowOpacity = 0.5
-        view.layer.shadowRadius = 14
-        view.layer.shadowOffset = CGSize(width: 0, height: 14)
-        view.layer.shadowPath = UIBezierPath(roundedRect: view.bounds, cornerRadius: 9).cgPath
         host.view.frame = view.bounds
         host.view.backgroundColor = .clear
         host.view.clipsToBounds = true
@@ -223,6 +227,18 @@ private final class FlyingPoster {
         container.addSubview(view)
         view.layoutIfNeeded()
         place(inDetail: true)
+    }
+
+    /// 돌아갈 자리를 다시 잰다. 막대에 가렸거나 가장자리에 조금만 걸친 자리로는 가지 않는다.
+    func findList() {
+        guard let container = view.superview else { return }
+        container.layoutIfNeeded()
+        small = spots[list].flatMap { anchor in
+            let rect = anchor.convert(anchor.bounds, to: container)
+            let screen = container.bounds.inset(by: anchor.navigationController?.topViewController?.view.safeAreaInsets ?? .zero)
+            let seen = rect.intersection(screen)
+            return rect.width > 1 && seen.width * seen.height > rect.width * rect.height / 3 ? rect : nil
+        }
     }
 
     func place(inDetail: Bool) {

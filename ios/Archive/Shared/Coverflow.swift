@@ -20,6 +20,7 @@ struct Coverflow<Card: View>: View {
     @AppStorage(SettingKey.isHeroFlat) private var isFlat = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
+    @Environment(PosterSpots.self) private var spots
     @State private var isDealt = true
     @State private var swipe = Swipe()
     /// 넘기는 동안 보여 줄 자리의 범위. 손가락을 길게 끌어도 바로 옆 작품을 지나치지 않는다.
@@ -49,8 +50,8 @@ struct Coverflow<Card: View>: View {
                                     }
                                     .allowsHitTesting(false)
                             }
+                            .background { PosterShadow() }
                             .posterSpot(place, record.id)
-                            .shadow(color: .black.opacity(0.5), radius: 14, y: 14)
                             .frame(width: cardWidth)
                             .visualEffect { content, proxy in
                                 let (offset, scrolled) = slot.distance(proxy)
@@ -115,7 +116,8 @@ struct Coverflow<Card: View>: View {
         .onChange(of: current, initial: true) {
             if !swipe.isActive, shown(scrolled) != current { scrolled = current }
         }
-        .sensoryFeedback(.selection, trigger: current)
+        // 상세를 닫을 때 뒤에서 따라 옮긴 것은 손으로 넘긴 것이 아니다.
+        .sensoryFeedback(.selection, trigger: current) { _, _ in spots.returning == nil }
         .task(id: current) {
             // 빠르게 넘겨도 빈 자리가 보이지 않게 가까운 포스터부터 미리 받는다.
             for step in 1...6 {

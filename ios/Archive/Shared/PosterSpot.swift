@@ -17,6 +17,8 @@ struct PosterSpot: Hashable {
 @Observable
 final class PosterSpots {
     var hidden: Set<PosterSpot> = []
+    /// 상세를 닫는 동안 돌아갈 자리. 상세에서 다른 작품으로 넘겼어도 돌아갈 곳이 있게, 목록이 이 작품이 보이도록 옮겨 간다.
+    var returning: PosterSpot?
     @ObservationIgnored private var views: [PosterSpot: Weak] = [:]
 
     private struct Weak {
