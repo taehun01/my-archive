@@ -3,13 +3,15 @@ import PhotosUI
 import SwiftUI
 
 /// 기기 사진을 골라 포스터로 쓴다. 웹에서도 보이도록 360×540 안으로 줄여 기록 안에 저장한다.
-struct PhotoButton: View {
+struct PhotoPicker: ViewModifier {
+    @Binding var isPresented: Bool
     let onPick: (String) -> Void
     @State private var item: PhotosPickerItem?
     @State private var isFailed = false
 
-    var body: some View {
-        PhotosPicker("내 사진으로", selection: $item, matching: .images)
+    func body(content: Content) -> some View {
+        content
+            .photosPicker(isPresented: $isPresented, selection: $item, matching: .images)
             .onChange(of: item) {
                 guard let item else { return }
                 self.item = nil

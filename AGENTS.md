@@ -46,7 +46,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 월간·연간 리캡 | `Archive/Recap/` (화면과 기간 옮기기 `RecapView`, 표지·달력·열두 달 같은 포스터 `RecapPosters`, 숫자·막대·남긴 말 `RecapNumbers`) |
 | 진열장(찾기, 정렬, 모양) | `Archive/Wall/` (기록 하나 `WallItem`, 모양과 정렬 이름 `WallLayout`) |
 | 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 좌우로 넘기는 자리 `FlipArea`, 삭제 확인 `RemoveRecord`) |
-| 추가·수정 | `Archive/Entry/` (시트와 저장 `EntrySheet`, 작품 고르기 `WorkSearchView`, 별점·날짜·더 적기 `EntryForm`) |
+| 추가·수정 | `Archive/Entry/` (시트와 저장 `EntrySheet`, 작품 고르기 `WorkSearchView`, 별점·날짜·내 기록 `EntryForm`, 맨 위의 작품과 포스터 `WorkHeader`, 입력 한 줄 `EntryField`) |
 | 설정 | `Archive/Settings/` (홈 순서 `HomeOrderView`, 기록 파일 `BackupSection`, 서버 연결 `ServerSection`) |
 | 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리)와 그 그림자, 길게 누르기 메뉴 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`), `PosterShadow`, `PosterMenu` |
 | 상세를 열고 닫을 때 포스터가 그대로 날아가는 움직임, 그때 나는 것(포스터, 내려 읽던 상세 화면, 옆 포스터 줄), 뒤로 가는 손짓, 포스터가 놓인 자리 | `Archive/Shared/`의 `PosterFlight`, `FlyingCard`, `BackPan`, `PosterSpot` |

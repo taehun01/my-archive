@@ -54,6 +54,8 @@ struct EntrySheet: View {
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("저장", systemImage: "checkmark", action: save)
+                            // 고칠 때는 바꾼 것이 있어야 저장한다.
+                            .disabled(draft.editing != nil && !draft.isDirty)
                     }
                 }
         }
