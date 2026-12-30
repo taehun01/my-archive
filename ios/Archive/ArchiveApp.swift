@@ -5,6 +5,7 @@ import SwiftUI
 @main
 struct ArchiveApp: App {
     private let services = Result { try Services() }
+    private let notices = Notices()
 
     var body: some Scene {
         WindowGroup {
@@ -15,6 +16,7 @@ struct ArchiveApp: App {
                         .environment(services.archive)
                         .environment(services.server)
                         .environment(services.serverRecords)
+                        .environment(notices)
                 case .failure:
                     ContentUnavailableView("기록을 열지 못했어요", systemImage: "exclamationmark.triangle",
                                            description: Text("아이폰의 저장 공간을 확인하고 앱을 다시 열어 주세요."))

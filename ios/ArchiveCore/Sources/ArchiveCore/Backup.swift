@@ -9,7 +9,8 @@ struct Backup: Codable {
 
     static let appName = "my-archive"
     /// 형식을 바꾸면 올린다. 앱은 자기보다 높은 번호의 파일을 읽지 않는다.
-    static let currentVersion = 1
+    /// 2: 보고 싶은 작품이 들어간다.
+    static let currentVersion = 2
 
     let app: String
     let version: Int
@@ -34,6 +35,8 @@ public struct RestorePlan: Sendable {
     public let newCount: Int
     /// 이 기기에도 있지만 내용이 다른 기록의 수.
     public let changedCount: Int
+    /// 이 기기에서 담거나 기록하지 않은, 보고 싶은 작품의 수. 기록과 따로 센다.
+    public let newWishCount: Int
     let newItems: [String: String]
     let changedItems: [String: String]
     /// 저장한 순서를 지키는 데 쓴다.
@@ -43,7 +46,7 @@ public struct RestorePlan: Sendable {
 }
 
 extension Archive {
-    /// 모든 기록과 카테고리를 담은 파일의 내용.
+    /// 모든 기록과 보고 싶은 작품, 카테고리를 담은 파일의 내용.
     public func makeBackup(now: Date = .now) throws -> Data {
         let items = try database.items().map { Backup.Item(key: $0.key, data: $0.data) }
         return try JSONEncoder().encode(Backup(app: Backup.appName, version: Backup.currentVersion, exportedAt: now.formatted(.iso8601),
@@ -75,8 +78,14 @@ extension Archive {
                 changed[item.key] = item.data
             }
         }
-        return RestorePlan(totalCount: items.count, newCount: new.count, changedCount: changed.count, newItems: new, changedItems: changed,
-                           keys: items.map(\.key), categories: backup.items.first { $0.key == Self.categoriesKey }?.data,
+        let wishes = backup.items.filter { item in
+            guard item.key.hasPrefix(Self.wishPrefix), mine[item.key] == nil, let wish = Self.decode(item.data, key: item.key) else { return false }
+            return self.wish(like: wish) == nil && !records.contains { $0.workKey == wish.workKey }
+        }
+        let newCount = new.count
+        for item in wishes { new[item.key] = item.data }
+        return RestorePlan(totalCount: items.count, newCount: newCount, changedCount: changed.count, newWishCount: wishes.count, newItems: new, changedItems: changed,
+                           keys: (items + wishes).map(\.key), categories: backup.items.first { $0.key == Self.categoriesKey }?.data,
                            receivedCount: backup.receivedCount)
     }
 

@@ -4,7 +4,7 @@ import UIKit
 /// 포스터가 놓인 자리. 화면이 바뀔 때 어디서 어디로 날아갈지 찾는다.
 struct PosterSpot: Hashable {
     enum Place {
-        case hero, shelf, wall, detail
+        case hero, watching, shelf, wall, detail
         /// 리캡의 표지, 달력, 별점이 높은 작품, 남긴 말, 모든 작품. 같은 작품이 여러 곳에 놓여 따로 둔다.
         case recapCover, recapSlot, recapBest, recapWords, recapAll
 

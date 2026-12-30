@@ -13,6 +13,8 @@ struct HomeOrderView: View {
                 ForEach(sections) { section in
                     switch section {
                     case .shelf(let category): Label(category.label, systemImage: category.symbol)
+                    case .watching: Label("보는 중", systemImage: "play.circle")
+                    case .wishes: Label("보고 싶은 작품", systemImage: "bookmark")
                     case .recap: Label("리캡", systemImage: "calendar")
                     }
                 }
@@ -22,7 +24,7 @@ struct HomeOrderView: View {
                     order = moved.homeOrder
                 }
             } footer: {
-                Text("큰 포스터는 늘 맨 위에 있어요.")
+                Text("큰 포스터는 늘 맨 위에 있어요. 보는 중인 작품이 없으면 그 칸은 홈에 보이지 않아요.")
             }
         }
         // 손잡이가 늘 보여 바로 끌 수 있게 한다.

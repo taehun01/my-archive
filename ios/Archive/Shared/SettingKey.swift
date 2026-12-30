@@ -6,4 +6,6 @@ enum SettingKey {
     static let homeOrder = "homeOrder"
     /// 기록 파일을 마지막으로 내보낸 날.
     static let lastExport = "lastExport"
+    /// 마지막으로 새 기록을 꽂은 카테고리. 다음에 꽂을 때 먼저 고른다.
+    static let lastCategory = "lastCategory"
 }

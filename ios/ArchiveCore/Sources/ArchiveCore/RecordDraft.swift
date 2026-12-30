@@ -14,6 +14,10 @@ public final class RecordDraft: Identifiable {
     }
 
     public let editing: ArchiveRecord?
+    /// 이 기록을 시작한 보고 싶은 작품. 저장하면 담아 둔 목록에서 뺀다.
+    public private(set) var wish: ArchiveRecord?
+    /// 보던 작품을 다 봤다고 적으려고 열었는지. 더 고치지 않아도 저장할 수 있다.
+    private var isFinishing = false
     public private(set) var categoryId: String
     public private(set) var title = ""
     public var rating = 0.0 { didSet { isDirty = true } }
@@ -34,6 +38,9 @@ public final class RecordDraft: Identifiable {
     private var own = WorkMetadata()
     private var loaded = WorkMetadata()
     private var isPosterChosen = false
+
+    /// 고칠 때는 바꾼 것이 있어야 저장한다.
+    public var canSave: Bool { editing == nil || isDirty || isFinishing }
 
     public var dateMode: DateMode { RecordFields.dateMode(categoryId) }
 
@@ -68,6 +75,36 @@ public final class RecordDraft: Identifiable {
         isDirty = false
     }
 
+    /// 보던 작품을 오늘 다 본 것으로 고친다.
+    public convenience init(finishing record: ArchiveRecord) {
+        self.init(editing: record)
+        setStatus(.done)
+        isFinishing = true
+        isDirty = false
+    }
+
+    /// 담아 둔 작품을 새 기록으로 시작한다.
+    public convenience init(wish: ArchiveRecord) {
+        self.init(categoryId: wish.categoryId)
+        copyWork(wish)
+        self.wish = wish
+        isDirty = false
+    }
+
+    /// 작품을 고르는 중에 담아 둔 작품을 골랐다.
+    public func take(_ wish: ArchiveRecord) {
+        if categoryId != wish.categoryId { setCategory(wish.categoryId) }
+        loaded = WorkMetadata()
+        seasons = []
+        detailStatus = .idle
+        if editing == nil {
+            notes.season = nil
+        }
+        copyWork(wish)
+        self.wish = wish
+        isDirty = true
+    }
+
     private func copyWork(_ record: ArchiveRecord) {
         title = record.title
         posterUrl = record.poster.value
@@ -80,6 +117,7 @@ public final class RecordDraft: Identifiable {
     /// 검색 결과에서 고른 작품으로 채운다.
     public func select(_ work: Work) {
         title = work.title
+        wish = nil
         posterUrl = work.reference.posterUrl.value
         isPosterChosen = false
         own = WorkMetadata()
@@ -97,6 +135,7 @@ public final class RecordDraft: Identifiable {
     /// 제목을 직접 입력한다. 고른 작품이 있었으면 연결을 끊는다.
     public func setTitle(_ title: String) {
         self.title = title
+        wish = nil
         isDirty = true
         guard reference != nil else { return }
         reference = nil

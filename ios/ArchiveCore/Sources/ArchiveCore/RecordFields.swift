@@ -48,6 +48,17 @@ public enum RecordFields {
     }
 }
 
+extension RecordFields {
+    /// 보던 작품을 다 봤을 때 누르는 버튼의 이름.
+    public static func finishLabel(_ categoryId: String) -> String {
+        switch categoryId {
+        case "book": "다 읽었어요"
+        case "game": "엔딩 봤어요"
+        default: "다 봤어요"
+        }
+    }
+}
+
 public struct RecordPeriod: Equatable, Sendable {
     public var status: RecordStatus
     public var startDate: String?

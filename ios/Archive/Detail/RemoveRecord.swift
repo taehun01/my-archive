@@ -11,6 +11,7 @@ extension View {
 private struct RemoveRecord: ViewModifier {
     @Binding var removing: ArchiveRecord?
     @Environment(Archive.self) private var archive
+    @Environment(Notices.self) private var notices
     @State private var isFailed = false
 
     func body(content: Content) -> some View {
@@ -31,7 +32,7 @@ private struct RemoveRecord: ViewModifier {
 
     /// 시즌 없는 기록이 여러 개면 어느 기록인지 날짜로 알린다.
     private func message(_ record: ArchiveRecord) -> String {
-        let warning = "삭제한 기록은 되돌릴 수 없어요."
+        let warning = "지운 뒤 잠깐 동안만 되돌릴 수 있어요."
         let isAmbiguous = record.notes?.season == nil && archive.sameWork(as: record).count > 1
         return isAmbiguous ? "\(record.periodSummary)\n\(warning)" : warning
     }
@@ -39,6 +40,7 @@ private struct RemoveRecord: ViewModifier {
     private func remove(_ record: ArchiveRecord) {
         do {
             try archive.remove(record.id)
+            notices.show("기록을 지웠어요", symbol: "trash") { [archive] in try archive.save(record) }
         } catch {
             isFailed = true
         }

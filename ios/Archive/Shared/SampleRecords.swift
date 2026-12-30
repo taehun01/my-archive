@@ -14,16 +14,33 @@ enum SampleRecords {
                 // 하루에 두 작품이 있는 달력도 볼 수 있게 네 번째 작품은 세 번째와 같은 날에 둔다.
                 let days = order == 3 ? 2 : order < 24 ? order : 24 + (order - 24) * 9
                 let time = start.addingTimeInterval(-86_400 * Double(days)).formatted(.iso8601)
+                let isWatching = watching.contains(sample.title)
                 try archive.save(ArchiveRecord(
-                    id: "sample-\(shelf.category)-\(row)", categoryId: shelf.category, title: sample.title, rating: sample.rating,
+                    id: "sample-\(shelf.category)-\(row)", categoryId: shelf.category, title: sample.title, rating: isWatching ? 0 : sample.rating,
                     watchedDate: String(time.prefix(10)), createdAt: time,
+                    status: isWatching ? .watching : nil, startDate: isWatching ? String(time.prefix(10)) : nil,
                     notes: sample.season.map { RecordNotes(season: $0, review: "다시 봐도 좋았다. 다음 시즌도 기다린다.") }
                         ?? sample.quote.map { RecordNotes(quote: $0) },
                     posterUrl: Stored(sample.poster), movieMetadata: metadata[sample.title].map(makeMetadata)))
             }
         }
+        for (index, wish) in wishes.enumerated() {
+            var record = ArchiveRecord(wishing: wish.title, in: wish.category, now: start.addingTimeInterval(-86_400 * Double(index)))
+            record.posterUrl = Stored(wish.poster)
+            try archive.addWish(record)
+        }
         return archive
     }
+
+    /// 홈의 '보는 중'에 놓이는 작품.
+    private static let watching: Set = ["나의 아저씨", "데미안", "Hades"]
+
+    private static let wishes: [(category: String, title: String, poster: String?)] = [
+        ("movie", "듄: 파트 2", nil),
+        ("game", "하프라이프 2", steam(220)),
+        ("book", "아직 읽지 못한 책", nil),
+        ("game", "컵헤드", steam(268910)),
+    ]
 
     /// 리캡의 장르와 이름을 볼 수 있게 몇 작품에만 붙인 작품 정보.
     private static let metadata: [String: (genres: [String], directors: [String], cast: [String])] = [

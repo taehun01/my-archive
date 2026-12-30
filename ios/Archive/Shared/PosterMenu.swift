@@ -21,6 +21,9 @@ private struct PosterMenu: ViewModifier {
             .contentShape(.contextMenuPreview, .rect(cornerRadius: radius))
             .contextMenu {
                 if let first = records.first {
+                    if let watching = records.first(where: { $0.status == .watching }), RecordFields.dateMode(watching.categoryId) != .single {
+                        Button(RecordFields.finishLabel(watching.categoryId), systemImage: "checkmark") { onDraft(RecordDraft(finishing: watching)) }
+                    }
                     Button("다시 기록", systemImage: "plus.square.on.square") { onDraft(RecordDraft(again: first)) }
                     RecordChoice(title: "수정", symbol: "pencil", records: records) { onDraft(RecordDraft(editing: $0)) }
                     Divider()

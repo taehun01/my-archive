@@ -5,7 +5,9 @@ import SwiftUI
 struct EntrySheet: View {
     let draft: RecordDraft
     @Environment(Archive.self) private var archive
+    @Environment(Notices.self) private var notices
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(SettingKey.lastCategory) private var lastCategory = ""
     @State private var path: [Step] = []
     /// 작품을 고른 채로 열었는지.
     @State private var startsWithForm: Bool
@@ -54,8 +56,7 @@ struct EntrySheet: View {
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("저장", systemImage: "checkmark", action: save)
-                            // 고칠 때는 바꾼 것이 있어야 저장한다.
-                            .disabled(draft.editing != nil && !draft.isDirty)
+                            .disabled(!draft.canSave)
                     }
                 }
         }
@@ -63,7 +64,9 @@ struct EntrySheet: View {
 
     private func save() {
         do {
-            try archive.save(draft.build())
+            try archive.save(draft.build(), from: draft.wish)
+            if draft.editing == nil { lastCategory = draft.categoryId }
+            notices.show(draft.editing == nil ? "서재에 꽂았어요" : "기록을 고쳤어요")
             savedCount += 1
             dismiss()
         } catch let problem as RecordDraft.Problem {

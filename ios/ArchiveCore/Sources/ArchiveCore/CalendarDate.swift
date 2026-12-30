@@ -59,9 +59,14 @@ public enum CalendarDate {
         return "\(year)년 \(month)월 \(day)일 \(["일", "월", "화", "수", "목", "금", "토"][weekday - 1])요일"
     }
 
+    /// 두 날짜 사이의 날수. to가 앞서면 음수다.
+    public static func days(from: String, to: String) -> Int {
+        Int((utcDate(to).timeIntervalSince(utcDate(from)) / 86_400).rounded())
+    }
+
     /// 오늘, 어제, 3일 전, 2주 전, 5개월 전, 3년 전, 1년 3개월 전.
     public static func formatAgo(_ iso: String, today: String = today()) -> String {
-        let days = Int((utcDate(today).timeIntervalSince(utcDate(iso)) / 86_400).rounded())
+        let days = days(from: iso, to: today)
         switch days {
         case ..<0: return "\(-days)일 뒤"
         case 0: return "오늘"

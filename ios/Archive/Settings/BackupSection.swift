@@ -19,8 +19,23 @@ struct BackupSection: View {
 
     var body: some View {
         Section {
+            if let count = BackupReminder.pendingCount(archive.records, lastExport: lastExport, today: today) {
+                Label {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("기록을 파일로 남겨 두세요").font(.subheadline.bold())
+                        Text(lastExport == nil
+                            ? "기록 \(count.formatted())개가 이 아이폰에만 있어요."
+                            : "마지막으로 내보낸 뒤 기록 \(count.formatted())개가 늘었어요.")
+                            .font(.footnote)
+                            .foregroundStyle(Color.inkOnGlow)
+                    }
+                } icon: {
+                    Image(systemName: "externaldrive")
+                }
+                .accessibilityElement(children: .combine)
+            }
             Button("파일로 내보내기", action: export)
-                .disabled(archive.records.isEmpty && archive.unreadableCount == 0)
+                .disabled(archive.records.isEmpty && archive.wishes.isEmpty && archive.unreadableCount == 0)
                 .fileExporter(isPresented: isPresented($file), document: file, contentType: .json,
                               defaultFilename: "내 서재 \(CalendarDate.today())") { result in
                     switch result {
@@ -37,8 +52,8 @@ struct BackupSection: View {
                 }
                 .confirmationDialog("기록 \(plan?.totalCount.formatted() ?? "")개가 든 파일이에요", isPresented: isPresented($plan),
                                     titleVisibility: .visible, presenting: plan) { plan in
-                    if plan.newCount > 0 {
-                        Button("없는 기록 \(plan.newCount.formatted())개만 추가") { restore(plan, isOverwriting: false) }
+                    if plan.newCount + plan.newWishCount > 0 {
+                        Button("없는 \(plan.newText)만 추가") { restore(plan, isOverwriting: false) }
                     }
                     if plan.changedCount > 0 {
                         Button("다른 기록 \(plan.changedCount.formatted())개도 파일 내용으로 바꾸기", role: .destructive) { restore(plan, isOverwriting: true) }
@@ -79,7 +94,7 @@ struct BackupSection: View {
             let isScoped = url.startAccessingSecurityScopedResource()
             defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
             let plan = try archive.planRestore(from: Data(contentsOf: url))
-            if plan.newCount + plan.changedCount > 0 {
+            if plan.newCount + plan.newWishCount + plan.changedCount > 0 {
                 self.plan = plan
             } else {
                 notice = Notice(title: "이미 모두 있는 기록이에요", message: "파일에 든 기록 \(plan.totalCount.formatted())개가 이 아이폰에 그대로 있어요.")
@@ -97,10 +112,20 @@ struct BackupSection: View {
         do {
             try archive.restore(plan, isOverwriting: isOverwriting)
             let count = plan.newCount + (isOverwriting ? plan.changedCount : 0)
-            notice = Notice(title: "기록 \(count.formatted())개를 불러왔어요")
+            notice = count > 0
+                ? Notice(title: "기록 \(count.formatted())개를 불러왔어요", message: plan.newWishCount > 0 ? "보고 싶은 작품 \(plan.newWishCount.formatted())개도 담았어요." : "")
+                : Notice(title: "보고 싶은 작품 \(plan.newWishCount.formatted())개를 불러왔어요")
         } catch {
             notice = Notice(title: "불러오지 못했어요", message: "기록은 바뀌지 않았어요. 아이폰의 저장 공간을 확인하고 다시 시도해 주세요.")
         }
+    }
+}
+
+private extension RestorePlan {
+    /// '기록 3개', '보고 싶은 작품 2개', '기록 3개와 보고 싶은 작품 2개'
+    var newText: String {
+        [newCount > 0 ? "기록 \(newCount.formatted())개" : nil, newWishCount > 0 ? "보고 싶은 작품 \(newWishCount.formatted())개" : nil]
+            .compactMap(\.self).joined(separator: "와 ")
     }
 }
 

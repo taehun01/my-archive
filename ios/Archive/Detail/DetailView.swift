@@ -82,6 +82,9 @@ struct DetailView: View {
                 // 기록이 여러 개면 고치고 지우는 버튼은 기록마다 둔다.
                 if archive.sameWork(as: record).count == 1 {
                     Menu("더 보기", systemImage: "ellipsis") {
+                        if record.status == .watching, RecordFields.dateMode(record.categoryId) != .single {
+                            Button(RecordFields.finishLabel(record.categoryId), systemImage: "checkmark") { draft = RecordDraft(finishing: record) }
+                        }
                         Button("수정", systemImage: "pencil") { draft = RecordDraft(editing: record) }
                         Button("삭제", systemImage: "trash", role: .destructive) { removing = record }
                     }

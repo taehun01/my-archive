@@ -23,7 +23,7 @@ public final class WorkDetails {
         isRunning = true
         defer { isRunning = false }
         var works: [Work] = []
-        for record in archive.records where record.hasMissingDetails || record.isPosterUnknown {
+        for record in archive.records + archive.wishes where record.hasMissingDetails || record.isPosterUnknown {
             guard let movie = record.movie, let path = movie.detailPath, !tried.contains(path) else { continue }
             do {
                 guard let work = try await server.details(of: movie) else { continue }
@@ -46,19 +46,21 @@ public final class WorkDetails {
 }
 
 extension Archive {
-    /// 받은 작품과 연결된 기록에서 빠진 정보만 채운다. 사용자가 적은 내용은 바꾸지 않는다.
+    /// 받은 작품과 연결된 기록과 보고 싶은 작품에서 빠진 정보만 채운다. 사용자가 적은 내용은 바꾸지 않는다.
     public func fill(from works: [Work]) throws {
         let found = Dictionary(works.compactMap { work in work.reference.detailPath.map { ($0, work) } }) { _, last in last }
-        let filled = records.compactMap { record -> ArchiveRecord? in
-            guard let work = record.movie?.detailPath.flatMap({ found[$0] }) else { return nil }
-            let filled = record.filled(from: work.metadata, posterUrl: work.reference.posterUrl)
-            return filled == record ? nil : filled
+        let filled = [(Self.recordPrefix, records), (Self.wishPrefix, wishes)].flatMap { prefix, records in
+            records.compactMap { record -> (key: String, record: ArchiveRecord)? in
+                guard let work = record.movie?.detailPath.flatMap({ found[$0] }) else { return nil }
+                let filled = record.filled(from: work.metadata, posterUrl: work.reference.posterUrl)
+                return filled == record ? nil : (prefix + record.id, filled)
+            }
         }
         guard !filled.isEmpty else { return }
         // 사용자가 고친 것이 아니므로 고친 항목으로 적지 않는다.
         try change {
-            for record in filled {
-                try database.setItem(Self.recordPrefix + record.id, Self.encode(record))
+            for (key, record) in filled {
+                try database.setItem(key, Self.encode(record))
             }
         }
     }

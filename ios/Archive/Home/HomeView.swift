@@ -1,7 +1,7 @@
 import ArchiveCore
 import SwiftUI
 
-/// 서재 홈: 새로 꽂은 작품을 크게 넘겨 보고, 카테고리마다 한 칸씩 이어진 선반을 지나 이달과 올해의 리캡에 닿는다. 선반과 리캡의 순서는 설정에서 바꾼다. 시즌이나 다시 본 기록은 작품 하나로 묶는다.
+/// 서재 홈: 새로 꽂은 작품을 크게 넘겨 보고, 보는 중인 작품, 카테고리마다 한 칸씩 이어진 선반, 보고 싶은 작품을 지나 이달과 올해의 리캡에 닿는다. 이 칸들의 순서는 설정에서 바꾼다. 시즌이나 다시 본 기록은 작품 하나로 묶는다.
 struct HomeView: View {
     @Environment(Archive.self) private var archive
     @Environment(Server.self) private var server
@@ -9,6 +9,10 @@ struct HomeView: View {
     @State private var flight = PosterFlight()
     @State private var draft: RecordDraft?
     @State private var isSettingsOpen = false
+    /// 펼쳐 보는 보고 싶은 작품과, 보고 싶은 작품을 찾는 시트.
+    @State private var wish: ArchiveRecord?
+    @State private var wishSearch: RecordDraft?
+    @AppStorage(SettingKey.lastCategory) private var lastCategory = ""
     @AppStorage(SettingKey.homeOrder) private var order = ""
 
     var body: some View {
@@ -34,6 +38,10 @@ struct HomeView: View {
                     }
                     ForEach(archive.categories.homeSections(order: order)) { section in
                         switch section {
+                        case .watching:
+                            WatchingSection(onOpen: open, onDraft: { draft = $0 })
+                        case .wishes:
+                            WishSection(onOpenAll: { path.append(.wishes) }, onOpen: { wish = $0 }, onDraft: { draft = $0 }, onAdd: { addWish() })
                         case .shelf(let category):
                             ShelfView(category: category, onOpen: open, onDraft: { draft = $0 }, onAdd: { add(category.id) })
                         case .recap:
@@ -69,12 +77,17 @@ struct HomeView: View {
                     WallView(categoryId: categoryId, isSearching: isSearching, onOpen: open, onDraft: { draft = $0 }, onAdd: { add($0) })
                 case .detail(let id, let context, _):
                     DetailView(id: id, context: context)
+                case .wishes:
+                    WishListView(onOpen: { wish = $0 }, onDraft: { draft = $0 }, onAdd: addWish)
                 case .recap(let period):
                     RecapView(period: period, onOpen: open, onDraft: { draft = $0 })
                 }
             }
         }
+        .showsNotices()
         .environment(flight.spots)
+        .sheet(item: $wish) { WishView(wish: $0) }
+        .sheet(item: $wishSearch) { WishSearchSheet(draft: $0) }
         .sheet(item: $draft) { EntrySheet(draft: $0) }
         .sheet(isPresented: $isSettingsOpen) { SettingsView() }
     }
@@ -94,7 +107,16 @@ struct HomeView: View {
     }
 
     private func add(_ categoryId: String? = nil) {
-        draft = RecordDraft(categoryId: categoryId ?? archive.categories[0].id)
+        draft = RecordDraft(categoryId: categoryId ?? defaultCategory)
+    }
+
+    private func addWish(_ categoryId: String? = nil) {
+        wishSearch = RecordDraft(categoryId: categoryId ?? defaultCategory)
+    }
+
+    /// 마지막에 꽂은 카테고리. 지워졌거나 꽂은 적이 없으면 첫 카테고리.
+    private var defaultCategory: String {
+        (archive.categories.first { $0.id == lastCategory } ?? archive.categories[0]).id
     }
 }
 

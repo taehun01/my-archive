@@ -69,6 +69,14 @@ struct Coverflow<Card: View>: View {
                             }
                             .frame(width: stride)
                             .allowsHitTesting(showsSides || index == center)
+                            // 보이지 않는 옆 포스터는 VoiceOver도 읽지 않는다. 대신 가운데 포스터의 동작으로 넘긴다.
+                            .accessibilityHidden(!showsSides && index != center)
+                            .accessibilityActions {
+                                if !showsSides, index == center {
+                                    if index + 1 < records.count { Button("다음 작품") { tap(index + 1) } }
+                                    if index > 0 { Button("이전 작품") { tap(index - 1) } }
+                                }
+                            }
                             .offset(y: isDealt ? 0 : 40)
                             .opacity(isDealt ? 1 : 0)
                             .animation(isDealt ? .spring(duration: 0.55, bounce: 0.25).delay(Double(min(3, abs(index - center))) * 0.05) : nil, value: isDealt)

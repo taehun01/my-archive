@@ -11,6 +11,7 @@ struct WallView: View {
     @Environment(Archive.self) private var archive
     @Environment(PosterSpots.self) private var spots
     @State private var query = ""
+    @State private var filter = RecordFilter()
     @AppStorage("wallSort") private var sort = RecordOrder.recent
     @AppStorage("wallLayout") private var layout = WallLayout.grid
 
@@ -19,40 +20,45 @@ struct WallView: View {
 
     var body: some View {
         let inCategory = archive.records.inCategory(categoryId)
-        let records = inCategory.matching(query).sorted(by: sort)
+        let records = inCategory.filtered(by: filter).matching(query).sorted(by: sort)
         let ids = records.map(\.id)
         ScrollViewReader { scroll in
             ScrollView {
-                LazyVStack(spacing: 34) {
-                    // 평점순은 점수마다 묶어 한 단으로 보여 준다.
-                    ForEach(records.wallGroups(by: sort), id: \.rating) { group in
-                        VStack(spacing: 14) {
-                            if let rating = group.rating {
-                                HStack {
-                                    if rating > 0 {
-                                        Stars(rating: rating, size: 17)
-                                    } else {
-                                        Text(rating.ratingText).font(.subheadline.weight(.semibold))
+                VStack(spacing: 0) {
+                    if inCategory.count > 5 || !filter.isEmpty {
+                        FilterBar(filter: $filter, records: inCategory).padding(.top, 8)
+                    }
+                    LazyVStack(spacing: 34) {
+                        // 평점순은 점수마다 묶어 한 단으로 보여 준다.
+                        ForEach(records.wallGroups(by: sort), id: \.rating) { group in
+                            VStack(spacing: 14) {
+                                if let rating = group.rating {
+                                    HStack {
+                                        if rating > 0 {
+                                            Stars(rating: rating, size: 17)
+                                        } else {
+                                            Text(rating.ratingText).font(.subheadline.weight(.semibold))
+                                        }
+                                        Spacer()
+                                        Text("\(group.records.count)개").font(.subheadline).foregroundStyle(.secondary)
                                     }
-                                    Spacer()
-                                    Text("\(group.records.count)개").font(.subheadline).foregroundStyle(.secondary)
+                                    Divider()
                                 }
-                                Divider()
-                            }
-                            LazyVGrid(columns: layout.columns, spacing: layout.spacing) {
-                                ForEach(group.records) { record in
-                                    Button { onOpen(.detail(id: record.id, context: ids, origin: .wall)) } label: {
-                                        WallItem(record: record, layout: layout, sort: sort, showsCategory: categoryId == nil)
+                                LazyVGrid(columns: layout.columns, spacing: layout.spacing) {
+                                    ForEach(group.records) { record in
+                                        Button { onOpen(.detail(id: record.id, context: ids, origin: .wall)) } label: {
+                                            WallItem(record: record, layout: layout, sort: sort, showsCategory: categoryId == nil)
+                                        }
+                                        .buttonStyle(PosterButtonStyle())
+                                        .posterMenu([record], onDraft: onDraft)
                                     }
-                                    .buttonStyle(PosterButtonStyle())
-                                    .posterMenu([record], onDraft: onDraft)
                                 }
                             }
                         }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
                 .id(Self.top)
             }
             // 정해 두지 않으면, 손가락으로 상세를 닫는 동안 목록이 옮겨 갔을 때 위쪽 막대의 바탕이 빠진다.
@@ -61,6 +67,7 @@ struct WallView: View {
                 // 찾거나 순서를 바꾸면 결과의 처음부터 보여 준다.
                 scroll.scrollTo(Self.top, anchor: .top)
             }
+            .onChange(of: filter) { scroll.scrollTo(Self.top, anchor: .top) }
             .onChange(of: spots.returning) { _, spot in
                 // 상세에서 넘겨 본 작품으로 돌아갈 자리가 보이게 옮긴다.
                 if let spot, spot.place == .wall { scroll.scrollTo(spot.id) }
@@ -106,6 +113,12 @@ struct WallView: View {
                 Label("아직 비어 있는 칸이에요", systemImage: "books.vertical")
             } actions: {
                 Button("작품 꽂기") { onAdd(categoryId) }.buttonStyle(.glass)
+            }
+        } else if !filter.isEmpty {
+            ContentUnavailableView {
+                Label("고른 조건에 맞는 작품이 없어요", systemImage: "line.3.horizontal.decrease")
+            } actions: {
+                Button("조건 지우기") { filter = RecordFilter() }.buttonStyle(.glass)
             }
         } else {
             ContentUnavailableView("‘\(query)’ 작품은 서재에 없어요", systemImage: "magnifyingglass")

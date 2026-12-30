@@ -6,6 +6,8 @@ import Observation
 @Observable
 public final class Archive {
     public private(set) var records: [ArchiveRecord] = []
+    /// 보고 싶어서 담아 둔 작품. 나중에 담은 것부터. 별점과 날짜가 없는 기록의 모습으로 둔다. 이미 기록한 작품은 넣지 않는다.
+    public private(set) var wishes: [ArchiveRecord] = []
     public private(set) var categories = RecordCategory.defaults
     /// 형식을 알 수 없어 보여 주지 못하는 기록의 수. 원본은 지우지 않고 그대로 둔다.
     public private(set) var unreadableCount = 0
@@ -18,6 +20,7 @@ public final class Archive {
     @ObservationIgnored private var decoded: [String: (data: String, record: ArchiveRecord?)] = [:]
 
     static let recordPrefix = "record:"
+    static let wishPrefix = "wish:"
     static let categoriesKey = "categories"
     private static let receivedKey = "receivedCount"
 
@@ -48,17 +51,35 @@ public final class Archive {
         return work.workKey.map { byWork[$0] != nil } ?? false
     }
 
-    /// id가 같은 기록이 있으면 고치고 없으면 추가한다.
-    public func save(_ record: ArchiveRecord) throws {
-        try edit(record.id, Self.encode(record))
+    /// id가 같은 기록이 있으면 고치고 없으면 추가한다. 담아 두었던 작품이면 보고 싶은 작품에서 뺀다.
+    /// wish는 이 기록을 시작한 보고 싶은 작품. 기록하며 카테고리를 바꿔 다른 작품으로 묶여도 뺀다.
+    public func save(_ record: ArchiveRecord, from wish: ArchiveRecord? = nil) throws {
+        let data = try Self.encode(record)
+        let done = wishes.filter { $0.id == wish?.id || $0.workKey == record.workKey }
+        try change {
+            try put(Self.recordPrefix + record.id, data)
+            for wish in done { try put(Self.wishPrefix + wish.id, nil) }
+        }
     }
 
     public func remove(_ id: String) throws {
-        try edit(id, nil)
+        try change { try put(Self.recordPrefix + id, nil) }
     }
 
-    private func edit(_ id: String, _ data: String?) throws {
-        try change { try put(Self.recordPrefix + id, data) }
+    /// 담아 둔 같은 작품.
+    public func wish(like record: ArchiveRecord) -> ArchiveRecord? {
+        wishes.first { $0.workKey == record.workKey }
+    }
+
+    /// 보고 싶은 작품에 담는다. 이미 담았거나 기록한 작품이면 그대로 둔다.
+    public func addWish(_ wish: ArchiveRecord) throws {
+        guard self.wish(like: wish) == nil, byWork[wish.workKey] == nil else { return }
+        let data = try Self.encode(wish)
+        try change { try put(Self.wishPrefix + wish.id, data) }
+    }
+
+    public func removeWish(_ id: String) throws {
+        try change { try put(Self.wishPrefix + id, nil) }
     }
 
     /// 여러 항목을 한 번에 고치고 화면에 알린다. 도중에 실패하면 하나도 고치지 않는다.
@@ -115,6 +136,7 @@ public final class Archive {
 
     func reload() throws {
         var records: [ArchiveRecord] = []
+        var wishes: [ArchiveRecord] = []
         var categories = RecordCategory.defaults
         var unreadable = 0
         var decoded: [String: (data: String, record: ArchiveRecord?)] = [:]
@@ -127,7 +149,7 @@ public final class Archive {
             let record = if let known, known.data == data { known.record } else { Self.decode(data, key: key) }
             decoded[key] = (data, record)
             if let record {
-                records.append(record)
+                if key.hasPrefix(Self.wishPrefix) { wishes.append(record) } else { records.append(record) }
             } else {
                 unreadable += 1
             }
@@ -136,6 +158,8 @@ public final class Archive {
         byId = Dictionary(records.map { ($0.id, $0) }) { _, last in last }
         byWork = Dictionary(grouping: records, by: \.workKey).mapValues { $0.sorted(by: .recent) }
         self.records = records
+        // 파일이나 서버에서 받은 기록과 겹칠 수 있다.
+        self.wishes = wishes.filter { byWork[$0.workKey] == nil }.sorted { $0.createdAt > $1.createdAt }
         self.categories = categories
         unreadableCount = unreadable
         receivedCount = try database.meta(Self.receivedKey)
@@ -146,7 +170,8 @@ public final class Archive {
     }
 
     static func decode(_ data: String, key: String) -> ArchiveRecord? {
-        guard let record = try? JSONDecoder().decode(ArchiveRecord.self, from: Data(data.utf8)), recordPrefix + record.id == key else { return nil }
+        guard let record = try? JSONDecoder().decode(ArchiveRecord.self, from: Data(data.utf8)),
+              [recordPrefix, wishPrefix].contains(where: { $0 + record.id == key }) else { return nil }
         return record
     }
 }
