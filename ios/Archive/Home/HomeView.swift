@@ -19,13 +19,6 @@ struct HomeView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
-                    // 기본 부제는 번지는 빛 위에서 흐려서, 제목 바로 아래에 직접 그린다.
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.inkOnGlow)
-                        .padding(.horizontal, 17)
-                        .padding(.bottom, -16)
-                        .zIndex(1)
                     if archive.unreadableCount > 0 {
                         Label("읽지 못한 기록이 \(archive.unreadableCount)개 있어요. 지우지 않고 그대로 두었어요.", systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
@@ -50,6 +43,14 @@ struct HomeView: View {
                     }
                 }
                 .padding(.bottom, 24)
+            }
+            // 기본 부제는 번지는 빛 위에서 흐려서 직접 그린다. 스크롤해도 제목 바로 아래에 남는다.
+            .safeAreaBar(edge: .top, alignment: .leading, spacing: 0) {
+                Text(subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.inkOnGlow)
+                    .padding(.horizontal, 17)
+                    .padding(.bottom, 14)
             }
             .background(Color.room)
             .scrollEdgeEffectStyle(.soft, for: .top)
