@@ -64,6 +64,16 @@ public enum CalendarDate {
         Int((utcDate(to).timeIntervalSince(utcDate(from)) / 86_400).rounded())
     }
 
+    /// 지난 해들의 이맘때(앞뒤 7일)인지.
+    static func isThisTime(_ iso: String, today: String) -> Bool {
+        guard days(from: iso, to: today) > 300 else { return false }
+        let (year, (_, month, day)) = (split(today).0, split(iso))
+        // 해가 바뀌는 때에는 지난해나 다음 해의 같은 날이 더 가깝다.
+        return (year - 1...year + 1).contains { year in
+            abs(days(from: self.iso(year, month, min(day, dayCount(year, month))), to: today)) <= 7
+        }
+    }
+
     /// 오늘, 어제, 3일 전, 2주 전, 5개월 전, 3년 전, 1년 3개월 전.
     public static func formatAgo(_ iso: String, today: String = today()) -> String {
         let days = days(from: iso, to: today)

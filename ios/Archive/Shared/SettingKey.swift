@@ -2,6 +2,11 @@
 enum SettingKey {
     /// 큰 포스터를 '반듯이' 보기.
     static let isHeroFlat = "isHeroFlat"
+    /// 앱을 열 때 큰 포스터에 놓을 주제. 비어 있으면 알아서 바꾼다.
+    static let heroTheme = "heroTheme"
+    /// 지난번에 앱을 열 때 보여 준 주제와 가운데 작품. 이번에는 다른 것을 보여 준다.
+    static let lastHeroTheme = "lastHeroTheme"
+    static let lastHeroWork = "lastHeroWork"
     /// 홈에 놓는 선반과 리캡의 순서.
     static let homeOrder = "homeOrder"
     /// 기록 파일을 마지막으로 내보낸 날.

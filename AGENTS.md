@@ -35,7 +35,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 
 - 열기: Xcode로 `Archive.xcodeproj`. 파일을 폴더에 넣으면 프로젝트에 저절로 들어간다.
 - 빌드: `xcodebuild -project Archive.xcodeproj -scheme Archive -destination 'generic/platform=iOS Simulator' build`
-- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 상세에서 삭제한 뒤 옮길 자리, 작성, 서버의 기록 받기, 기록 파일, 작품 정보 채우기, 리캡 집계, 보고 싶은 작품, 보는 중, 진열장의 조건, 내보내기 알림)
+- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 큰 포스터의 주제, 상세에서 삭제한 뒤 옮길 자리, 작성, 서버의 기록 받기, 기록 파일, 작품 정보 채우기, 리캡 집계, 보고 싶은 작품, 보는 중, 진열장의 조건, 내보내기 알림)
 - `Archive 예시` 스킴으로 실행하거나 `-samples`를 붙이면 저장하지 않는 예시 기록(`SampleRecords`)으로 연다(디버그 빌드).
 
 | 고칠 내용 | 파일 |
@@ -55,6 +55,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 화면 이동, 별점, 카테고리 아이콘·색, 오늘 날짜, 연결 증표, 함께 쓰는 설정 이름 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `Today`, `KeychainTokenStore`, `SettingKey` |
 | 기록과 작품의 형식 | `ArchiveCore/Sources/ArchiveCore/`의 `ArchiveRecord`, `Work`, `Stored`, `PosterURL` |
 | 카테고리, 적는 날짜와 항목, 날짜 표시, 정렬·묶기 | 같은 곳의 `RecordCategory`, `RecordFields`, `CalendarDate`, `Works` |
+| 큰 포스터에 놓을 주제와 그 작품 | 같은 곳의 `HeroTheme` (이름과 설명은 `Home/HeroSection`) |
 | 홈과 진열장에 놓는 순서, 찾기, 상세에서 넘겨 보는 자리 | 같은 곳의 `Browsing`, `Finding`, `OpenedWorks` |
 | 보고 싶은 작품을 만드는 형식, 진열장의 조건, 내보내기를 알릴 때 | 같은 곳의 `Wish`, `Filtering`, `BackupReminder` |
 | 리캡의 기간과 집계 | 같은 곳의 `Recap` |

@@ -1,7 +1,7 @@
 import ArchiveCore
 import SwiftUI
 
-/// 서재 홈: 새로 꽂은 작품을 크게 넘겨 보고, 보는 중인 작품, 카테고리마다 한 칸씩 이어진 선반, 보고 싶은 작품을 지나 이달과 올해의 리캡에 닿는다. 이 칸들의 순서는 설정에서 바꾼다. 시즌이나 다시 본 기록은 작품 하나로 묶는다.
+/// 서재 홈: 큰 포스터를 넘겨 보고, 보는 중인 작품, 카테고리마다 한 칸씩 이어진 선반, 보고 싶은 작품을 지나 이달과 올해의 리캡에 닿는다. 이 칸들의 순서는 설정에서 바꾼다. 시즌이나 다시 본 기록은 작품 하나로 묶는다.
 struct HomeView: View {
     @Environment(Archive.self) private var archive
     @Environment(Server.self) private var server
@@ -34,7 +34,7 @@ struct HomeView: View {
                     if archive.records.isEmpty {
                         EmptyLibrary(onAdd: { add() }, onImport: { isSettingsOpen = true })
                     } else {
-                        HeroSection(onOpen: open, onDraft: { draft = $0 })
+                        HeroSection(isFront: path.isEmpty, onOpen: open, onDraft: { draft = $0 })
                     }
                     ForEach(archive.categories.homeSections(order: order)) { section in
                         switch section {
