@@ -16,10 +16,26 @@
       "blur-material" : 0.4,
       "layers" : [
         {
-          "blend-mode" : "normal",
+          "blend-mode-specializations" : [
+            {
+              "value" : "normal"
+            },
+            {
+              "appearance" : "dark",
+              "value" : "normal"
+            }
+          ],
           "fill-specializations" : [
             {
-              "value" : "automatic"
+              "value" : {
+                "solid" : "display-p3:1.00000,0.00000,0.17175,0.89000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:1.00000,0.00126,0.25368,1.00000"
+              }
             },
             {
               "appearance" : "tinted",
@@ -46,10 +62,10 @@
             }
           ],
           "position" : {
-            "scale" : 1.2,
+            "scale" : 1,
             "translation-in-points" : [
-              11.200000000000045,
-              44
+              -1,
+              12
             ]
           }
         }
@@ -76,6 +92,17 @@
         {
           "fill-specializations" : [
             {
+              "value" : {
+                "solid" : "display-p3:0.00000,0.89306,0.96783,0.49000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:0.00000,0.76753,0.96783,0.82000"
+              }
+            },
+            {
               "appearance" : "tinted",
               "value" : {
                 "automatic-gradient" : "extended-gray:0.58000,1.00000"
@@ -99,10 +126,10 @@
             }
           ],
           "position" : {
-            "scale" : 1,
+            "scale" : 0.9,
             "translation-in-points" : [
-              0,
-              2
+              -15,
+              1.7999999999999545
             ]
           }
         }
@@ -129,6 +156,17 @@
         {
           "fill-specializations" : [
             {
+              "value" : {
+                "solid" : "extended-srgb:0.00000,0.53333,1.00000,0.94000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-srgb:0.00000,0.53333,1.00000,0.58000"
+              }
+            },
+            {
               "appearance" : "tinted",
               "value" : {
                 "automatic-gradient" : "extended-gray:1.00000,1.00000"
@@ -152,10 +190,10 @@
             }
           ],
           "position" : {
-            "scale" : 1.02,
+            "scale" : 0.95,
             "translation-in-points" : [
-              -46.200000000000045,
-              49
+              -40,
+              35
             ]
           }
         }
