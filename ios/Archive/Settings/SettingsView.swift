@@ -1,7 +1,7 @@
 import ArchiveCore
 import SwiftUI
 
-/// 설정: 큰 포스터 보기, 기록 파일, 서버 연결, 앱 정보.
+/// 설정: 큰 포스터 보기, 홈 순서, 기록 파일, 서버 연결, 앱 정보.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingKey.isHeroFlat) private var isHeroFlat = false
@@ -15,6 +15,9 @@ struct SettingsView: View {
                         Text("반듯이").tag(true)
                     }
                     .pickerStyle(.segmented)
+                }
+                Section {
+                    NavigationLink("홈 순서") { HomeOrderView() }
                 }
                 BackupSection()
                 ServerSection()

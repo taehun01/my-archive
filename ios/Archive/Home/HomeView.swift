@@ -1,7 +1,7 @@
 import ArchiveCore
 import SwiftUI
 
-/// 서재 홈: 새로 꽂은 작품을 크게 넘겨 보고, 이달과 올해의 리캡을 지나, 카테고리마다 한 칸씩 선반이 이어진다. 시즌이나 다시 본 기록은 작품 하나로 묶는다.
+/// 서재 홈: 새로 꽂은 작품을 크게 넘겨 보고, 카테고리마다 한 칸씩 이어진 선반을 지나 이달과 올해의 리캡에 닿는다. 선반과 리캡의 순서는 설정에서 바꾼다. 시즌이나 다시 본 기록은 작품 하나로 묶는다.
 struct HomeView: View {
     @Environment(Archive.self) private var archive
     @Environment(Server.self) private var server
@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var flight = PosterFlight()
     @State private var draft: RecordDraft?
     @State private var isSettingsOpen = false
+    @AppStorage(SettingKey.homeOrder) private var order = ""
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -30,10 +31,14 @@ struct HomeView: View {
                         EmptyLibrary(onAdd: { add() }, onImport: { isSettingsOpen = true })
                     } else {
                         HeroSection(onOpen: open, onDraft: { draft = $0 })
-                        RecapCards(onOpen: open)
                     }
-                    ForEach(archive.categories) { category in
-                        ShelfView(category: category, onOpen: open, onDraft: { draft = $0 }, onAdd: { add(category.id) })
+                    ForEach(archive.categories.homeSections(order: order)) { section in
+                        switch section {
+                        case .shelf(let category):
+                            ShelfView(category: category, onOpen: open, onDraft: { draft = $0 }, onAdd: { add(category.id) })
+                        case .recap:
+                            RecapCards(onOpen: open)
+                        }
                     }
                 }
                 .padding(.bottom, 24)

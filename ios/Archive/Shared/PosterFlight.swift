@@ -95,6 +95,8 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
     /// 날아가는 것. 없으면 화면만 서서히 바꾼다.
     private var card: (any FlyingCard)?
     private var strips: PosterStrips?
+    /// 목록의 자리를 가리고 앞에 선 포스터. 날아가는 포스터가 그 뒤에서 나오고 뒤로 들어가게 위에 겹쳐 둔다.
+    private var front: FlyingPoster?
     private var offset = CGPoint.zero
     private var distance: CGFloat = 0
     /// 화면이 준비되기 전에 손을 뗐을 때의 빠르기와 결과.
@@ -136,7 +138,7 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
         container.layoutIfNeeded()
         self.context = context
         page = isOpening ? to : from
-        // 화면을 한 장으로 묶어 비친다. 묶지 않으면 어두운 바탕이 먼저 덮여, 두 화면에 똑같이 있는 옆 포스터까지 어두워졌다 밝아진다.
+        // 화면을 한 장으로 묶어 비친다. 묶지 않으면 바탕과 그 위의 것들이 따로 비쳐, 도중에 더 어둡게 보인다.
         page?.layer.allowsGroupOpacity = true
         guard let list, !UIAccessibility.isReduceMotionEnabled, let poster = flight.poster(list.id) else { return true }
         let large = flight.spots[PosterSpot(place: .detail, id: list.id)].map { stage in
@@ -152,6 +154,11 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
             // 아래로 내려 읽던 중이면 포스터가 거의 보이지 않으므로 화면을 통째로 들어 옮긴다.
             card = FlyingPage(from, poster: poster, spots: flight.spots, list: list, in: container)
             flight.spots.hidden = [list]
+        }
+        if card != nil, let spot = flight.spots.front(of: list), let poster = flight.poster(spot.id) {
+            front = FlyingPoster(poster, spots: flight.spots, list: spot, large: .zero, in: container)
+            front?.place(inDetail: false)
+            front?.view.alpha = isOpening ? 1 : 0
         }
         return true
     }
@@ -180,6 +187,9 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
             strips?.reset()
             card?.findList()
             strips?.place(inDetail: true)
+            front?.findList()
+            front?.place(inDetail: false)
+            front?.view.alpha = 0
         }
         guard let card else {
             fade.addCompletion { _ in self.complete() }
@@ -195,12 +205,18 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
             // 제자리의 포스터가 다시 그려진 다음에 날아온 포스터를 치워 깜빡이지 않게 한다.
             self.flight.spots.hidden = []
             card.handOver()
+            self.front?.handOver()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                 card.remove(inDetail: toDetail)
+                self.front?.remove(inDetail: toDetail)
                 self.complete()
             }
         }
         if !card.isPage { fade.startAnimation() }
+        if let front, front.small != nil {
+            // 날아가는 포스터가 크게 겹쳐 있는 동안에는 그 위로 비치지 않게, 열 때는 바로 걷고 닫을 때는 거의 다 비켜난 뒤에 드러낸다.
+            UIViewPropertyAnimator(duration: 0.12, curve: .easeOut) { front.view.alpha = toDetail ? 0 : 1 }.startAnimation(afterDelay: toDetail ? 0 : 0.16)
+        }
         move.startAnimation()
     }
 

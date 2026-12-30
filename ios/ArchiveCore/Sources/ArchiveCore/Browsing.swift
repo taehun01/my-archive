@@ -7,6 +7,34 @@ public struct WallGroup: Equatable, Sendable {
     public let records: [ArchiveRecord]
 }
 
+/// 홈에서 큰 포스터 아래에 놓는 칸.
+public enum HomeSection: Equatable, Sendable, Identifiable {
+    case shelf(RecordCategory)
+    case recap
+
+    public var id: String {
+        switch self {
+        case .shelf(let category): category.id
+        case .recap: "recap"
+        }
+    }
+}
+
+extension [RecordCategory] {
+    /// 저장한 순서대로 놓은 홈의 칸. 정한 적이 없으면 선반 다음에 리캡이 오고, 순서에 없는 새 카테고리는 끝에 온다.
+    public func homeSections(order: String) -> [HomeSection] {
+        let sections = map(HomeSection.shelf) + [.recap]
+        let ids = order.split(separator: "\n").map(String.init)
+        let placed = ids.compactMap { id in sections.first { $0.id == id } }
+        return placed + sections.filter { !ids.contains($0.id) }
+    }
+}
+
+extension [HomeSection] {
+    /// 저장해 둘 순서.
+    public var homeOrder: String { map(\.id).joined(separator: "\n") }
+}
+
 extension [ArchiveRecord] {
     /// 나중에 저장한 작품부터.
     public func newestWorks(_ count: Int) -> [ArchiveRecord] {

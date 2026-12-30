@@ -47,6 +47,17 @@ final class PosterSpots {
         views.first { $0.key.place == .detail && $0.value.view?.window != nil }?.key
     }
 
+    /// 리캡 표지에서 이 자리를 일부 가리고 앞에 선 작품의 자리. 가운데 작품이 가장 넓게 보인다.
+    func front(of spot: PosterSpot) -> PosterSpot? {
+        guard spot.place == .recapCover else { return nil }
+        let covers = views.compactMap { key, value -> (spot: PosterSpot, width: CGFloat)? in
+            guard key.place == .recapCover, let view = value.view, view.window != nil else { return nil }
+            return (key, view.convert(view.bounds, to: nil).width)
+        }
+        let front = covers.max { $0.width < $1.width }?.spot
+        return front == spot ? nil : front
+    }
+
     fileprivate func move(_ view: UIView, from old: PosterSpot?, to new: PosterSpot?) {
         if let old, views[old]?.view == nil || views[old]?.view === view { views[old] = nil }
         if let new { views[new] = Weak(view: view) }

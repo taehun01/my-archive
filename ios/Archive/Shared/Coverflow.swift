@@ -10,8 +10,6 @@ struct Coverflow<Card: View>: View {
     let cardWidth: CGFloat
     /// 양옆 포스터의 크기와 간격을 정하는 폭. 상세의 가운데 포스터는 더 크지만 양옆은 홈과 같다.
     var sideWidth: CGFloat = 226
-    /// 양옆 포스터를 더 어둡게 하는 정도. 상세에서는 가운데 작품이 도드라지게 한다.
-    var sideDim = 0.0
     /// 넘긴 자리를 알려 줄 곳.
     let flip: Flip
     /// 바뀔 때마다 포스터를 아래에서 새로 펼친다.
@@ -34,8 +32,10 @@ struct Coverflow<Card: View>: View {
 
     var body: some View {
         let center = records.firstIndex { $0.id == current } ?? 0
-        let look = (isFlat ? Look.flat : .tilted).resized(by: sideWidth / cardWidth)
-        let dim = look.dim + sideDim
+        let look = (isFlat ? CoverLook.flat : .tilted).resized(by: sideWidth / cardWidth)
+        let dim = look.dim
+        // 상세에는 가운데 작품만 두고, 양옆은 넘기는 동안에만 드러낸다.
+        let showsSides = place != .detail
         GeometryReader { proxy in
             // 포스터가 손가락과 똑같이 움직이게, 보이는 간격만큼 띄워 둔다.
             let stride = cardWidth * (1 + look.tuck)
@@ -65,8 +65,10 @@ struct Coverflow<Card: View>: View {
                                     .rotation3DEffect(.degrees(near * look.tilt), axis: (0, 1, 0), perspective: 0.35)
                                     .scaleEffect(1 - abs(near) * look.shrink)
                                     .offset(x: (offset - scrolled) * stride)
+                                    .opacity(showsSides ? 1 : min(1, max(0, 1 - abs(offset)) * 2))
                             }
                             .frame(width: stride)
+                            .allowsHitTesting(showsSides || index == center)
                             .offset(y: isDealt ? 0 : 40)
                             .opacity(isDealt ? 1 : 0)
                             .animation(isDealt ? .spring(duration: 0.55, bounce: 0.25).delay(Double(min(3, abs(index - center))) * 0.05) : nil, value: isDealt)
@@ -227,18 +229,18 @@ private nonisolated extension Double {
     }
 }
 
-/// 양옆이 기울고, 겹치고, 작아지고, 어두워지는 정도.
-private nonisolated struct Look: Sendable {
+/// 양옆이 기울고, 겹치고, 작아지고, 어두워지는 정도. 리캡 표지의 사선도 이 값을 쓴다.
+nonisolated struct CoverLook: Sendable {
     let tilt: Double
     let tuck: Double
     let shrink: Double
     let dim: Double
 
-    static let tilted = Look(tilt: -44, tuck: -0.22, shrink: 0.13, dim: 0.45)
-    static let flat = Look(tilt: 0, tuck: 0.04, shrink: 0.16, dim: 0.5)
+    static let tilted = CoverLook(tilt: -44, tuck: -0.22, shrink: 0.13, dim: 0.45)
+    static let flat = CoverLook(tilt: 0, tuck: 0.04, shrink: 0.16, dim: 0.5)
 
     /// 가운데는 그대로 두고 양옆의 크기와 간격만 바꾼다.
-    func resized(by ratio: Double) -> Look {
-        Look(tilt: tilt, tuck: (1 + tuck) * ratio - 1, shrink: 1 - (1 - shrink) * ratio, dim: dim)
+    func resized(by ratio: Double) -> CoverLook {
+        CoverLook(tilt: tilt, tuck: (1 + tuck) * ratio - 1, shrink: 1 - (1 - shrink) * ratio, dim: dim)
     }
 }

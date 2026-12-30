@@ -22,7 +22,7 @@ struct DetailView: View {
         let record = opened.current.flatMap { archive.find($0) }
         ScrollView {
             VStack(spacing: 0) {
-                Coverflow(place: .detail, records: records, current: $opened.current, cardWidth: 256, sideDim: 0.16, flip: flip) { record, tap in
+                Coverflow(place: .detail, records: records, current: $opened.current, cardWidth: 256, flip: flip) { record, tap in
                     Button(action: tap) { RecordPoster(record: record, width: 256, radius: 9) }
                         .buttonStyle(.plain)
                         .accessibilityLabel(record.title)
@@ -54,7 +54,7 @@ struct DetailView: View {
             .background { FlipArea().padding(.bottom, infoHeight) }
             .padding(.horizontal, 24)
             .padding(.bottom, 40)
-            .background(alignment: .top) { PosterGlow(records: records, current: opened.current, flip: flip, dim: 0.35).padding(.horizontal, -24) }
+            .background(alignment: .top) { PosterGlow(records: records, current: opened.current, flip: flip, dim: 0.55).padding(.horizontal, -24) }
         }
         .background(Color.room)
         .scrollEdgeEffectStyle(.soft, for: .top)

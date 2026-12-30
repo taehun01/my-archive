@@ -10,12 +10,18 @@ private struct RecapPoster: View {
     let context: [ArchiveRecord]
     /// 읽어 주는 말. 없으면 제목과 별점.
     var label: String?
+    /// 비스듬히 선 표지를 덮는 어둠.
+    var shade = 0.0
     let onOpen: (Route) -> Void
     let onDraft: (RecordDraft) -> Void
 
     var body: some View {
         Button { onOpen(.detail(id: record.id, context: context.map(\.id), origin: place)) } label: {
             RecordPoster(record: record, width: width, radius: place.radius)
+                .overlay { Color(hex: 0x0D0D0E).opacity(shade).clipShape(.rect(cornerRadius: place.radius)) }
+                .background {
+                    if place == .recapCover { PosterShadow() }
+                }
                 .posterSpot(place, record.id)
         }
         .buttonStyle(PosterButtonStyle())
@@ -41,22 +47,32 @@ struct RecapHeading: View {
     }
 }
 
-/// 표지: 가장 좋았던 작품을 가운데 크게, 그다음 둘을 양옆에 세운다.
+/// 표지: 가장 좋았던 작품을 가운데 크게, 그다음 둘을 양옆에 세운다. 양옆은 큰 포스터 설정대로 사선이나 반듯이 선다.
 struct RecapCovers: View {
     let recap: Recap
     let onOpen: (Route) -> Void
     let onDraft: (RecordDraft) -> Void
+    @AppStorage(SettingKey.isHeroFlat) private var isFlat = false
+
+    private static let width: CGFloat = 168
 
     var body: some View {
         let covers = recap.covers
+        let look = CoverLook.tilted
+        let step: CGFloat = isFlat ? 104 : Self.width * (1 + look.tuck)
+        // 상세에서도 여기 놓인 대로, 왼쪽에 선 둘째 작품부터 넘긴다.
+        let context = Array(covers.prefix(2).reversed() + covers.dropFirst(2))
         VStack(spacing: 18) {
             ZStack {
                 ForEach(Array(covers.enumerated()), id: \.element.id) { index, record in
-                    let width: CGFloat = index == 0 ? 168 : 122
-                    RecapPoster(record: record, place: .recapCover, width: width, context: covers, onOpen: onOpen, onDraft: onDraft)
+                    let side: CGFloat = index == 0 ? 0 : index == 1 ? -1 : 1
+                    let isTilted = !isFlat && index > 0
+                    let width = isFlat && index > 0 ? 122 : Self.width
+                    RecapPoster(record: record, place: .recapCover, width: width, context: context, shade: isTilted ? look.dim : 0, onOpen: onOpen, onDraft: onDraft)
                         .frame(width: width)
-                        .background { PosterShadow() }
-                        .offset(x: index == 0 ? 0 : index == 1 ? -104 : 104, y: index == 0 ? 0 : 14)
+                        .rotation3DEffect(.degrees(isTilted ? side * look.tilt : 0), axis: (0, 1, 0), perspective: 0.35)
+                        .scaleEffect(isTilted ? 1 - look.shrink : 1)
+                        .offset(x: side * step, y: isFlat && index > 0 ? 14 : 0)
                         .zIndex(-Double(index))
                 }
             }

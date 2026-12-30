@@ -30,6 +30,14 @@ import Testing
         #expect(records.inCategory(nil).count == 4)
     }
 
+    @Test func 홈의_칸은_정한_순서대로_놓는다() {
+        let categories = Array(RecordCategory.defaults.prefix(3))
+        #expect(categories.homeSections(order: "").map(\.id) == ["movie", "drama", "animation", "recap"])
+        let moved: [HomeSection] = [.recap, .shelf(categories[1]), .shelf(categories[0])]
+        // 지워진 카테고리는 건너뛰고, 새로 생긴 카테고리는 끝에 온다.
+        #expect(categories.homeSections(order: "gone\n" + moved.homeOrder).map(\.id) == ["recap", "drama", "movie", "animation"])
+    }
+
     @Test func 제목과_시즌에서_찾는다() {
         var season = record("b", title: "The Bear")
         season.notes = RecordNotes(season: "시즌 2")

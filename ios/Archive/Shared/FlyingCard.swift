@@ -23,7 +23,9 @@ final class FlyingPoster: FlyingCard {
     let view = PosterShadowView()
     /// 목록의 자리. 화면에 보이지 않으면 nil이고, 그때는 떠 있던 데서 작아지며 사라진다.
     private(set) var small: CGRect?
-    private static let size = CGSize(width: 256, height: 384)
+    /// 목록의 자리가 비스듬히 서 있을 때 그 모양.
+    private(set) var slant: Slant?
+    static let size = CGSize(width: 256, height: 384)
     private let host: UIHostingController<AnyView>
     private let shade = UIView()
     private let radius: CGFloat
@@ -36,6 +38,7 @@ final class FlyingPoster: FlyingCard {
         self.spots = spots
         self.list = list
         small = spots[list].map { $0.convert($0.bounds, to: container) }
+        slant = spots[list].flatMap { Slant(of: $0, size: Self.size, in: container) }
         radius = list.place.radius
 
         host = UIHostingController(rootView: poster)
@@ -58,6 +61,7 @@ final class FlyingPoster: FlyingCard {
     func findList() {
         guard let container = view.superview else { return }
         container.layoutIfNeeded()
+        slant = spots[list].flatMap { Slant(of: $0, size: Self.size, in: container) }
         small = spots[list].flatMap { anchor in
             let rect = anchor.convert(anchor.bounds, to: container)
             let screen = container.bounds.inset(by: anchor.navigationController?.topViewController?.view.safeAreaInsets ?? .zero)
@@ -74,8 +78,14 @@ final class FlyingPoster: FlyingCard {
         }
         view.alpha = 1
         let (x, y) = (rect.width / Self.size.width, rect.height / Self.size.height)
-        view.center = CGPoint(x: rect.midX, y: rect.midY)
-        view.transform = CGAffineTransform(scaleX: x, y: y)
+        // 움직이는 동안 두 번 정하면 처음 값에서 튀므로 한 번에 놓는다.
+        if !inDetail, let slant {
+            view.center = slant.center
+            view.transform3D = slant.transform
+        } else {
+            view.center = CGPoint(x: rect.midX, y: rect.midY)
+            view.transform = CGAffineTransform(scaleX: x, y: y)
+        }
         host.view.layer.cornerRadius = inDetail ? 9 : radius / y
         // 비스듬히 선 옆 포스터는 좁고 어둡게 보인다.
         shade.alpha = x / y < 0.95 ? 0.45 : 0
@@ -100,10 +110,44 @@ final class FlyingPoster: FlyingCard {
     func remove(inDetail: Bool) { view.removeFromSuperview() }
 }
 
+/// 비스듬히 서서 사다리꼴로 보이는 자리에 꼭 맞게 포스터를 놓는 값.
+struct Slant {
+    let center: CGPoint
+    let transform: CATransform3D
+
+    /// 반듯이 서 있으면 nil.
+    init?(of anchor: UIView, size: CGSize, in container: UIView) {
+        let bounds = anchor.bounds
+        func corner(_ x: CGFloat, _ y: CGFloat) -> CGPoint { anchor.convert(CGPoint(x: x, y: y), to: container) }
+        let p = [corner(bounds.minX, bounds.minY), corner(bounds.maxX, bounds.minY), corner(bounds.maxX, bounds.maxY), corner(bounds.minX, bounds.maxY)]
+        guard abs(p[0].y - p[1].y) > 1 else { return nil }
+        // 네 모서리가 이 네 점에 놓이는 원근 변환을 구한다.
+        let (x1, y1, x2, y2) = (p[1].x - p[2].x, p[1].y - p[2].y, p[3].x - p[2].x, p[3].y - p[2].y)
+        let (sx, sy) = (p[0].x - p[1].x + p[2].x - p[3].x, p[0].y - p[1].y + p[2].y - p[3].y)
+        let area = x1 * y2 - x2 * y1
+        guard abs(area) > 1 else { return nil }
+        let (g, h) = ((sx * y2 - x2 * sy) / area, (x1 * sy - sx * y1) / area)
+        let middle = (g + h) / 2 + 1
+        let across = CGPoint(x: p[1].x * (1 + g) - p[0].x, y: p[1].y * (1 + g) - p[0].y)
+        let down = CGPoint(x: p[3].x * (1 + h) - p[0].x, y: p[3].y * (1 + h) - p[0].y)
+        let center = CGPoint(x: ((across.x + down.x) / 2 + p[0].x) / middle, y: ((across.y + down.y) / 2 + p[0].y) / middle)
+        var transform = CATransform3DIdentity
+        transform.m11 = (across.x - center.x * g) / size.width / middle
+        transform.m12 = (across.y - center.y * g) / size.width / middle
+        transform.m14 = g / size.width / middle
+        transform.m21 = (down.x - center.x * h) / size.height / middle
+        transform.m22 = (down.y - center.y * h) / size.height / middle
+        transform.m24 = h / size.height / middle
+        self.center = center
+        self.transform = transform
+    }
+}
+
 /// 아래로 내려 읽던 상세 화면. 카드처럼 들려 작아지다가, 놓으면 목록의 포스터 자리로 들어가며 포스터로 바뀐다.
 final class FlyingPage: FlyingCard {
     let isPage = true
     private let page: UIView
+    private let home: CGPoint
     /// 화면 위에 겹쳐 두었다가 목록에 다가갈수록 드러낸다.
     private let poster: FlyingPoster
     private let radius: CGFloat
@@ -113,6 +157,7 @@ final class FlyingPage: FlyingCard {
 
     init(_ page: UIView, poster: AnyView, spots: PosterSpots, list: PosterSpot, in container: UIView) {
         self.page = page
+        home = page.center
         radius = list.place.radius
         let width = page.bounds.width
         self.poster = FlyingPoster(poster, spots: spots, list: list,
@@ -133,14 +178,24 @@ final class FlyingPage: FlyingCard {
         dim.alpha = inDetail ? 0.5 : 0
         if inDetail {
             poster.view.alpha = 0
+            page.center = home
             page.transform = .identity
             mask.frame = page.bounds
             mask.layer.cornerRadius = 0
         } else if let small = poster.small {
             // 화면의 가운데를 포스터 모양으로 남긴다.
             let scale = small.width / page.bounds.width
-            let height = small.height / scale
-            move(to: CGPoint(x: small.midX, y: small.midY), scale: scale)
+            let height: CGFloat
+            if let slant = poster.slant {
+                // 기울어진 포스터 뒤로 네모난 화면이 삐져나오지 않게 함께 기울인다.
+                let shrink = FlyingPoster.size.width / page.bounds.width
+                height = FlyingPoster.size.height / shrink
+                page.center = slant.center
+                page.transform3D = CATransform3DConcat(CATransform3DMakeScale(shrink, shrink, 1), slant.transform)
+            } else {
+                height = small.height / scale
+                move(to: CGPoint(x: small.midX, y: small.midY), scale: scale)
+            }
             // 포스터 위아래로 화면이 삐져나와 보이지 않게, 작아지는 것보다 먼저 포스터 모양으로 자른다.
             UIViewPropertyAnimator(duration: 0.2, curve: .easeOut) { [self] in
                 mask.frame = CGRect(x: 0, y: page.bounds.midY - height / 2, width: page.bounds.width, height: height)
@@ -156,7 +211,7 @@ final class FlyingPage: FlyingCard {
         // 시작한 데보다 왼쪽으로 되돌리면 화면은 제자리에 멈춘다.
         let offset = CGPoint(x: max(0, offset.x), y: offset.y)
         poster.lift(by: offset, progress: progress)
-        move(to: CGPoint(x: page.center.x + offset.x, y: page.center.y + offset.y), scale: 1 - progress * 0.3)
+        move(to: CGPoint(x: home.x + offset.x, y: home.y + offset.y), scale: 1 - progress * 0.3)
         mask.layer.cornerRadius = min(1, progress * 5) * 44
         dim.alpha = 0.5 * (1 - progress)
     }
@@ -172,15 +227,16 @@ final class FlyingPage: FlyingCard {
         // 닫힌 화면은 치워질 때까지 다시 보이지 않게 한다.
         if !inDetail { page.alpha = 0 }
         page.mask = nil
+        page.center = home
         page.transform = .identity
     }
 
     private func move(to center: CGPoint, scale: CGFloat) {
-        page.transform = CGAffineTransform(translationX: center.x - page.center.x, y: center.y - page.center.y).scaledBy(x: scale, y: scale)
+        page.transform = CGAffineTransform(translationX: center.x - home.x, y: center.y - home.y).scaledBy(x: scale, y: scale)
     }
 }
 
-/// 홈과 상세의 넘기는 포스터 줄. 양옆 포스터는 두 화면에서 크기와 간격이 같으므로, 두 줄을 늘 겹쳐 옮겨 한 줄로 보이게 한다.
+/// 홈과 상세의 넘기는 포스터 줄. 두 줄을 늘 겹쳐 옮겨, 홈의 양옆 포스터가 날아가는 가운데 포스터와 나란히 움직이며 사라지고 나타나게 한다.
 final class PosterStrips {
     private let hero: UIView
     private let detail: UIView

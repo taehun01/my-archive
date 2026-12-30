@@ -2,6 +2,8 @@
 enum SettingKey {
     /// 큰 포스터를 '반듯이' 보기.
     static let isHeroFlat = "isHeroFlat"
+    /// 홈에 놓는 선반과 리캡의 순서.
+    static let homeOrder = "homeOrder"
     /// 기록 파일을 마지막으로 내보낸 날.
     static let lastExport = "lastExport"
 }
