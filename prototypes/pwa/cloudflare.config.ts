@@ -11,7 +11,7 @@ export default defineConfig({
     assets: { runWorkerFirst: ['/api/*'] },
     env: {
       TMDB_READ_ACCESS_TOKEN: bindings.secret(),
-      KAKAO_REST_API_KEY: bindings.secret(),
+      YES24_API_KEY: bindings.secret(),
       ACCESS_KEY: bindings.secret(),
       DB: bindings.d1({ name: 'my-archive', id: '5767f06c-4ecc-462f-b521-511736d4411f' }),
     },

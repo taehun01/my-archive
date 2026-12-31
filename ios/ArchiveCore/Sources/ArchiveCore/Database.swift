@@ -18,6 +18,8 @@ final class Database {
         try run("CREATE TABLE IF NOT EXISTS items (key TEXT PRIMARY KEY, data TEXT NOT NULL)")
         // 이 기기에서 고친 항목. 예전 버전이 서버에 올리지 못한 항목을 적던 표를 이어 쓴다. updated_at은 쓰지 않는다.
         try run("CREATE TABLE IF NOT EXISTS pending (key TEXT PRIMARY KEY, updated_at INTEGER NOT NULL)")
+        // 예스24에서 받은 책의 정보. 잠시만 두므로 기록 파일에 넣지 않는다.
+        try run("CREATE TABLE IF NOT EXISTS books (id INTEGER PRIMARY KEY, data TEXT NOT NULL, fetched_at INTEGER NOT NULL)")
         try run("CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value INTEGER NOT NULL)")
     }
 
@@ -50,6 +52,23 @@ final class Database {
         } else {
             try run("DELETE FROM items WHERE key = ?1", [.text(key)])
         }
+    }
+
+    func books() throws -> [(id: Int, data: String, fetchedAt: Date)] {
+        var books: [(id: Int, data: String, fetchedAt: Date)] = []
+        try run("SELECT id, data, fetched_at FROM books") { row in
+            books.append((Int(sqlite3_column_int64(row, 0)), Self.text(row, 1), Date(timeIntervalSince1970: Double(sqlite3_column_int64(row, 2)))))
+        }
+        return books
+    }
+
+    func setBook(_ id: Int, _ data: String, fetchedAt: Date) throws {
+        try run("INSERT INTO books (id, data, fetched_at) VALUES (?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET data = excluded.data, fetched_at = excluded.fetched_at",
+                [.number(id), .text(data), .number(Int(fetchedAt.timeIntervalSince1970))])
+    }
+
+    func removeBook(_ id: Int) throws {
+        try run("DELETE FROM books WHERE id = ?1", [.number(id)])
     }
 
     /// 서버에서 받은 내용으로 덮지 않을 항목.

@@ -12,7 +12,7 @@ function parseMovieReference(value: unknown): MovieReference | undefined {
     return undefined;
   }
 
-  const { mediaType, tmdbId, externalId, releaseYear, posterUrl } = value;
+  const { mediaType, tmdbId, externalId, yes24Id, releaseYear, posterUrl } = value;
   const normalizedYear = typeof releaseYear === 'string' && /^\d{4}$/.test(releaseYear)
     ? releaseYear
     : null;
@@ -27,6 +27,7 @@ function parseMovieReference(value: unknown): MovieReference | undefined {
     return {
       mediaType,
       externalId: externalId.trim(),
+      ...(typeof yes24Id === 'number' && Number.isSafeInteger(yes24Id) && yes24Id > 0 ? { yes24Id } : {}),
       releaseYear: normalizedYear,
       ...normalizedPoster,
     };

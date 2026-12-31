@@ -12,6 +12,11 @@ extension ArchiveRecord {
     }
 }
 
+extension [ArchiveRecord] {
+    /// 예스24에서 찾은 책이 있는지. 있으면 목록 끝에 출처를 적는다.
+    public var hasYes24Books: Bool { contains { $0.movie?.yes24Id != nil } }
+}
+
 extension WorkReference {
     var workKey: String? {
         (externalId ?? tmdbId.map(String.init)).map { "\(mediaType.rawValue):\($0)" }

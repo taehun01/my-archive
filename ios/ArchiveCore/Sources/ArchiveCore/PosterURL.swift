@@ -32,17 +32,28 @@ public enum PosterURL {
 
     /// 같은 이미지의 다른 크기. 큰 것부터. 인터넷이 없을 때 받아 둔 것이 있는지 찾는다.
     public static func otherSizes(of url: String) -> [String] {
+        if let match = url.wholeMatch(of: yes24Sizes) { return ["\(match.1)XL", "\(match.1)L"] }
         guard let match = url.wholeMatch(of: tmdb) else { return [] }
         return tmdbWidths.reversed().map { "\(match.1)w\($0)\(match.2)" }
     }
 
     private static var tmdb: Regex<(Substring, Substring, Substring)> { /(https:\/\/image\.tmdb\.org\/t\/p\/)w[0-9]+(\/.+)/ }
 
+    /// 예스24의 책 표지. 주소를 저장하지 않고 상품번호로 만든다.
+    public static func yes24(_ id: Int) -> String { "https://image.yes24.com/goods/\(id)/L" }
+
+    public static func isYes24(_ url: String) -> Bool { url.hasPrefix("https://image.yes24.com/") }
+
+    private static var yes24Sizes: Regex<(Substring, Substring)> { /(https:\/\/image\.yes24\.com\/goods\/[0-9]+\/)X?L/ }
+
     private static func sized(_ url: String, pixelWidth: Double) -> String {
         if let match = url.wholeMatch(of: tmdb) {
             let width = tmdbWidths.first { Double($0) >= pixelWidth * 0.8 } ?? 780
             return "\(match.1)w\(width)\(match.2)"
         }
-        return pixelWidth > 200 ? url.replacing(/(kakaocdn\.net\/thumb\/)[^\/]+\//) { "\($0.1)R600x0.q85/" } : url
+        if pixelWidth > 320, let match = url.wholeMatch(of: yes24Sizes) {
+            return "\(match.1)XL"
+        }
+        return url
     }
 }

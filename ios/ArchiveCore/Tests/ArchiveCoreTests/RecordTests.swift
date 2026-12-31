@@ -106,12 +106,27 @@ func record(_ id: String, title: String = "작품", rating: Double = 0, date: St
         #expect(record("b", date: "2025-04-16").entryName == "2025년 4월 16일 수요일")
     }
 
+    @Test func 예스24_상품_링크() throws {
+        let json = #"{"mediaType":"book","externalId":"9788966260959","yes24Id":11681152,"releaseYear":"2013","posterUrl":null}"#
+        let book = try JSONDecoder().decode(WorkReference.self, from: Data(json.utf8))
+        #expect(book.yes24URL?.absoluteString == "https://www.yes24.com/product/goods/11681152")
+        #expect(try JSONDecoder().decode(WorkReference.self, from: JSONEncoder().encode(book)) == book)
+        // 예스24로 바꾸기 전에 저장한 책에는 상품번호가 없다.
+        let old = try JSONDecoder().decode(WorkReference.self, from: Data(#"{"mediaType":"book","externalId":"9788966260959"}"#.utf8))
+        #expect(old.yes24URL == nil && old.workKey == book.workKey)
+        var saved = record("a")
+        #expect(![saved].hasYes24Books)
+        saved.movie = book
+        #expect([saved].hasYes24Books)
+    }
+
     @Test func 포스터_주소() {
         #expect(PosterURL.candidates(for: "https://image.tmdb.org/t/p/w154/a.jpg", pixelWidth: 700) ==
             ["https://image.tmdb.org/t/p/w780/a.jpg", "https://image.tmdb.org/t/p/w154/a.jpg"])
-        #expect(PosterURL.candidates(for: "https://search1.kakaocdn.net/thumb/R120x174.q85/?fname=x", pixelWidth: 300).first ==
-            "https://search1.kakaocdn.net/thumb/R600x0.q85/?fname=x")
         #expect(PosterURL.otherSizes(of: "https://image.tmdb.org/t/p/w154/a.jpg").first == "https://image.tmdb.org/t/p/w780/a.jpg")
+        #expect(PosterURL.candidates(for: "https://image.yes24.com/goods/1/L", pixelWidth: 700) ==
+            ["https://image.yes24.com/goods/1/XL", "https://image.yes24.com/goods/1/L"])
+        #expect(PosterURL.candidates(for: "https://image.yes24.com/goods/1/L", pixelWidth: 300) == ["https://image.yes24.com/goods/1/L"])
         #expect(PosterURL.otherSizes(of: "https://a.com/a.jpg").isEmpty)
         #expect(PosterURL.isValid("data:image/jpeg;base64,AAAA") && !PosterURL.isValid("http://a.com/a.jpg"))
     }

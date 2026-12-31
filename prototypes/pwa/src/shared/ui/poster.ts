@@ -23,7 +23,10 @@ function getSizedUrl(url: string, width: number): string {
   if (tmdb) {
     return `${tmdb[1]}w${TMDB_WIDTHS.find((size) => size >= pixels * 0.8) ?? 780}${tmdb[2]}`;
   }
-  return pixels > 200 ? url.replace(/(kakaocdn\.net\/thumb\/)[^/]+\//, '$1R600x0.q85/') : url;
+  if (pixels > 320 && /^https:\/\/image\.yes24\.com\/goods\/\d+\/L$/.test(url)) {
+    return url.replace(/L$/, 'XL');
+  }
+  return url;
 }
 
 export function createPoster(url: string | null | undefined, options: PosterOptions): HTMLElement {

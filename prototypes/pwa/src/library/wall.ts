@@ -3,6 +3,7 @@ import type { Archive } from '../shared/archive';
 import { formatDate } from '../shared/dates';
 import { h } from '../shared/dom';
 import { icon } from '../shared/icons';
+import { createBookCredit } from '../shared/ui/bookCredit';
 import { createStars } from '../shared/ui/stars';
 import { pickWorks } from '../shared/works';
 import { sortRecords } from '../services/recordSort';
@@ -27,6 +28,7 @@ export class Wall {
   private readonly count = h('span', { class: 'lib-wall-count', role: 'status' });
   private readonly tabs = h('div', { class: 'lib-tabs', role: 'group', 'aria-label': '카테고리' });
   private readonly grid = h('div', { class: 'lib-wall-grid' });
+  private readonly credit = createBookCredit();
   private readonly search = h('input', {
     type: 'search', class: 'lib-search-input', placeholder: '서재에서 찾기', 'aria-label': '내 기록에서 찾기',
     enterkeyhint: 'search', autocomplete: 'off', oninput: () => this.renderGrid(),
@@ -60,7 +62,7 @@ export class Wall {
         h('label', { class: 'lib-search' }, icon('search'), this.search, this.clearBtn),
         h('div', { class: 'lib-segment', role: 'group', 'aria-label': '정렬' }, ...this.sortBtns.map(([, button]) => button)),
         this.tabs),
-      this.grid);
+      this.grid, this.credit);
     archive.onChange(() => {
       this.isStale = true;
       for (const record of this.items.keys()) {
@@ -125,6 +127,7 @@ export class Wall {
     const inCategory = this.archive.records.filter(({ categoryId }) => this.categoryId === 'all' || categoryId === this.categoryId);
     const records = sortRecords(inCategory.filter(({ title, notes }) => (title + (notes?.season ?? '')).toLowerCase().replace(/\s+/g, '').includes(query)), sort);
     this.shown = records;
+    this.credit.hidden = !records.some(({ movie }) => movie?.yes24Id !== undefined);
     const key = JSON.stringify([isLarge, sort, this.archive.categories.items]);
     if (key !== this.itemsKey) {
       this.itemsKey = key;

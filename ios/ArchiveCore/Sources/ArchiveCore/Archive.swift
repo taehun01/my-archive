@@ -19,6 +19,11 @@ public final class Archive {
     /// 마지막으로 읽은 JSON과 그 기록. 하나를 고칠 때 바뀌지 않은 기록까지 다시 풀지 않는다.
     @ObservationIgnored private var decoded: [String: (data: String, record: ArchiveRecord?)] = [:]
 
+    /// 서재에 있는 예스24 책의 정보. 상품번호로 찾는다.
+    @ObservationIgnored private var books: [Int: Book] = [:]
+    /// 이번에 검색에서 찾은 책. 서재에 넣을 때 저장한다.
+    @ObservationIgnored var found: [Int: Book] = [:]
+
     static let recordPrefix = "record:"
     static let wishPrefix = "wish:"
     static let categoriesKey = "categories"
@@ -54,10 +59,11 @@ public final class Archive {
     /// id가 같은 기록이 있으면 고치고 없으면 추가한다. 담아 두었던 작품이면 보고 싶은 작품에서 뺀다.
     /// wish는 이 기록을 시작한 보고 싶은 작품. 기록하며 카테고리를 바꿔 다른 작품으로 묶여도 뺀다.
     public func save(_ record: ArchiveRecord, from wish: ArchiveRecord? = nil) throws {
-        let data = try Self.encode(record)
+        let data = try encode(record)
         let done = wishes.filter { $0.id == wish?.id || $0.workKey == record.workKey }
         try change {
             try put(Self.recordPrefix + record.id, data)
+            try keepBook(of: record)
             for wish in done { try put(Self.wishPrefix + wish.id, nil) }
         }
     }
@@ -74,8 +80,11 @@ public final class Archive {
     /// 보고 싶은 작품에 담는다. 이미 담았거나 기록한 작품이면 그대로 둔다.
     public func addWish(_ wish: ArchiveRecord) throws {
         guard self.wish(like: wish) == nil, byWork[wish.workKey] == nil else { return }
-        let data = try Self.encode(wish)
-        try change { try put(Self.wishPrefix + wish.id, data) }
+        let data = try encode(wish)
+        try change {
+            try put(Self.wishPrefix + wish.id, data)
+            try keepBook(of: wish)
+        }
     }
 
     public func removeWish(_ id: String) throws {
@@ -96,6 +105,12 @@ public final class Archive {
         }
     }
 
+    /// change 안에서 부른다. 검색에서 찾아 서재에 넣은 책의 정보를 기기에 둔다.
+    private func keepBook(of record: ArchiveRecord) throws {
+        guard let id = record.movie?.yes24Id, let book = found[id] else { return }
+        try database.setBook(id, Self.encode(book), fetchedAt: .now)
+    }
+
     /// change 안에서 부른다. 이 기기의 목록에 없는 카테고리만 뒤에 붙인다.
     func addCategories(_ others: [RecordCategory]) throws {
         let known = Set(categories.map(\.id))
@@ -103,7 +118,7 @@ public final class Archive {
         // 카테고리를 받은 적이 없으면 기본 목록이므로 순서까지 그대로 따른다.
         let merged = categories == RecordCategory.defaults ? others : categories + added
         guard merged != categories else { return }
-        try database.setItem(Self.categoriesKey, String(decoding: JSONEncoder().encode(merged), as: UTF8.self))
+        try database.setItem(Self.categoriesKey, Self.encode(merged))
     }
 
     /// 서버에서 받은 것을 모두 넣는다. 이 기기에서 고치거나 지운 기록은 그대로 둔다.
@@ -122,7 +137,7 @@ public final class Archive {
                     if let data = item.data, mine.contains(item.key), Self.decode(data, key: item.key) == nil { continue }
                 }
                 guard !edited.contains(item.key) else { continue }
-                try database.setItem(item.key, item.data)
+                try database.setItem(item.key, item.data.map { try Self.cleaned($0, key: item.key) })
             }
             try finishReceiving(received.count)
         }
@@ -140,6 +155,9 @@ public final class Archive {
         var categories = RecordCategory.defaults
         var unreadable = 0
         var decoded: [String: (data: String, record: ArchiveRecord?)] = [:]
+        books = Dictionary(uniqueKeysWithValues: try database.books().compactMap { row in
+            (try? JSONDecoder().decode(Book.self, from: Data(row.data.utf8))).map { (row.id, $0) }
+        })
         for (key, data) in try database.items() {
             if key == Self.categoriesKey {
                 categories = RecordCategory.parse(data) ?? categories
@@ -148,7 +166,7 @@ public final class Archive {
             let known = self.decoded[key]
             let record = if let known, known.data == data { known.record } else { Self.decode(data, key: key) }
             decoded[key] = (data, record)
-            if let record {
+            if let record = record.map({ $0.withBook(book(of: $0)) }) {
                 if key.hasPrefix(Self.wishPrefix) { wishes.append(record) } else { records.append(record) }
             } else {
                 unreadable += 1
@@ -165,13 +183,33 @@ public final class Archive {
         receivedCount = try database.meta(Self.receivedKey)
     }
 
-    static func encode(_ record: ArchiveRecord) throws -> String {
-        String(decoding: try JSONEncoder().encode(record), as: UTF8.self)
+    func book(of record: ArchiveRecord) -> Book? {
+        record.movie?.yes24Id.flatMap { books[$0] }
+    }
+
+    /// 저장할 JSON. 예스24의 책이면 사용자가 고친 것만 넣는다.
+    func encode(_ record: ArchiveRecord) throws -> String {
+        // 화면에 채워 둔 정보와 방금 검색한 정보는 모두 사용자가 고친 것이 아니다.
+        try Self.encodeRecord(record.withoutBook(book(of: record)).withoutBook(record.movie?.yes24Id.flatMap { found[$0] }))
+    }
+
+    static func encodeRecord(_ record: ArchiveRecord) throws -> String { try encode(record) }
+
+    static func encode(_ value: some Encodable) throws -> String {
+        String(decoding: try JSONEncoder().encode(value), as: UTF8.self)
     }
 
     static func decode(_ data: String, key: String) -> ArchiveRecord? {
         guard let record = try? JSONDecoder().decode(ArchiveRecord.self, from: Data(data.utf8)),
               [recordPrefix, wishPrefix].contains(where: { $0 + record.id == key }) else { return nil }
+        // 책의 정보까지 저장하던 때의 기록은 제목이 있다.
+        if let id = record.movie?.yes24Id, !record.title.isEmpty { return record.linked(to: id) }
         return record
+    }
+
+    /// 밖에서 받은 JSON을 저장할 모습으로 바꾼다. 읽지 못하는 내용은 그대로 둔다.
+    static func cleaned(_ data: String, key: String) throws -> String {
+        guard let record = decode(data, key: key), record.movie?.yes24Id != nil else { return data }
+        return try encodeRecord(record)
     }
 }

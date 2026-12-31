@@ -10,7 +10,8 @@ struct Backup: Codable {
     static let appName = "my-archive"
     /// 형식을 바꾸면 올린다. 앱은 자기보다 높은 번호의 파일을 읽지 않는다.
     /// 2: 보고 싶은 작품이 들어간다.
-    static let currentVersion = 2
+    /// 3: 예스24의 책은 상품번호와 고친 것만 들어가고 제목이 없다.
+    static let currentVersion = 3
 
     let app: String
     let version: Int
@@ -66,16 +67,20 @@ extension Archive {
         let items = backup.items.filter { $0.key.hasPrefix(Self.recordPrefix) }
         for item in items {
             guard let current = mine[item.key] else {
-                new[item.key] = item.data
+                new[item.key] = try Self.cleaned(item.data, key: item.key)
                 continue
             }
             // JSON은 같은 내용이라도 항목의 순서가 다를 수 있어 풀어서 견준다. 읽지 못하는 내용으로는 덮지 않는다.
-            guard current != item.data, let record = Self.decode(item.data, key: item.key) else { continue }
+            guard current != item.data, let filed = Self.decode(item.data, key: item.key) else { continue }
             // 내보낸 뒤에 앱이 채운 작품 정보만 다르면 같은 기록으로 본다.
-            let known = Self.decode(current, key: item.key)
-            let isSameWork = known?.movie?.detailPath == record.movie?.detailPath
+            let known = Self.decode(current, key: item.key).map(stored)
+            // 예스24의 책으로 바꾸기 전에 내보낸 파일이면, 바꾼 뒤의 모습으로 견준다.
+            let yes24Id = known?.movie?.yes24Id
+            let isOldBook = filed.unlinkedISBN != nil && filed.unlinkedISBN == known?.movie?.externalId
+            let record = if let yes24Id, isOldBook { filed.linked(to: yes24Id) } else { stored(filed) }
+            let isSameWork = yes24Id == nil && known?.movie?.detailPath == record.movie?.detailPath
             if (isSameWork ? record.filled(from: known?.movieMetadata, posterUrl: known?.movie?.posterUrl) : record) != known {
-                changed[item.key] = item.data
+                changed[item.key] = try Self.encodeRecord(record)
             }
         }
         let wishes = backup.items.filter { item in
@@ -83,11 +88,14 @@ extension Archive {
             return self.wish(like: wish) == nil && !records.contains { $0.workKey == wish.workKey }
         }
         let newCount = new.count
-        for item in wishes { new[item.key] = item.data }
+        for item in wishes { new[item.key] = try Self.cleaned(item.data, key: item.key) }
         return RestorePlan(totalCount: items.count, newCount: newCount, changedCount: changed.count, newWishCount: wishes.count, newItems: new, changedItems: changed,
                            keys: (items + wishes).map(\.key), categories: backup.items.first { $0.key == Self.categoriesKey }?.data,
                            receivedCount: backup.receivedCount)
     }
+
+    /// 저장할 모습으로 바꾼다.
+    private func stored(_ record: ArchiveRecord) -> ArchiveRecord { record.withoutBook(book(of: record)) }
 
     /// 이 기기에 없는 기록을 넣고, isOverwriting이면 내용이 다른 기록도 파일의 것으로 바꾼다. 파일에 없는 기록은 그대로 둔다.
     public func restore(_ plan: RestorePlan, isOverwriting: Bool) throws {

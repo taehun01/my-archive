@@ -71,6 +71,9 @@ struct WallView: View {
                     .id([categoryId, sort.rawValue, query])
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
+                    if records.hasYes24Books {
+                        BookCredit().frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 12)
+                    }
                 }
                 .background(alignment: .top) { PosterGlow(records: light, current: light.first?.id, flip: flip) }
                 .id(Self.top)

@@ -7,10 +7,10 @@ const SHELL = 'shell-v1';
 const HOME = new URL('./', worker.location.href).href;
 const ASSETS = new URL('./assets/', HOME).href;
 
-/** 포스터를 두는 곳과 장수. 카카오는 CORS를 허용하지 않아 받은 것이 정상인지 알 수 없고, 저장 공간도 실제보다 크게 잡힌다. */
+/** 포스터를 두는 곳과 장수. 책 표지는 CORS를 허용하지 않아 받은 것이 정상인지 알 수 없고, 저장 공간도 실제보다 크게 잡힌다. */
 const POSTERS = [
   { host: /^image\.tmdb\.org$|\.steamstatic\.com$/, cache: 'posters-v1', limit: 400, isReadable: true },
-  { host: /\.kakaocdn\.net$/, cache: 'books-v1', limit: 100, isReadable: false },
+  { host: /^image\.yes24\.com$/, cache: 'books-v2', limit: 100, isReadable: false },
 ];
 
 worker.addEventListener('install', (event) => {

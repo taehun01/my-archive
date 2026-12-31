@@ -91,7 +91,9 @@ public struct ArchiveRecord: Codable, Equatable, Sendable, Identifiable {
         }
         id = try required(String.self, .id) { !$0.isBlank }
         categoryId = try required(String.self, .categoryId) { !$0.isBlank }
-        title = try required(String.self, .title) { !$0.isBlank }.trimmed
+        movie = box.lenient(WorkReference.self, .movie)
+        // 예스24의 책은 제목을 저장하지 않는다.
+        title = movie?.yes24Id == nil ? try required(String.self, .title) { !$0.isBlank }.trimmed : box.lenient(String.self, .title)?.trimmed ?? ""
         rating = try required(Double.self, .rating, where: isValidRating)
         let date = try box.decodeIfPresent(String.self, forKey: .watchedDate)?.trimmed ?? ""
         guard date.isEmpty || CalendarDate.isValid(date) else {
@@ -104,7 +106,6 @@ public struct ArchiveRecord: Codable, Equatable, Sendable, Identifiable {
         endDate = status == nil ? nil : box.lenient(String.self, .endDate, where: CalendarDate.isValid)
         notes = box.lenient(RecordNotes.self, .notes) { !$0.isEmpty }
         posterUrl = box.stored(String.self, .posterUrl, where: PosterURL.isValid)
-        movie = box.lenient(WorkReference.self, .movie)
         movieMetadata = box.lenient(WorkMetadata.self, .movieMetadata)
     }
 
@@ -112,7 +113,9 @@ public struct ArchiveRecord: Codable, Equatable, Sendable, Identifiable {
         var box = encoder.container(keyedBy: CodingKeys.self)
         try box.encode(id, forKey: .id)
         try box.encode(categoryId, forKey: .categoryId)
-        try box.encode(title, forKey: .title)
+        if movie?.yes24Id == nil {
+            try box.encode(title, forKey: .title)
+        }
         try box.encode(rating, forKey: .rating)
         try box.encode(watchedDate, forKey: .watchedDate)
         try box.encode(createdAt, forKey: .createdAt)

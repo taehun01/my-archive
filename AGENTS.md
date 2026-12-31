@@ -35,7 +35,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 
 - 열기: Xcode로 `Archive.xcodeproj`. 파일을 폴더에 넣으면 프로젝트에 저절로 들어간다.
 - 빌드: `xcodebuild -project Archive.xcodeproj -scheme Archive -destination 'generic/platform=iOS Simulator' build`
-- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 큰 포스터의 주제, 상세에서 삭제한 뒤 옮길 자리, 작성, 서버의 기록 받기, 기록 파일, 작품 정보 채우기, 리캡 집계, 보고 싶은 작품, 보는 중, 진열장의 조건, 내보내기 알림)
+- 시험: `ArchiveCore/`에서 `swift test` (기록 형식, 정렬, 홈·진열장에 놓는 순서, 큰 포스터의 주제, 상세에서 삭제한 뒤 옮길 자리, 작성, 서버의 기록 받기, 기록 파일, 작품 정보 채우기, 책 정보를 저장하지 않기, 리캡 집계, 보고 싶은 작품, 보는 중, 진열장의 조건, 내보내기 알림)
 - `Archive 예시` 스킴으로 실행하거나 `-samples`를 붙이면 저장하지 않는 예시 기록(`SampleRecords`)으로 연다(디버그 빌드).
 
 | 고칠 내용 | 파일 |
@@ -46,7 +46,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 보고 싶은 작품 | `Archive/Wish/` (하나 보기 `WishView`, 모두 보기 `WishListView`, 찾아 담기 `WishSearchSheet`, 길게 누르기와 빼기 `WishMenu`) |
 | 월간·연간 리캡 | `Archive/Recap/` (화면과 기간 옮기기 `RecapView`, 표지·달력·열두 달 같은 포스터 `RecapPosters`, 숫자·막대·남긴 말 `RecapNumbers`) |
 | 진열장(찾기, 정렬, 모양) | `Archive/Wall/` (기록 하나 `WallItem`, 모양과 정렬 이름 `WallLayout`, 골라 보기 `FilterBar`, 맨 위의 숫자 `WallSummaryView`, 단의 이름 `WallHeading`, 뒤로 버튼 없이 밀어 나가기 `SwipeBack`). 보는 중은 홈의 `WatchingSection`을 함께 쓴다 |
-| 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 좌우로 넘기는 자리 `FlipArea`, 삭제 확인 `RemoveRecord`) |
+| 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`(책 정보의 출처 `Shared/BookCredit`), 좌우로 넘기는 자리 `FlipArea`, 삭제 확인 `RemoveRecord`) |
 | 추가·수정 | `Archive/Entry/` (시트와 저장 `EntrySheet`, 작품 고르기 `WorkSearchView`, 별점·날짜·내 기록 `EntryForm`, 맨 위의 작품과 포스터 `WorkHeader`, 입력 한 줄 `EntryField`) |
 | 설정 | `Archive/Settings/` (홈 순서 `HomeOrderView`, 기록 파일과 내보내기 알림 `BackupSection`, 서버 연결 `ServerSection`) |
 | 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리)와 그 그림자, 길게 누르기 메뉴 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`), `PosterShadow`, `PosterMenu` |
@@ -63,6 +63,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 서버 요청, 서버의 기록 받기, 작성 중인 기록 | 같은 곳의 `Server`, `ServerRecords`, `RecordDraft` |
 | 기록 파일의 형식, 내보내기와 불러오기 | 같은 곳의 `Backup` |
 | 빠진 작품 정보를 미리 받아 기록에 저장 | 같은 곳의 `WorkDetails` |
+| 예스24 책 정보를 잠시 두고 새로 받기, 예전 책 바꾸기 | 같은 곳의 `Book` |
 
 - 화면 없이 되는 일은 `ArchiveCore`에 두고 시험을 붙인다. `ArchiveCore`는 SwiftUI를 쓰지 않는다.
 - 메뉴, 시트, 버튼은 iOS 기본 모습을 쓴다. 서재의 분위기(큰 포스터, 선반, 번지는 빛)만 직접 그린다.
@@ -99,7 +100,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 입력하는 동안 검색 | `liveSearch.ts` |
 | 화면 이동과 뒤로 가기, 키보드 높이 | `router.ts`, `keyboard.ts` |
 | 시트, 확인 창, 알림 | `ui/sheet.ts`, `ui/confirm.ts`, `ui/toast.ts` |
-| 별점, 날짜 버튼, 포스터, 사진 선택, 작품 정보 | `ui/`의 `stars`, `dateChips`, `poster`, `photo`, `workInfo` |
+| 별점, 날짜 버튼, 포스터, 사진 선택, 작품 정보 | `ui/`의 `stars`, `dateChips`, `poster`, `photo`, `workInfo`(책 정보의 출처 `bookCredit`) |
 | 설정 시트(카테고리 관리, 기기 연결, 앱 정보) | `ui/settingsSheet.ts`, `ui/categoryEditor.ts`, `ui/connection.ts` |
 | 부품의 모습 | `styles/` (초기화·버튼·입력란 `base.css`, 나머지는 부품 이름과 같다) |
 
@@ -117,7 +118,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 데이터 형태 | `src/types/`의 `record`, `movie`, `sync` |
 | 서버의 시작점, 개인 열쇠 | `server/worker.ts`, `server/access.ts` |
 | 동기화 API와 DB 구조 | `server/sync.ts`, `migrations/` |
-| 작품 검색 API | `server/catalog.ts`(경로), `tmdb.ts`, `kakao.ts`, `steam.ts`, `shared.ts` |
+| 작품 검색 API | `server/catalog.ts`(경로), `tmdb.ts`, `yes24.ts`, `steam.ts`, `shared.ts` |
 | 배포 설정 | `cloudflare.config.ts` |
 
 `Movie*` 타입과 `movie` 필드는 이름과 달리 드라마·책·게임에도 쓴다. 저장된 기록과 이어지므로 필드 이름을 바꾸지 않는다.

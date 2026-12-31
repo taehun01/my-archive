@@ -1,0 +1,15 @@
+.book-credit {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.book-credit[hidden] {
+  display: none;
+}
+
+.book-credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}

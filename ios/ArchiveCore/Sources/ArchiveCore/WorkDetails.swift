@@ -60,7 +60,7 @@ extension Archive {
         // 사용자가 고친 것이 아니므로 고친 항목으로 적지 않는다.
         try change {
             for (key, record) in filled {
-                try database.setItem(key, Self.encode(record))
+                try database.setItem(key, encode(record))
             }
         }
     }

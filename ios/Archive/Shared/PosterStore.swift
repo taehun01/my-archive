@@ -63,6 +63,9 @@ final class PosterStore {
 
     private nonisolated static let folder = URL.cachesDirectory.appending(path: "posters")
     private nonisolated static let limit = 1500
+    /// 예스24의 표지는 잠시만 두어도 되므로, 본 때와 상관없이 받은 지 오래되면 지운다.
+    private nonisolated static let yes24Prefix = "yes24-"
+    private nonisolated static let yes24Lifetime = 30.0 * 86_400
 
     @concurrent
     private nonisolated static func load(_ url: String, pixelWidth: CGFloat) async -> Loaded? {
@@ -82,15 +85,23 @@ final class PosterStore {
     }
 
     private nonisolated static func file(for url: String) -> URL {
-        folder.appending(path: SHA256.hash(data: Data(url.utf8)).map { String(format: "%02x", $0) }.joined())
+        folder.appending(path: (PosterURL.isYes24(url) ? yes24Prefix : "") + SHA256.hash(data: Data(url.utf8)).map { String(format: "%02x", $0) }.joined())
     }
 
     /// 기기에 둔 포스터. 본 때를 적어 두어 자주 보는 포스터가 먼저 지워지지 않게 한다.
     private nonisolated static func saved(_ url: String, _ pixelWidth: CGFloat) -> UIImage? {
         let file = file(for: url)
-        guard let data = try? Data(contentsOf: file), let image = shrink(data, pixelWidth) else { return nil }
-        try? FileManager.default.setAttributes([.modificationDate: Date.now], ofItemAtPath: file.path(percentEncoded: false))
+        let isYes24 = PosterURL.isYes24(url)
+        guard !isYes24 || !isExpired(file), let data = try? Data(contentsOf: file), let image = shrink(data, pixelWidth) else { return nil }
+        if !isYes24 {
+            try? FileManager.default.setAttributes([.modificationDate: Date.now], ofItemAtPath: file.path(percentEncoded: false))
+        }
         return image
+    }
+
+    private nonisolated static func isExpired(_ file: URL) -> Bool {
+        let date = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        return date.map { Date.now.timeIntervalSince($0) > yes24Lifetime } ?? false
     }
 
     /// 보여 줄 크기로 미리 풀어 두어 넘길 때 끊기지 않게 한다.
@@ -108,7 +119,11 @@ final class PosterStore {
     /// 본 지 오래된 것부터 지운다.
     @concurrent
     private nonisolated static func trim() async {
-        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        var files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        files.removeAll { file in
+            guard file.lastPathComponent.hasPrefix(yes24Prefix), isExpired(file) else { return false }
+            return (try? FileManager.default.removeItem(at: file)) != nil
+        }
         guard files.count > limit else { return }
         let dated = files.map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) }
         for (file, _) in dated.sorted(by: { $0.1 < $1.1 }).prefix(files.count - limit) {

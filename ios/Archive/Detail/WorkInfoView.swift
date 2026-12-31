@@ -33,6 +33,9 @@ struct WorkInfoView: View {
             } else if record.hasMissingDetails, loaded == nil {
                 ProgressView().frame(maxWidth: .infinity)
             }
+            if let url = record.movie?.yes24URL {
+                BookCredit(url: url)
+            }
         }
         .task(id: attempt) { await load() }
     }

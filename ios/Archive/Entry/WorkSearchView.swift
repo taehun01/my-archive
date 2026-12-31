@@ -61,6 +61,9 @@ struct WorkSearchView: View {
                 }
                 .opacity(status == .loading && !results.isEmpty ? 0.5 : 1)
                 .padding(.horizontal, 20)
+                if results.contains(where: { $0.reference.yes24Id != nil }) {
+                    BookCredit().padding(.horizontal, 20)
+                }
             }
             .padding(.vertical, 12)
         }
@@ -198,6 +201,7 @@ struct WorkSearchView: View {
             try await Task.sleep(for: .milliseconds(320))
             let found = try await server.search(title, in: category)
             try Task.checkCancellation()
+            archive.remember(found)
             results = found
             status = .done
         } catch {

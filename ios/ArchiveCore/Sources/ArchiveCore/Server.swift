@@ -80,6 +80,16 @@ public final class Server {
         return work
     }
 
+    /// 예스24의 상품번호로 책을 찾는다. 없으면 ServerError.status(404)를 던진다.
+    func book(id: String) async throws -> Work { try await book(at: "/api/books/\(id)") }
+
+    func book(isbn: String) async throws -> Work { try await book(at: "/api/books/isbn/\(isbn)") }
+
+    private func book(at path: String) async throws -> Work {
+        let (data, _) = try await send(path)
+        return try JSONDecoder().decode(Work.self, from: data)
+    }
+
     private func send(_ path: String, query: String? = nil, body: (any Encodable)? = nil) async throws -> (Data, HTTPURLResponse) {
         var url = baseURL.appending(path: path)
         if let query {

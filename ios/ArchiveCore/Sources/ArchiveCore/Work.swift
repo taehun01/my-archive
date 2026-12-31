@@ -10,19 +10,22 @@ public struct WorkReference: Codable, Equatable, Sendable {
     public var mediaType: MediaType
     public var tmdbId: Int?
     public var externalId: String?
+    /// 예스24에서 찾은 책의 상품번호. 출처와 상품 링크를 보여 줄 때 쓴다.
+    public var yes24Id: Int?
     public var releaseYear: String?
     public var posterUrl: Stored<String>
 
-    public init(mediaType: MediaType, tmdbId: Int? = nil, externalId: String? = nil, releaseYear: String? = nil, posterUrl: Stored<String> = .missing) {
+    public init(mediaType: MediaType, tmdbId: Int? = nil, externalId: String? = nil, yes24Id: Int? = nil, releaseYear: String? = nil, posterUrl: Stored<String> = .missing) {
         self.mediaType = mediaType
         self.tmdbId = tmdbId
         self.externalId = externalId
+        self.yes24Id = yes24Id
         self.releaseYear = releaseYear
         self.posterUrl = posterUrl
     }
 
     private enum CodingKeys: String, CodingKey {
-        case mediaType, tmdbId, externalId, releaseYear, posterUrl
+        case mediaType, tmdbId, externalId, yes24Id, releaseYear, posterUrl
     }
 
     public init(from decoder: any Decoder) throws {
@@ -33,6 +36,7 @@ public struct WorkReference: Codable, Equatable, Sendable {
         switch mediaType {
         case .book, .game:
             externalId = try box.decode(String.self, forKey: .externalId).trimmed
+            yes24Id = box.lenient(Int.self, .yes24Id) { $0 > 0 }
             tmdbId = nil
         case .movie, .tv:
             tmdbId = try box.decode(Int.self, forKey: .tmdbId)
@@ -50,11 +54,12 @@ public struct WorkReference: Codable, Equatable, Sendable {
         }
         try box.encodeIfPresent(tmdbId, forKey: .tmdbId)
         try box.encodeIfPresent(externalId, forKey: .externalId)
+        try box.encodeIfPresent(yes24Id, forKey: .yes24Id)
         try box.encode(releaseYear, forKey: .releaseYear)
         try box.encode(posterUrl, forKey: .posterUrl)
     }
 
-    /// 상세 정보를 불러올 경로. 책은 검색 결과에 모두 들어 있어 없다.
+    /// 상세 정보를 불러올 경로. 책은 기록에 저장하지 않고 Books가 따로 받으므로 없다.
     var detailPath: String? {
         switch mediaType {
         case .book: nil
@@ -65,6 +70,9 @@ public struct WorkReference: Codable, Equatable, Sendable {
     }
 
     public var hasDetails: Bool { detailPath != nil }
+
+    /// 예스24의 상품 페이지. 예스24에서 찾은 책에만 있다.
+    public var yes24URL: URL? { yes24Id.flatMap { URL(string: "https://www.yes24.com/product/goods/\($0)") } }
 }
 
 public enum MetadataField: String, CaseIterable, Sendable {
@@ -159,6 +167,13 @@ public struct WorkMetadata: Codable, Equatable, Sendable {
             result.copy(field, from: other)
         }
         return result
+    }
+
+    /// other와 다른 항목만 남긴다. 사용자가 고친 것이다.
+    func changes(from other: WorkMetadata) -> WorkMetadata {
+        limited(to: MetadataField.allCases.filter { field in
+            !isMissing(field) && limited(to: [field]) != other.limited(to: [field])
+        })
     }
 
     func limited(to fields: [MetadataField]) -> WorkMetadata {

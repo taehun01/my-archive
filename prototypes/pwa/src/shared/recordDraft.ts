@@ -67,7 +67,7 @@ export class RecordDraft {
 
   /** 검색 결과에서 고른 작품으로 채운다. */
   selectWork(result: MovieSearchResult): void {
-    const { mediaType, tmdbId, externalId, releaseYear, posterUrl, metadata } = result;
+    const { mediaType, tmdbId, externalId, yes24Id, releaseYear, posterUrl, metadata } = result;
     this.title = result.title;
     this.posterUrl = posterUrl;
     this.isPosterChosen = false;
@@ -78,7 +78,7 @@ export class RecordDraft {
     if (!this.editing) {
       this.notes = { ...this.notes, season: undefined };
     }
-    this.linkWork({ mediaType, tmdbId, externalId, releaseYear, posterUrl });
+    this.linkWork({ mediaType, tmdbId, externalId, yes24Id, releaseYear, posterUrl });
     this.changed();
   }
 

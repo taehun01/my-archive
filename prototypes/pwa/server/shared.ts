@@ -1,4 +1,4 @@
-/** 외부 작품 API(tmdb, kakao, steam)가 함께 쓰는 요청·해석 도우미. */
+/** 외부 작품 API(tmdb, yes24, steam)가 함께 쓰는 요청·해석 도우미. */
 export interface ApiResponse {
   readonly status: number;
   readonly body: object;
@@ -25,6 +25,11 @@ class UpstreamError extends Error {
     super('Upstream request failed');
     this.status = status;
   }
+}
+
+/** 찾는 것이 없다고 답했는지. */
+export function isMissing(error: unknown): boolean {
+  return error instanceof UpstreamError && error.status === 404;
 }
 
 export async function fetchJson(endpoint: URL, headers: Record<string, string> = {}): Promise<unknown> {

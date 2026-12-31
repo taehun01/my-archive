@@ -9,6 +9,8 @@ export interface MovieReference {
   readonly mediaType?: MediaType;
   readonly tmdbId?: number;
   readonly externalId?: string;
+  /** 예스24에서 찾은 책의 상품번호. 출처와 상품 링크를 보여 줄 때 쓴다. */
+  readonly yes24Id?: number;
   readonly releaseYear: string | null;
   readonly posterUrl?: string | null;
 }
@@ -62,8 +64,7 @@ export function isAllowedPosterUrl(url: string): boolean {
       return false;
     }
     const host = parsed.hostname.toLowerCase();
-    return host === 'kakaocdn.net'
-      || host.endsWith('.kakaocdn.net')
+    return host === 'image.yes24.com'
       || host === 'steamstatic.com'
       || host.endsWith('.steamstatic.com');
   } catch {
