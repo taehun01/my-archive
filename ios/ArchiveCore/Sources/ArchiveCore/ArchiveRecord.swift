@@ -7,35 +7,49 @@ public enum RecordStatus: String, Codable, Sendable, CaseIterable {
 /// 카테고리마다 적는 항목은 RecordFields.swift에서 정한다.
 public struct RecordNotes: Codable, Equatable, Sendable {
     public var season: String?
+    /// 본 곳(극장, 넷플릭스 등). 장소는 그곳의 이름이나 위치다.
+    public var watchedOn: String?
     public var place: String?
     public var seat: String?
     /// 원
     public var price: Int?
+    /// 명대사나 책의 인상 깊은 구절.
     public var quote: String?
+    /// 한 줄에 한 곡.
+    public var setlist: String?
     public var review: String?
 
-    public init(season: String? = nil, place: String? = nil, seat: String? = nil, price: Int? = nil, quote: String? = nil, review: String? = nil) {
+    public init(
+        season: String? = nil, watchedOn: String? = nil, place: String? = nil, seat: String? = nil, price: Int? = nil,
+        quote: String? = nil, setlist: String? = nil, review: String? = nil
+    ) {
         self.season = season
+        self.watchedOn = watchedOn
         self.place = place
         self.seat = seat
         self.price = price
         self.quote = quote
+        self.setlist = setlist
         self.review = review
     }
 
     public init(from decoder: any Decoder) throws {
         let box = try decoder.container(keyedBy: CodingKeys.self)
         let text = { (key: CodingKeys) in box.lenient(String.self, key) { !$0.isEmpty } }
-        self.init(season: text(.season), place: text(.place), seat: text(.seat),
-                  price: box.lenient(Int.self, .price) { $0 >= 0 }, quote: text(.quote), review: text(.review))
+        self.init(season: text(.season), watchedOn: text(.watchedOn), place: text(.place), seat: text(.seat),
+                  price: box.lenient(Int.self, .price) { $0 >= 0 }, quote: text(.quote), setlist: text(.setlist), review: text(.review))
     }
 
     public var isEmpty: Bool { self == RecordNotes() }
     /// 시즌은 제목 아래에 따로 보여 주므로, 시즌 말고 적은 내용이 있는지.
     public var hasDetails: Bool { self != RecordNotes(season: season) }
+    /// 셋리스트의 곡들. 빈 줄은 뺀다.
+    public var songs: [String] {
+        (setlist ?? "").split(whereSeparator: \.isNewline).map { String($0).trimmed }.filter { !$0.isEmpty }
+    }
 }
 
-/// 감상 기록 하나. 웹 앱과 같은 JSON으로 주고받으므로 필드 이름을 바꾸지 않는다. 형식은 웹의 recordParser.ts와 같아야 한다.
+/// 감상 기록 하나. 웹 앱과 같은 JSON을 받아 오므로 필드 이름을 바꾸지 않는다. 웹의 recordParser.ts가 읽는 형식은 모두 읽어야 한다.
 public struct ArchiveRecord: Codable, Equatable, Sendable, Identifiable {
     public let id: String
     public var categoryId: String
@@ -45,7 +59,7 @@ public struct ArchiveRecord: Codable, Equatable, Sendable, Identifiable {
     /// 정렬과 표시에 쓰는 대표 날짜(YYYY-MM-DD).
     public var watchedDate: String?
     public let createdAt: String
-    /// 상태가 생기기 전의 기록에는 없다. 없으면 시작일과 종료일도 쓰지 않는다.
+    /// 상태가 생기기 전의 기록에는 없다. 없으면 시작일과 종료일도 쓰지 않는다. 날짜를 하나만 적는 카테고리에서는 중단했을 때만 있다.
     public var status: RecordStatus?
     public var startDate: String?
     public var endDate: String?

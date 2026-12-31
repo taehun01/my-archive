@@ -171,7 +171,10 @@ public final class RecordDraft: Identifiable {
         categoryId = id
         isDirty = true
         guard old != new else { return }
-        if new == .ending {
+        if status == .dropped {
+            // 중단은 어느 카테고리에나 있으므로 지킨다.
+            if new == .single { endDate = endDate ?? startDate }
+        } else if new == .ending {
             startDate = startDate ?? endDate
             endDate = nil
             status = .watching
@@ -258,7 +261,7 @@ public final class RecordDraft: Identifiable {
             rating: rating,
             watchedDate: end ?? start,
             createdAt: editing?.createdAt ?? now.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)),
-            status: isSingle ? nil : status,
+            status: isSingle && status != .dropped ? nil : status,
             startDate: start,
             endDate: isSingle ? nil : end,
             notes: builtNotes,
@@ -287,8 +290,9 @@ public final class RecordDraft: Identifiable {
             return value.trimmed
         }
         let result = RecordNotes(
-            season: text(.season, notes.season), place: text(.place, notes.place), seat: text(.seat, notes.seat),
-            price: fields.contains(.price) ? notes.price : nil, quote: text(.quote, notes.quote), review: text(.review, notes.review))
+            season: text(.season, notes.season), watchedOn: text(.watchedOn, notes.watchedOn), place: text(.place, notes.place), seat: text(.seat, notes.seat),
+            price: fields.contains(.price) ? notes.price : nil, quote: text(.quote, notes.quote),
+            setlist: text(.setlist, notes.setlist), review: text(.review, notes.review))
         return result.isEmpty ? nil : result
     }
 }

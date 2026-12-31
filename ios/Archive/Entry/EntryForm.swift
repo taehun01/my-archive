@@ -62,21 +62,16 @@ struct EntryForm: View {
         switch draft.dateMode {
         case .single:
             DateRow(label: "만난 날", date: $draft.endDate)
-        case .ending:
-            DateRow(label: "시작한 날", date: $draft.startDate)
-            Toggle("엔딩 봤어요", isOn: Binding { draft.status == .done } set: { draft.setStatus($0 ? .done : .watching) })
+            Toggle("중간에 그만 봤어요", isOn: Binding { draft.status == .dropped } set: { draft.setStatus($0 ? .dropped : .done) })
                 .tint(.green)
-            if draft.status == .done {
-                DateRow(label: "엔딩 본 날", date: $draft.endDate)
-            }
-        case .period:
+        case .ending, .period:
             Picker("상태", selection: Binding { draft.status } set: { draft.setStatus($0) }) {
                 ForEach(RecordStatus.allCases, id: \.self) { Text(RecordFields.statusLabel($0, draft.categoryId)).tag($0) }
             }
             .pickerStyle(.segmented)
             DateRow(label: "시작한 날", date: $draft.startDate)
             if draft.status != .watching {
-                DateRow(label: draft.status == .done ? "끝낸 날" : "그만둔 날", date: $draft.endDate)
+                DateRow(label: draft.status == .dropped ? "그만둔 날" : draft.dateMode == .ending ? "엔딩 본 날" : "끝낸 날", date: $draft.endDate)
             }
         }
     }
@@ -88,6 +83,9 @@ struct EntryForm: View {
             case .season:
                 EntryField(label: label, value: draft.notes.season ?? "", prompt: "예: 시즌 4 파트 1",
                            choices: draft.seasons.map { season in (season.name, { draft.pick(season) }) }) { draft.notes.season = $0.nonEmpty }
+            case .watchedOn:
+                EntryField(label: label, value: draft.notes.watchedOn ?? "",
+                           choices: RecordFields.watchedOnChoices(draft.categoryId).map { name in (name, { draft.notes.watchedOn = name }) }) { draft.notes.watchedOn = $0.nonEmpty }
             case .place: EntryField(label: label, value: draft.notes.place ?? "") { draft.notes.place = $0.nonEmpty }
             case .seat: EntryField(label: label, value: draft.notes.seat ?? "") { draft.notes.seat = $0.nonEmpty }
             case .price:
@@ -95,7 +93,9 @@ struct EntryForm: View {
                     draft.notes.price = Int(String($0.filter { ("0"..."9").contains($0) }.prefix(12)))
                 }
             case .quote:
-                EntryField(label: label, value: draft.notes.quote ?? "", prompt: "기억에 남는 한마디", isLong: true) { draft.notes.quote = $0.nonEmpty }
+                EntryField(label: label, value: draft.notes.quote ?? "", prompt: draft.categoryId == "book" ? "남겨 두고 싶은 문장" : "기억에 남는 한마디", isLong: true) { draft.notes.quote = $0.nonEmpty }
+            case .setlist:
+                EntryField(label: label, value: draft.notes.setlist ?? "", prompt: "한 줄에 한 곡씩", isLong: true) { draft.notes.setlist = $0.nonEmpty }
             case .review:
                 EntryField(label: label, value: draft.notes.review ?? "", prompt: "어떤 작품이었나요?", isLong: true) { draft.notes.review = $0.nonEmpty }
             }

@@ -68,7 +68,7 @@ struct RecordEntries: View {
     }
 }
 
-/// 장소, 금액, 명대사, 감상평.
+/// 본 곳, 장소, 금액, 명대사, 셋리스트, 감상평.
 private struct NotesView: View {
     let notes: RecordNotes
     let categoryId: String
@@ -82,6 +82,9 @@ private struct NotesView: View {
                     .padding(.leading, 14)
                     .overlay(alignment: .leading) { Color.white.opacity(0.17).frame(width: 3) }
             }
+            if !notes.songs.isEmpty {
+                SetlistView(songs: notes.songs)
+            }
             if let review = notes.review {
                 Text(review).lineSpacing(5)
             }
@@ -90,9 +93,30 @@ private struct NotesView: View {
     }
 
     private var facts: [(label: String, value: String)] {
-        [(NoteField.place, notes.place), (.seat, notes.seat), (.price, notes.price.map { "\($0.formatted())원" })].compactMap { field, value in
+        [(NoteField.watchedOn, notes.watchedOn), (.place, notes.place), (.seat, notes.seat), (.price, notes.price.map { "\($0.formatted())원" })].compactMap { field, value in
             value.map { (RecordFields.noteLabel(field, categoryId), $0) }
         }
+    }
+}
+
+/// 셋리스트. 부른 차례대로 번호를 붙인다.
+private struct SetlistView: View {
+    let songs: [String]
+    /// 번호의 폭. 글자를 키워도 곡 이름과 겹치지 않게 함께 커진다.
+    @ScaledMetric(relativeTo: .subheadline) private var numberWidth: CGFloat = 24
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("셋리스트 \(songs.count)곡").foregroundStyle(.secondary)
+            ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("\(index + 1)").foregroundStyle(.secondary).monospacedDigit().frame(width: numberWidth, alignment: .trailing)
+                    Text(song).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .font(.subheadline)
     }
 }
 

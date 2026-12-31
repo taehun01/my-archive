@@ -20,7 +20,8 @@ enum SampleRecords {
                     watchedDate: String(time.prefix(10)), createdAt: time,
                     status: isWatching ? .watching : nil, startDate: isWatching ? String(time.prefix(10)) : nil,
                     notes: sample.season.map { RecordNotes(season: $0, review: "다시 봐도 좋았다. 다음 시즌도 기다린다.") }
-                        ?? sample.quote.map { RecordNotes(quote: $0) },
+                        ?? sample.quote.map { RecordNotes(watchedOn: shelf.category == "movie" ? "극장" : nil, quote: $0) }
+                        ?? (shelf.category == "concert" ? RecordNotes(setlist: "첫 번째 곡\n두 번째 곡\n앙코르 곡") : nil),
                     posterUrl: Stored(sample.poster), movieMetadata: metadata[sample.title].map(makeMetadata)))
             }
         }
@@ -126,7 +127,7 @@ enum SampleRecords {
         ]),
         ("book", [
             Sample("소년이 온다", 5, kyobo(9788936434120)),
-            Sample("데미안", 4, kyobo(9788937460449)),
+            Sample("데미안", 4, kyobo(9788937460449), quote: "예시로 적어 둔 구절이에요."),
             Sample("아주 긴 제목을 가진 어느 작가의 두 번째 산문집", 3),
             Sample("1984", 4.5, kyobo(9788937460777)),
             Sample("코스모스", 5, kyobo(9788983711892)),

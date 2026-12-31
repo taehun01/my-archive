@@ -35,9 +35,8 @@ private final class Tokens: TokenStore { var token: String? = "t" }
     }
 
     @Test func 공연은_날짜_하나와_좌석을_적는다() {
-        for id in ["performance", "concert"] {
-            #expect(RecordFields.dateMode(id) == .single && RecordFields.noteFields(id) == [.place, .seat, .price, .review])
-        }
+        #expect(RecordFields.dateMode("performance") == .single && RecordFields.noteFields("performance") == [.place, .seat, .price, .review])
+        #expect(RecordFields.dateMode("concert") == .single && RecordFields.noteFields("concert") == [.place, .seat, .price, .setlist, .review])
     }
 
     @Test func 공연만_날짜를_붙여_찾는다() async throws {

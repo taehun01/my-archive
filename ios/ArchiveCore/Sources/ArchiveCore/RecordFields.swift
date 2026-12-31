@@ -1,12 +1,12 @@
-/// 카테고리마다 어떤 날짜와 항목을 적는지. 웹의 recordFields.ts와 같아야 한다.
+/// 카테고리마다 어떤 날짜와 항목을 적는지. 웹의 recordFields.ts에 있는 항목은 모두 있어야 한다.
 
-/// single: 날짜 하나, period: 상태와 시작일·종료일, ending: 시작일과 엔딩을 봤을 때의 종료일
+/// single: 날짜 하나와 중단했는지, period: 상태와 시작일·종료일, ending: period와 같지만 상태를 엔딩으로 말한다
 public enum DateMode: Sendable {
     case single, period, ending
 }
 
 public enum NoteField: String, Sendable {
-    case season, place, seat, price, quote, review
+    case season, watchedOn, place, seat, price, quote, setlist, review
 }
 
 public enum RecordFields {
@@ -22,28 +22,42 @@ public enum RecordFields {
 
     public static func noteFields(_ categoryId: String) -> [NoteField] {
         switch categoryId {
-        case "movie": [.place, .seat, .price, .quote, .review]
-        case "book", "game": [.place, .price, .review]
-        case "performance", "concert": [.place, .seat, .price, .review]
-        default: series.contains(categoryId) ? [.season, .review] : [.place, .review]
+        case "movie": [.watchedOn, .place, .seat, .price, .quote, .review]
+        case "book": [.place, .price, .quote, .review]
+        case "game": [.place, .price, .review]
+        case "performance": [.place, .seat, .price, .review]
+        case "concert": [.place, .seat, .price, .setlist, .review]
+        default: series.contains(categoryId) ? [.season, .watchedOn, .review] : [.place, .review]
+        }
+    }
+
+    /// 본 곳에서 적지 않고 고를 수 있는 이름. 없는 곳은 직접 적는다.
+    public static func watchedOnChoices(_ categoryId: String) -> [String] {
+        let services = ["넷플릭스", "티빙", "웨이브", "쿠팡플레이", "디즈니+", "왓챠", "라프텔", "유튜브"]
+        return switch categoryId {
+        case "movie": ["극장", "TV"] + services.filter { $0 != "라프텔" }
+        case "animation": ["극장", "TV"] + services
+        default: ["TV"] + services.filter { $0 != "라프텔" }
         }
     }
 
     public static func noteLabel(_ field: NoteField, _ categoryId: String) -> String {
         switch field {
         case .season: "시즌"
+        case .watchedOn: "본 곳"
         case .place: categoryId == "book" || categoryId == "game" ? "구매처" : "장소"
         case .seat: "좌석"
         case .price: "금액"
-        case .quote: "명대사"
+        case .quote: categoryId == "book" ? "인상 깊은 구절" : "명대사"
+        case .setlist: "셋리스트"
         case .review: "감상평"
         }
     }
 
     public static func statusLabel(_ status: RecordStatus, _ categoryId: String) -> String {
         switch status {
-        case .watching: categoryId == "book" ? "읽는 중" : "보는 중"
-        case .done: "완료"
+        case .watching: watchingTitle(categoryId)
+        case .done: categoryId == "game" ? "엔딩 봄" : "완료"
         case .dropped: "중단"
         }
     }
@@ -102,7 +116,7 @@ extension ArchiveRecord {
         }
         return mode == .ending
             ? RecordPeriod(status: .watching, startDate: watchedDate, endDate: nil)
-            : RecordPeriod(status: .done, startDate: nil, endDate: watchedDate)
+            : RecordPeriod(status: status == .dropped ? .dropped : .done, startDate: nil, endDate: watchedDate)
     }
 
     /// '4월 12일 ~ 4월 16일', '4월 12일부터', '2025년 4월 16일 수요일'
@@ -120,9 +134,8 @@ extension ArchiveRecord {
     public var statusNote: String? {
         let status = period.status
         switch RecordFields.dateMode(categoryId) {
-        case .ending: return status == .done ? "엔딩 봄" : nil
-        case .single: return nil
-        case .period: return status == .done ? nil : RecordFields.statusLabel(status, categoryId)
+        case .ending: return status == .watching ? nil : RecordFields.statusLabel(status, categoryId)
+        case .single, .period: return status == .done ? nil : RecordFields.statusLabel(status, categoryId)
         }
     }
 

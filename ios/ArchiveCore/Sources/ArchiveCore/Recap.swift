@@ -138,7 +138,7 @@ public struct Recap: Equatable, Sendable {
         }
     }
 
-    /// 영화를 본 시간(분). 시리즈는 회차가 전체의 것인지 본 시즌의 것인지 알 수 없어 넣지 않는다.
+    /// 영화를 본 시간(분). 중단한 영화는 어디까지 봤는지 알 수 없어 뺀다. 시리즈는 회차가 전체의 것인지 본 시즌의 것인지 알 수 없어 넣지 않는다.
     public var movieMinutes: Int { records.movieMinutes }
 
     /// 다 읽은 책의 쪽수.
@@ -185,7 +185,7 @@ extension Int {
 
 extension [ArchiveRecord] {
     var movieMinutes: Int {
-        filter { $0.movie?.mediaType == .movie }.compactMap { $0.movieMetadata?.runtime.value }.reduce(0, +)
+        filter { $0.movie?.mediaType == .movie && $0.period.status == .done }.compactMap { $0.movieMetadata?.runtime.value }.reduce(0, +)
     }
 
     var pages: Int {
