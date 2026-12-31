@@ -26,6 +26,9 @@ export function getMetadataFieldsFor(mediaType?: MediaType): readonly MetadataFi
   if (mediaType === 'game') {
     return ['genres', 'developers', 'publishers', 'overview'];
   }
+  if (mediaType === 'performance') {
+    return ['genres', 'runtime', 'cast', 'overview'];
+  }
   return ['genres', 'runtime', ...(mediaType === 'tv' ? ['episodes'] as const : []), 'overview', 'directors', 'cast'];
 }
 
@@ -35,6 +38,9 @@ export function getDetailEndpoint(reference: MovieReference): string | null {
   }
   if (reference.mediaType === 'game') {
     return reference.externalId ? '/api/games/' + encodeURIComponent(reference.externalId) : null;
+  }
+  if (reference.mediaType === 'performance') {
+    return reference.externalId ? '/api/performances/' + encodeURIComponent(reference.externalId) : null;
   }
   if (!reference.tmdbId) {
     return null;
@@ -48,6 +54,9 @@ export function getOverviewHeading(mediaType?: MediaType): string {
   }
   if (mediaType === 'game') {
     return '게임 소개';
+  }
+  if (mediaType === 'performance') {
+    return '공연 소개';
   }
   return '줄거리';
 }
@@ -77,6 +86,13 @@ export function getWorkFacts(metadata?: Partial<MovieMetadata>, mediaType?: Medi
       ['장르', metadata?.genres?.join(', ')],
       ['개발사', metadata?.developers?.join(', ')],
       ['배급사', metadata?.publishers?.join(', ')],
+    ];
+  }
+  if (mediaType === 'performance') {
+    return [
+      ['장르', metadata?.genres?.join(', ')],
+      ['공연 시간', metadata?.runtime ? metadata.runtime + '분' : ''],
+      ['출연진', metadata?.cast?.join(', ')],
     ];
   }
   return [

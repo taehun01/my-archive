@@ -24,6 +24,7 @@ public enum RecordFields {
         switch categoryId {
         case "movie": [.place, .seat, .price, .quote, .review]
         case "book", "game": [.place, .price, .review]
+        case "performance", "concert": [.place, .seat, .price, .review]
         default: series.contains(categoryId) ? [.season, .review] : [.place, .review]
         }
     }

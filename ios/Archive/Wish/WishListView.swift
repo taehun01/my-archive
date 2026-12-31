@@ -30,7 +30,7 @@ struct WishListView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             if wishes.hasYes24Books {
-                BookCredit().frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 12)
+                WorkCredit(source: .yes24).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 12)
             }
         }
         .overlay {

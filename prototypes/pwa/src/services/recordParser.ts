@@ -21,7 +21,7 @@ function parseMovieReference(value: unknown): MovieReference | undefined {
     ? { posterUrl }
     : {};
 
-  if (mediaType === 'book' || mediaType === 'game') {
+  if (mediaType === 'book' || mediaType === 'game' || mediaType === 'performance') {
     if (typeof externalId !== 'string' || externalId.trim().length === 0) {
       return undefined;
     }

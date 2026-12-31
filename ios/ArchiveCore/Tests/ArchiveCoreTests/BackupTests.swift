@@ -68,6 +68,6 @@ import Testing
         for text in ["", "안녕", "[]", #"{"app":"other","version":1}"#, #"{"app":"my-archive","version":1}"#] {
             #expect(throws: BackupError.notBackup) { try archive.planRestore(from: Data(text.utf8)) }
         }
-        #expect(throws: BackupError.newerVersion) { try archive.planRestore(from: Data(#"{"app":"my-archive","version":4}"#.utf8)) }
+        #expect(throws: BackupError.newerVersion) { try archive.planRestore(from: Data(#"{"app":"my-archive","version":5}"#.utf8)) }
     }
 }

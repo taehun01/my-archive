@@ -25,6 +25,7 @@ struct WorkSearchView: View {
     private struct Request: Equatable {
         let query: String
         let categoryId: String
+        let date: String?
         let attempt: Int
     }
 
@@ -43,6 +44,7 @@ struct WorkSearchView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 categories
+                if category.isSearchedByDate { dates.padding(.horizontal, 20) }
                 message(title, category).padding(.horizontal, 20)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12, alignment: .top)], spacing: 18) {
                     if !title.isEmpty {
@@ -62,7 +64,10 @@ struct WorkSearchView: View {
                 .opacity(status == .loading && !results.isEmpty ? 0.5 : 1)
                 .padding(.horizontal, 20)
                 if results.contains(where: { $0.reference.yes24Id != nil }) {
-                    BookCredit().padding(.horizontal, 20)
+                    WorkCredit(source: .yes24).padding(.horizontal, 20)
+                }
+                if results.contains(where: { $0.reference.mediaType == .performance }) {
+                    WorkCredit(source: .kopis).padding(.horizontal, 20)
                 }
             }
             .padding(.vertical, 12)
@@ -75,7 +80,25 @@ struct WorkSearchView: View {
         .autocorrectionDisabled()
         .sensoryFeedback(.selection, trigger: archive.wishes.count)
         .alert("담지 못했어요", isPresented: $isWishFailed) {} message: { Text("아이폰의 저장 공간을 확인한 뒤 다시 시도해 주세요.") }
-        .task(id: Request(query: title, categoryId: categoryId, attempt: attempt)) { await search(title, category) }
+        .task(id: Request(query: title, categoryId: categoryId, date: category.isSearchedByDate ? searchDate : nil, attempt: attempt)) { await search(title, category) }
+    }
+
+    /// 공연을 찾을 날짜. 담을 때는 아직 보지 않은 작품이라 없다.
+    private var searchDate: String? { isWishing ? nil : draft.endDate ?? draft.startDate }
+
+    /// 공연은 날짜의 앞뒤에서 찾으므로 본 날부터 고른다. 고른 날은 그대로 기록의 날짜가 된다.
+    private var dates: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !isWishing {
+                DateRow(label: "만난 날", date: Binding { searchDate } set: { date in
+                    draft.endDate = date
+                    if date == nil { draft.startDate = nil }
+                })
+            }
+            Text(searchDate == nil ? "오늘부터 넉 달 안에 하는 공연을 찾아요." : "이날의 앞뒤 15일에 하는 공연을 찾아요.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 
     private var categories: some View {
@@ -189,7 +212,7 @@ struct WorkSearchView: View {
         }
     }
 
-    /// 입력을 멈추면 찾는다. 글자나 카테고리가 바뀌면 앞의 요청은 취소된다.
+    /// 입력을 멈추면 찾는다. 글자나 카테고리, 날짜가 바뀌면 앞의 요청은 취소된다.
     private func search(_ title: String, _ category: RecordCategory) async {
         guard !title.isEmpty, category.catalog != nil else {
             results = []
@@ -199,7 +222,7 @@ struct WorkSearchView: View {
         status = .loading
         do {
             try await Task.sleep(for: .milliseconds(320))
-            let found = try await server.search(title, in: category)
+            let found = try await server.search(title, in: category, date: searchDate)
             try Task.checkCancellation()
             archive.remember(found)
             results = found

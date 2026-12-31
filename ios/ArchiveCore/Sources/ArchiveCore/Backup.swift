@@ -11,7 +11,8 @@ struct Backup: Codable {
     /// 형식을 바꾸면 올린다. 앱은 자기보다 높은 번호의 파일을 읽지 않는다.
     /// 2: 보고 싶은 작품이 들어간다.
     /// 3: 예스24의 책은 상품번호와 고친 것만 들어가고 제목이 없다.
-    static let currentVersion = 3
+    /// 4: 공연예술통합전산망의 공연이 들어간다.
+    static let currentVersion = 4
 
     let app: String
     let version: Int

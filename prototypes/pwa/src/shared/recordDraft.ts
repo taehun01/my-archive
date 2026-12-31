@@ -31,6 +31,8 @@ export class RecordDraft {
   private readonly ownFields = new Map<MetadataFieldName, FieldValue>();
   private defaults: Partial<MovieMetadata> = {};
   private isPosterChosen = false;
+  /** 고른 공연에서 미리 적은 장소. 사용자가 고쳤는지 견준다. */
+  private filledPlace: string | undefined;
 
   constructor(categoryId: CategoryId, date: string | null, editing: ArchiveRecord | null = null) {
     this.categoryId = categoryId;
@@ -77,15 +79,27 @@ export class RecordDraft {
     // 고치는 기록에 작품만 다시 연결할 때는 적어 둔 시즌을 지키고, 새 기록은 비운다.
     if (!this.editing) {
       this.notes = { ...this.notes, season: undefined };
+      this.fillPlace(result.venue);
     }
     this.linkWork({ mediaType, tmdbId, externalId, yes24Id, releaseYear, posterUrl });
     this.changed();
+  }
+
+  /** 비어 있거나 앞서 고른 공연의 공연장이 적힌 장소만 바꾼다. */
+  private fillPlace(venue: string | null | undefined): void {
+    if (!this.notes.place || this.notes.place === this.filledPlace) {
+      this.filledPlace = venue ?? undefined;
+      this.notes = { ...this.notes, place: this.filledPlace };
+    }
   }
 
   /** 제목을 직접 입력한다. 고른 작품이 있었으면 연결을 끊는다. */
   setTitle(title: string): void {
     this.title = title;
     if (this.reference) {
+      if (!this.editing) {
+        this.fillPlace(null);
+      }
       this.reference = undefined;
       this.ownFields.clear();
       this.defaults = {};

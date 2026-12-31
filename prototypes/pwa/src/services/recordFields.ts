@@ -14,6 +14,7 @@ interface CategoryFields {
 }
 
 const series: CategoryFields = { dates: 'period', notes: ['season', 'review'], watching: '보는 중' };
+const stage: CategoryFields = { dates: 'single', notes: ['place', 'seat', 'price', 'review'] };
 const fields = new Map<CategoryId, CategoryFields>([
   ['movie', { dates: 'single', notes: ['place', 'seat', 'price', 'quote', 'review'] }],
   ['drama', series],
@@ -21,6 +22,8 @@ const fields = new Map<CategoryId, CategoryFields>([
   ['program', series],
   ['book', { dates: 'period', notes: ['place', 'price', 'review'], watching: '읽는 중', place: '구매처' }],
   ['game', { dates: 'ending', notes: ['place', 'price', 'review'], place: '구매처' }],
+  ['performance', stage],
+  ['concert', stage],
 ]);
 /** 직접 만든 카테고리. */
 const custom: CategoryFields = { dates: 'single', notes: ['place', 'review'] };

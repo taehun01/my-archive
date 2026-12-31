@@ -3,6 +3,8 @@ import Foundation
 
 public enum MediaType: String, Codable, Sendable {
     case movie, tv, book, game
+    /// 공연과 콘서트. 작품 번호는 공연예술통합전산망의 공연 ID다.
+    case performance
 }
 
 public struct WorkReference: Codable, Equatable, Sendable {
@@ -34,7 +36,7 @@ public struct WorkReference: Codable, Equatable, Sendable {
         releaseYear = box.lenient(String.self, .releaseYear) { $0.wholeMatch(of: /[0-9]{4}/) != nil }
         posterUrl = box.stored(String.self, .posterUrl, where: PosterURL.isValid)
         switch mediaType {
-        case .book, .game:
+        case .book, .game, .performance:
             externalId = try box.decode(String.self, forKey: .externalId).trimmed
             yes24Id = box.lenient(Int.self, .yes24Id) { $0 > 0 }
             tmdbId = nil
@@ -64,6 +66,7 @@ public struct WorkReference: Codable, Equatable, Sendable {
         switch mediaType {
         case .book: nil
         case .game: externalId.map { "/api/games/\($0)" }
+        case .performance: externalId.map { "/api/performances/\($0)" }
         case .tv: tmdbId.map { "/api/tv/\($0)" }
         case .movie: tmdbId.map { "/api/movies/\($0)" }
         }
@@ -73,6 +76,13 @@ public struct WorkReference: Codable, Equatable, Sendable {
 
     /// 예스24의 상품 페이지. 예스24에서 찾은 책에만 있다.
     public var yes24URL: URL? { yes24Id.flatMap { URL(string: "https://www.yes24.com/product/goods/\($0)") } }
+
+    /// 공연예술통합전산망의 공연 페이지.
+    public var kopisURL: URL? {
+        guard mediaType == .performance, let externalId else { return nil }
+        return URL(string: "https://kopis.or.kr/por/db/pblprfr/pblprfrView.do")?
+            .appending(queryItems: [URLQueryItem(name: "menuId", value: "MNU_00020"), URLQueryItem(name: "mt20Id", value: externalId)])
+    }
 }
 
 public enum MetadataField: String, CaseIterable, Sendable {
@@ -84,6 +94,7 @@ public enum MetadataField: String, CaseIterable, Sendable {
         case .tv: [.genres, .runtime, .episodes, .overview, .directors, .cast]
         case .book: [.authors, .publisher, .translators, .pages, .overview]
         case .game: [.genres, .developers, .publishers, .overview]
+        case .performance: [.genres, .runtime, .cast, .overview]
         }
     }
 }
@@ -210,6 +221,8 @@ public struct WorkMetadata: Codable, Equatable, Sendable {
             [("저자", join(authors)), ("출판사", publisher ?? ""), ("번역", join(translators)), ("쪽수", count(pages, "쪽"))]
         case .game:
             [("장르", join(genres)), ("개발사", join(developers)), ("배급사", join(publishers))]
+        case .performance:
+            [("장르", join(genres)), ("공연 시간", count(runtime, "분")), ("출연진", join(cast))]
         case .movie, .tv:
             [("장르", join(genres)), (type == .tv ? "회당 시간" : "상영시간", count(runtime, "분")),
              ("회차", count(episodes, "화")), ("감독", join(directors)), ("주요 출연진", join(cast))]
@@ -223,6 +236,7 @@ extension MediaType {
         switch self {
         case .book: "책 소개"
         case .game: "게임 소개"
+        case .performance: "공연 소개"
         case .movie, .tv: "줄거리"
         }
     }
@@ -237,10 +251,11 @@ extension ArchiveRecord {
 }
 
 extension ArchiveRecord {
-    /// 목록에 한 줄로 적는 만든 사람. 감독, 저자, 개발사 가운데 있는 것.
+    /// 목록에 한 줄로 적는 만든 사람. 감독, 저자, 개발사 가운데 있는 것. 공연은 출연진.
     public var creator: String? {
         let metadata = movieMetadata
-        return [metadata?.directors, metadata?.authors, metadata?.developers].compactMap { $0?.first }.first
+        let performers = movie?.mediaType == .performance ? metadata?.cast : nil
+        return [metadata?.directors, metadata?.authors, metadata?.developers, performers].compactMap { $0?.first }.first
     }
 
     /// 목록에 적는 짧은 글. 직접 적은 감상평이나 명대사, 없으면 줄거리.
@@ -260,12 +275,14 @@ public struct WorkSeason: Decodable, Hashable, Sendable {
 public struct Work: Decodable, Equatable, Sendable {
     public let title: String
     public let subtitle: String?
+    /// 공연장. 새 기록의 장소에 미리 적는다.
+    public let venue: String?
     public let reference: WorkReference
     public let metadata: WorkMetadata
     public let seasons: [WorkSeason]
 
     private enum CodingKeys: String, CodingKey {
-        case title, subtitle, metadata, seasons
+        case title, subtitle, venue, metadata, seasons
     }
 
     /// 상세 정보는 작품 정보가 바깥에, 검색 결과는 metadata 안에 있다.
@@ -273,11 +290,12 @@ public struct Work: Decodable, Equatable, Sendable {
         let box = try decoder.container(keyedBy: CodingKeys.self)
         title = try box.decode(String.self, forKey: .title)
         subtitle = box.lenient(String.self, .subtitle)
+        venue = box.lenient(String.self, .venue) { !$0.isBlank }
         reference = try WorkReference(from: decoder)
         metadata = try box.lenient(WorkMetadata.self, .metadata) ?? WorkMetadata(from: decoder)
         seasons = box.lenient([WorkSeason].self, .seasons) ?? []
     }
 
     /// 제목 아래에 덧붙이는 말.
-    public var note: String? { reference.mediaType == .book ? subtitle : reference.releaseYear }
+    public var note: String? { [.book, .performance].contains(reference.mediaType) ? subtitle : reference.releaseYear }
 }

@@ -38,6 +38,8 @@ public final class RecordDraft: Identifiable {
     private var own = WorkMetadata()
     private var loaded = WorkMetadata()
     private var isPosterChosen = false
+    /// 고른 공연에서 미리 적은 장소. 사용자가 고쳤는지 견준다.
+    private var filledPlace: String?
 
     /// 고칠 때는 바꾼 것이 있어야 저장한다.
     public var canSave: Bool { editing == nil || isDirty || isFinishing }
@@ -127,9 +129,17 @@ public final class RecordDraft: Identifiable {
         // 고치는 기록에 작품만 다시 연결할 때는 적어 둔 시즌을 지키고, 새 기록은 비운다.
         if editing == nil {
             notes.season = nil
+            fillPlace(work.venue)
         }
         reference = work.reference
         isDirty = true
+    }
+
+    /// 비어 있거나 앞서 고른 공연의 공연장이 적힌 장소만 바꾼다.
+    private func fillPlace(_ venue: String?) {
+        guard notes.place == nil || notes.place == filledPlace else { return }
+        filledPlace = venue
+        notes.place = venue
     }
 
     /// 제목을 직접 입력한다. 고른 작품이 있었으면 연결을 끊는다.
@@ -138,6 +148,7 @@ public final class RecordDraft: Identifiable {
         wish = nil
         isDirty = true
         guard reference != nil else { return }
+        if editing == nil { fillPlace(nil) }
         reference = nil
         own = WorkMetadata()
         loaded = WorkMetadata()
@@ -203,8 +214,9 @@ public final class RecordDraft: Identifiable {
     public func loadDetails(from server: Server) async {
         guard let reference, reference.hasDetails else { return }
         let fields = MetadataField.fields(for: reference.mediaType)
-        // 시즌 목록은 저장하지 않으므로 드라마는 늘 불러온다.
-        guard reference.mediaType == .tv || fields.contains(where: own.isMissing) else { return }
+        // 시즌 목록과 공연장은 작품 정보로 저장하지 않으므로, 드라마와 장소가 빈 새 공연 기록은 늘 불러온다.
+        let needsVenue = reference.mediaType == .performance && editing == nil && notes.place == nil
+        guard reference.mediaType == .tv || needsVenue || fields.contains(where: own.isMissing) else { return }
         detailStatus = .loading
         do {
             guard let work = try await server.details(of: reference), self.reference == reference else { return }
@@ -212,6 +224,12 @@ public final class RecordDraft: Identifiable {
             seasons = work.seasons
             if self.reference?.releaseYear == nil {
                 self.reference?.releaseYear = work.reference.releaseYear
+            }
+            // 담아 둔 공연으로 시작한 기록은 여기서 처음 공연장을 안다.
+            if editing == nil, let venue = work.venue, notes.place == nil {
+                let wasDirty = isDirty
+                fillPlace(venue)
+                isDirty = wasDirty
             }
             if !isPosterChosen, posterUrl == nil {
                 posterUrl = work.reference.posterUrl.value

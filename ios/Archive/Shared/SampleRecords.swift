@@ -85,7 +85,7 @@ enum SampleRecords {
     private static func kyobo(_ isbn: Int) -> String { "https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/\(isbn).jpg" }
     private static func steam(_ id: Int) -> String { "https://cdn.cloudflare.steamstatic.com/steam/apps/\(id)/library_600x900.jpg" }
 
-    /// 카테고리마다 작품 10개. 포스터가 없는 작품은 제목으로 만든 표지를 보여 준다.
+    /// 카테고리마다 작품 10개, 공연과 콘서트는 조금. 포스터가 없는 작품은 제목으로 만든 표지를 보여 준다.
     private static let shelves: [(category: String, samples: [Sample])] = [
         ("movie", [
             Sample("인터스텔라", 5, tmdb("gDN2NWtHbs8ZWEBQM8Dh5OVXdb4"), quote: "예시로 적어 둔 명대사예요."),
@@ -159,6 +159,13 @@ enum SampleRecords {
             Sample("알아두면 쓸데없는 신비한 잡학사전", 4.5),
             Sample("꽃보다 할배", 4, tvmaze("99/248400")),
             Sample("1박 2일", 3, tvmaze("539/1348017")),
+        ]),
+        ("performance", [
+            Sample("예시 뮤지컬", 5),
+            Sample("예시 연극", 4),
+        ]),
+        ("concert", [
+            Sample("예시 콘서트", 4.5),
         ]),
     ]
 }

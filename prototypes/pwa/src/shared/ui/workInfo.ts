@@ -6,6 +6,7 @@ import {
   getMetadataFieldsFor, getOverviewHeading, getWorkDetails, getWorkFacts, hasMissingDetails, mergeMetadata, type MetadataFieldName,
 } from '../../services/workDetails';
 import { createBookCredit } from './bookCredit';
+import { createPerformanceCredit } from './performanceCredit';
 import type { MovieMetadata } from '../../types/movie';
 import type { ArchiveRecord } from '../../types/record';
 
@@ -21,6 +22,7 @@ export function createWorkInfo(record: ArchiveRecord): HTMLElement {
         h('h3', {}, getOverviewHeading(mediaType)), h('p', {}, metadata.overview)),
       note,
       record.movie?.yes24Id !== undefined && createBookCredit(record.movie.yes24Id),
+      mediaType === 'performance' && createPerformanceCredit(record.movie?.externalId),
     ].filter((part): part is HTMLElement => Boolean(part)));
   };
   const load = async (): Promise<void> => {

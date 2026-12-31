@@ -225,3 +225,9 @@
     min-width: 200px;
   }
 }
+
+.lib-pick-dates:not(:empty) {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 16px;
+}

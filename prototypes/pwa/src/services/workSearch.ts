@@ -2,7 +2,7 @@
 import type { MovieSearchResult } from '../types/movie';
 import type { CategoryId } from '../types/record';
 import { rememberBooks } from './books';
-import { catalogs } from './categoryData';
+import { catalogs, isDatedCategory } from './categoryData';
 
 export const MAX_QUERY_LENGTH = 120;
 
@@ -18,9 +18,11 @@ export async function searchWorks(
   categoryId: CategoryId,
   query: string,
   signal: AbortSignal,
+  /** 공연과 콘서트는 이 날짜의 앞뒤에서 찾는다. */
+  date: string | null = null,
 ): Promise<WorkSearchOutcome | null> {
   try {
-    const params = new URLSearchParams({ q: query });
+    const params = new URLSearchParams({ q: query, ...(date && isDatedCategory(categoryId) ? { date } : {}) });
     const response = await fetch('/api/' + catalogs.get(categoryId) + '/search?' + params, { signal });
     const failure = failures.get(response.status as 503 | 401 | 429);
     if (failure) {

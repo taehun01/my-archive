@@ -1,4 +1,4 @@
-/** 외부 작품 API(tmdb, yes24, steam)가 함께 쓰는 요청·해석 도우미. */
+/** 외부 작품 API(tmdb, yes24, steam, kopis)가 함께 쓰는 요청·해석 도우미. */
 export interface ApiResponse {
   readonly status: number;
   readonly body: object;
@@ -32,16 +32,24 @@ export function isMissing(error: unknown): boolean {
   return error instanceof UpstreamError && error.status === 404;
 }
 
-export async function fetchJson(endpoint: URL, headers: Record<string, string> = {}): Promise<unknown> {
+async function request(endpoint: URL, headers: Record<string, string>): Promise<Response> {
   const response = await fetch(endpoint, {
-    headers: { ...headers, Accept: 'application/json' },
+    headers,
     redirect: 'error',
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) {
     throw new UpstreamError(response.status);
   }
-  return response.json();
+  return response;
+}
+
+export async function fetchJson(endpoint: URL, headers: Record<string, string> = {}): Promise<unknown> {
+  return (await request(endpoint, { ...headers, Accept: 'application/json' })).json();
+}
+
+export async function fetchText(endpoint: URL): Promise<string> {
+  return (await request(endpoint, {})).text();
 }
 
 /** 전달할 상태 코드(passThrough)만 그대로 알리고, 나머지 실패는 502로 답한다. */

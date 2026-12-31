@@ -26,6 +26,8 @@ export class LiveSearch {
   state: SearchState = { status: 'idle', query: '', results: [] };
   private readonly onChange: (state: SearchState) => void;
   private request: AbortController | undefined;
+  /** 공연과 콘서트를 찾을 날짜. */
+  date: string | null = null;
   private timer = 0;
   private categoryId: CategoryId = '';
 
@@ -54,7 +56,7 @@ export class LiveSearch {
   private async run(query: string): Promise<void> {
     const request = new AbortController();
     this.request = request;
-    const outcome = await searchWorks(this.categoryId, query, request.signal);
+    const outcome = await searchWorks(this.categoryId, query, request.signal, this.date);
     if (!outcome || request.signal.aborted) {
       return;
     }

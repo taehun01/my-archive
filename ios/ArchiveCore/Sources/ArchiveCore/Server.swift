@@ -62,11 +62,11 @@ public final class Server {
         return try JSONDecoder().decode(ServerPage.self, from: data)
     }
 
-    /// 검색할 수 없는 카테고리면 비어 있다.
-    public func search(_ query: String, in category: RecordCategory) async throws -> [Work] {
+    /// 검색할 수 없는 카테고리면 비어 있다. 공연은 date의 앞뒤에서, 없으면 오늘 뒤에 하는 것에서 찾는다.
+    public func search(_ query: String, in category: RecordCategory, date: String? = nil) async throws -> [Work] {
         guard let catalog = category.catalog else { return [] }
         struct Results: Decodable { let results: [Work] }
-        let (data, _) = try await send("/api/\(catalog)/search", query: String(query.prefix(120)))
+        let (data, _) = try await send("/api/\(catalog)/search", query: ["q": String(query.prefix(120)), "date": category.isSearchedByDate ? date : nil])
         return try JSONDecoder().decode(Results.self, from: data).results
     }
 
@@ -90,10 +90,11 @@ public final class Server {
         return try JSONDecoder().decode(Work.self, from: data)
     }
 
-    private func send(_ path: String, query: String? = nil, body: (any Encodable)? = nil) async throws -> (Data, HTTPURLResponse) {
+    private func send(_ path: String, query: [String: String?] = [:], body: (any Encodable)? = nil) async throws -> (Data, HTTPURLResponse) {
         var url = baseURL.appending(path: path)
-        if let query {
-            url.append(queryItems: [URLQueryItem(name: "q", value: query)])
+        let items = query.compactMap { name, value in value.map { URLQueryItem(name: name, value: $0) } }
+        if !items.isEmpty {
+            url.append(queryItems: items)
         }
         var request = URLRequest(url: url)
         let token = tokens.token

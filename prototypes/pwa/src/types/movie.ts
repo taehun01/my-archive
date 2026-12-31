@@ -3,7 +3,7 @@ export const TMDB_POSTER_PATH_PATTERN = /^\/[\w-]+\.(?:jpe?g|png|webp)$/i;
 export const STEAM_LIBRARY_COVER_URL = (appId: string | number): string =>
   `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appId}/library_600x900.jpg`;
 
-export type MediaType = 'movie' | 'tv' | 'book' | 'game';
+export type MediaType = 'movie' | 'tv' | 'book' | 'game' | 'performance';
 
 export interface MovieReference {
   readonly mediaType?: MediaType;
@@ -34,6 +34,8 @@ export interface MovieSearchResult extends MovieReference {
   readonly title: string;
   readonly originalTitle: string | null;
   readonly subtitle?: string | null;
+  /** 공연장. 새 기록의 장소에 미리 적는다. */
+  readonly venue?: string | null;
   readonly posterUrl: string | null;
   readonly metadata?: Partial<MovieMetadata>;
 }
@@ -65,6 +67,7 @@ export function isAllowedPosterUrl(url: string): boolean {
     }
     const host = parsed.hostname.toLowerCase();
     return host === 'image.yes24.com'
+      || host === 'kopis.or.kr'
       || host === 'steamstatic.com'
       || host.endsWith('.steamstatic.com');
   } catch {
