@@ -113,6 +113,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 카테고리 저장·삭제·순서 규칙 | `src/services/categoryStore.ts` (기본값과 검색 API 연결 `categoryData.ts`, 아이콘 색 `iconColors.ts`) |
 | 이 기기의 동기화 상태 저장 | `src/services/syncState.ts` |
 | 작품 검색 요청 | `src/services/workSearch.ts` |
+| 예스24 책 정보를 저장하지 않고 잠시 두기, 예전 책 바꾸기 | `src/services/books.ts` |
 | 작품 유형별 정보 항목, 상세 정보 요청 | `src/services/workDetails.ts` |
 | 정렬, 검증, 사진 줄이기 | `src/services/`의 `recordSort`, `validation`, `resizeImage` |
 | 데이터 형태 | `src/types/`의 `record`, `movie`, `sync` |

@@ -1,6 +1,7 @@
 /** 카테고리에 맞는 작품 검색 API를 부르고 결과를 상태로 정리한다. */
 import type { MovieSearchResult } from '../types/movie';
 import type { CategoryId } from '../types/record';
+import { rememberBooks } from './books';
 import { catalogs } from './categoryData';
 
 export const MAX_QUERY_LENGTH = 120;
@@ -29,6 +30,7 @@ export async function searchWorks(
       throw new Error('Work search failed');
     }
     const { results } = await response.json() as { results: MovieSearchResult[] };
+    rememberBooks(results);
     return signal.aborted ? null : { status: 'ok', results };
   } catch {
     return signal.aborted ? null : { status: 'failed' };

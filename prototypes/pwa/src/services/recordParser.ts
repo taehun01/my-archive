@@ -1,6 +1,7 @@
 import type { ArchiveRecord, RecordNotes, RecordStatus } from '../types/record';
 import type { MovieMetadata, MovieReference } from '../types/movie';
 import { isValidCustomPosterUrl } from '../types/movie';
+import { linkBook } from './books';
 import { isValidCalendarDate, isValidRating } from './validation';
 
 function isRecordObject(value: unknown): value is Record<string, unknown> {
@@ -58,7 +59,10 @@ export function parseStoredRecord(item: unknown): ArchiveRecord | null {
   if (typeof categoryId !== 'string' || !categoryId.trim()) {
     return null;
   }
-  if (typeof title !== 'string' || title.trim().length === 0) {
+  const movie = parseMovieReference(item.movie);
+  // 예스24의 책은 제목을 저장하지 않는다.
+  const trimmedTitle = typeof title === 'string' ? title.trim() : '';
+  if (!trimmedTitle && movie?.yes24Id === undefined) {
     return null;
   }
   if (!isValidRating(rating)) {
@@ -86,19 +90,21 @@ export function parseStoredRecord(item: unknown): ArchiveRecord | null {
     ? item.posterUrl
     : undefined;
 
-  return {
+  const record: ArchiveRecord = {
     id,
     categoryId,
-    title: title.trim(),
+    title: trimmedTitle,
     rating,
     watchedDate: normalizedDate,
     createdAt: normalizedCreatedAt,
     ...parsePeriod(item),
     ...parseNotes(item.notes),
     ...(normalizedPosterUrl !== undefined ? { posterUrl: normalizedPosterUrl } : {}),
-    movie: parseMovieReference(item.movie),
+    movie,
     movieMetadata: parseMovieMetadata(item.movieMetadata),
   };
+  // 책의 정보까지 저장하던 때의 기록은 제목이 있다.
+  return movie?.yes24Id !== undefined && record.title ? linkBook(record, movie.yes24Id) : record;
 }
 
 const STATUSES: readonly unknown[] = ['watching', 'done', 'dropped'] satisfies RecordStatus[];

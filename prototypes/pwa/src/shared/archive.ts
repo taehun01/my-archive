@@ -1,4 +1,5 @@
 /** 화면이 쓰는 기록·카테고리 창구. 저장한 뒤 화면을 다시 그리도록 알린다. */
+import { keepBook, refreshBooks, withBook, withoutBook } from '../services/books';
 import { CategoryStore } from '../services/categoryStore';
 import { parseStoredRecord } from '../services/recordParser';
 import { isUntouchedSample, LocalStorageRecordStore, type StorageDeleteResult, type StorageSaveResult } from '../services/recordStorage';
@@ -19,6 +20,7 @@ export class Archive {
   readonly categories = new CategoryStore(this.store, () => this.onEdit?.(CATEGORIES));
   /** 이 기기에서 기록이나 카테고리를 고치면 동기화 항목의 이름으로 부른다. */
   onEdit: ((key: string) => void) | undefined;
+  private isRefreshing = false;
   private readonly listeners = new Set<() => void>();
 
   constructor() {
@@ -31,9 +33,9 @@ export class Archive {
     return this.current;
   }
 
-  /** 내용이 같은 기록은 앞의 객체를 그대로 둔다. 화면은 객체가 바뀐 작품만 다시 만든다. */
+  /** 저장된 기록에 책의 정보를 채운다. 내용이 같은 기록은 앞의 객체를 그대로 둔다. 화면은 객체가 바뀐 작품만 다시 만든다. */
   private setRecords(records: readonly ArchiveRecord[]): void {
-    this.current = records.map((record) => {
+    this.current = records.map(withBook).map((record) => {
       const before = this.byId.get(record.id);
       return before && JSON.stringify(before) === JSON.stringify(record) ? before : record;
     });
@@ -71,8 +73,10 @@ export class Archive {
     if (!this.categories.canSaveRecord(payload.categoryId)) {
       return { ok: false, error: '카테고리를 찾을 수 없어요. 새로고침 후 다시 저장해 주세요.' };
     }
-    const result = editing ? this.store.update(editing.id, payload) : this.store.add(payload);
+    const stored = withoutBook(payload);
+    const result = editing ? this.store.update(editing.id, stored) : this.store.add(stored);
     if (result.ok) {
+      keepBook(stored);
       this.setRecords(result.records);
       this.notify();
       this.onEdit?.(RECORD_PREFIX + result.record.id);
@@ -111,7 +115,35 @@ export class Archive {
       return this.categories.serialize();
     }
     const record = this.find(key.slice(RECORD_PREFIX.length));
-    return record ? JSON.stringify(record) : null;
+    return record ? JSON.stringify(withoutBook(record)) : null;
+  }
+
+  /** 예전 책을 예스24의 책으로 바꾸고 책의 정보를 새로 받는다. 앱을 열 때, 다시 돌아올 때, 인터넷이 이어질 때 부른다. */
+  async refreshBooks(): Promise<void> {
+    if (this.isRefreshing || !this.store.loadAll().ok) {
+      return;
+    }
+    this.isRefreshing = true;
+    const before = this.byId;
+    const { linked, hasNews } = await refreshBooks(this.current);
+    this.isRefreshing = false;
+    // 받는 동안 고치거나 지운 기록은 다음에 바꾼다.
+    const loaded = this.store.loadAll();
+    const isSame = (record: ArchiveRecord): boolean => JSON.stringify(record) === JSON.stringify(before.get(record.id));
+    const same = new Set(loaded.records.filter(isSame).map(({ id }) => id));
+    const changed = new Map(linked.filter(({ id }) => same.has(id)).map((record) => [record.id, record]));
+    if (!loaded.ok || (changed.size === 0 && !hasNews)) {
+      return;
+    }
+    const next = loaded.records.map((record) => changed.get(record.id) ?? record);
+    if (changed.size > 0 && this.store.replaceAll(next)) {
+      return;
+    }
+    this.setRecords(next);
+    this.notify();
+    for (const id of changed.keys()) {
+      this.onEdit?.(RECORD_PREFIX + id);
+    }
   }
 
   /** 다른 기기에서 고친 내용을 이 기기에 저장한다. 저장하지 못하면 false. */

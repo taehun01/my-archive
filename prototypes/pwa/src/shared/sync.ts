@@ -31,11 +31,12 @@ export class Sync {
   }
 
   start(): void {
-    void this.run();
-    window.addEventListener('online', () => void this.run());
+    const catchUp = (): void => void this.run().then(() => this.archive.refreshBooks());
+    catchUp();
+    window.addEventListener('online', catchUp);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        void this.run();
+        catchUp();
       }
     });
   }
@@ -75,6 +76,7 @@ export class Sync {
       }
     }
     await this.run();
+    void this.archive.refreshBooks();
     return undefined;
   }
 
