@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// 화면이 쓰는 기록·카테고리 창구. 기록은 이 기기에만 저장한다.
+/// 화면이 쓰는 기록·카테고리 창구. 기록은 이 기기에만 저장한다. records, wishes, categories에는 숨긴 카테고리의 것이 없다.
 @MainActor
 @Observable
 public final class Archive {
@@ -9,6 +9,12 @@ public final class Archive {
     /// 보고 싶어서 담아 둔 작품. 나중에 담은 것부터. 별점과 날짜가 없는 기록의 모습으로 둔다. 이미 기록한 작품은 넣지 않는다.
     public private(set) var wishes: [ArchiveRecord] = []
     public private(set) var categories = RecordCategory.defaults
+    /// 숨긴 카테고리까지 모두. 기록을 지키는 일(기록 파일, 작품 정보 채우기, 겹치는 작품 찾기)에 쓴다.
+    public private(set) var allRecords: [ArchiveRecord] = []
+    public private(set) var allWishes: [ArchiveRecord] = []
+    public private(set) var allCategories = RecordCategory.defaults
+    /// 앱을 처음 열어 보여 줄 카테고리를 아직 고르지 않았는지. 이미 쓰던 서재에는 묻지 않는다.
+    public private(set) var needsCategoryChoice = false
     /// 형식을 알 수 없어 보여 주지 못하는 기록의 수. 원본은 지우지 않고 그대로 둔다.
     public private(set) var unreadableCount = 0
     /// 서버에서 받은 기록의 수. 아직 다 받지 않았으면 nil.
@@ -41,13 +47,14 @@ public final class Archive {
     }
 
     public func category(_ id: String) -> RecordCategory {
-        categories.first { $0.id == id } ?? .unknown(id)
+        allCategories.first { $0.id == id } ?? .unknown(id)
     }
 
     /// 같은 작품의 기록을 최근 것부터 돌려준다. 자신도 들어 있다.
     public func sameWork(as record: ArchiveRecord) -> [ArchiveRecord] {
         _ = records
-        return byWork[record.workKey] ?? [record]
+        let same = (byWork[record.workKey] ?? []).filter { byId[$0.id] != nil }
+        return same.isEmpty ? [record] : same
     }
 
     /// 검색에서 찾은 작품의 기록이 이미 있는지.
@@ -60,7 +67,7 @@ public final class Archive {
     /// wish는 이 기록을 시작한 보고 싶은 작품. 기록하며 카테고리를 바꿔 다른 작품으로 묶여도 뺀다.
     public func save(_ record: ArchiveRecord, from wish: ArchiveRecord? = nil) throws {
         let data = try encode(record)
-        let done = wishes.filter { $0.id == wish?.id || $0.workKey == record.workKey }
+        let done = allWishes.filter { $0.id == wish?.id || $0.workKey == record.workKey }
         try change {
             try put(Self.recordPrefix + record.id, data)
             try keepBook(of: record)
@@ -74,7 +81,7 @@ public final class Archive {
 
     /// 담아 둔 같은 작품.
     public func wish(like record: ArchiveRecord) -> ArchiveRecord? {
-        wishes.first { $0.workKey == record.workKey }
+        allWishes.first { $0.workKey == record.workKey }
     }
 
     /// 보고 싶은 작품에 담는다. 이미 담았거나 기록한 작품이면 그대로 둔다.
@@ -113,17 +120,18 @@ public final class Archive {
 
     /// change 안에서 부른다. 이 기기의 목록에 없는 카테고리만 뒤에 붙인다.
     func addCategories(_ others: [RecordCategory]) throws {
-        let known = Set(categories.map(\.id))
+        let known = Set(allCategories.map(\.id))
         let added = others.filter { !known.contains($0.id) }
         // 카테고리를 받은 적이 없으면 기본 목록이므로 순서까지 그대로 따른다.
-        let merged = categories == RecordCategory.defaults ? others : categories + added
-        guard merged != categories else { return }
+        let merged = allCategories == RecordCategory.defaults ? others : allCategories + added
+        guard merged != allCategories else { return }
         try database.setItem(Self.categoriesKey, Self.encode(merged))
     }
 
     /// 서버에서 받은 것을 모두 넣는다. 이 기기에서 고치거나 지운 기록은 그대로 둔다.
     func receive(_ items: [ServerItem]) throws {
         guard receivedCount == nil else { return }
+        let wasEmpty = isEmpty
         try change {
             let edited = try database.editedKeys()
             let mine = Set(try database.items().map(\.key))
@@ -141,6 +149,7 @@ public final class Archive {
             }
             try finishReceiving(received.count)
         }
+        if wasEmpty { try showFilledCategories() }
     }
 
     /// change 안에서 부른다. 이 뒤로는 서버에서 기록을 받지 않는다.
@@ -158,7 +167,8 @@ public final class Archive {
         books = Dictionary(uniqueKeysWithValues: try database.books().compactMap { row in
             (try? JSONDecoder().decode(Book.self, from: Data(row.data.utf8))).map { (row.id, $0) }
         })
-        for (key, data) in try database.items() {
+        let items = try database.items()
+        for (key, data) in items {
             if key == Self.categoriesKey {
                 categories = RecordCategory.parse(data) ?? categories
                 continue
@@ -173,14 +183,19 @@ public final class Archive {
             }
         }
         self.decoded = decoded
-        byId = Dictionary(records.map { ($0.id, $0) }) { _, last in last }
-        byWork = Dictionary(grouping: records, by: \.workKey).mapValues { $0.sorted(by: .recent) }
-        self.records = records
         // 파일이나 서버에서 받은 기록과 겹칠 수 있다.
-        self.wishes = wishes.filter { byWork[$0.workKey] == nil }.sorted { $0.createdAt > $1.createdAt }
-        self.categories = categories
+        byWork = Dictionary(grouping: records, by: \.workKey).mapValues { $0.sorted(by: .recent) }
+        allRecords = records
+        allWishes = wishes.filter { byWork[$0.workKey] == nil }.sorted { $0.createdAt > $1.createdAt }
+        allCategories = categories
+        let hidden = try hiddenCategories(in: categories)
+        self.records = records.filter { !hidden.contains($0.categoryId) }
+        self.wishes = allWishes.filter { !hidden.contains($0.categoryId) }
+        self.categories = categories.filter { !hidden.contains($0.id) }
+        byId = Dictionary(self.records.map { ($0.id, $0) }) { _, last in last }
         unreadableCount = unreadable
         receivedCount = try database.meta(Self.receivedKey)
+        needsCategoryChoice = try items.isEmpty && receivedCount == nil && !hasChosenCategories()
     }
 
     func book(of record: ArchiveRecord) -> Book? {

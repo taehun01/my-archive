@@ -60,12 +60,14 @@ private struct Services {
 private struct RootView: View {
     let details: WorkDetails
     let books: Books
+    @Environment(Archive.self) private var archive
     @Environment(Server.self) private var server
     @Environment(ServerRecords.self) private var serverRecords
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        HomeView()
+        ZStack { screen }
+            .animation(.default, value: archive.needsCategoryChoice)
             .tracksToday()
             .onChange(of: scenePhase, initial: true) {
                 if scenePhase == .active {
@@ -86,6 +88,15 @@ private struct RootView: View {
             // 설정에서 기록을 다 받았거나 서버에 연결하면 이어서 채운다.
             .onChange(of: serverRecords.receivedCount) { Task { await fill() } }
             .onChange(of: server.isConnected) { Task { await fill() } }
+    }
+
+    @ViewBuilder
+    private var screen: some View {
+        if archive.needsCategoryChoice {
+            FirstCategoriesView().transition(.opacity)
+        } else {
+            HomeView().transition(.opacity)
+        }
     }
 
     private func catchUp() async {

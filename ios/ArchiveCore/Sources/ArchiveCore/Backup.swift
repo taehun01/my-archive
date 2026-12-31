@@ -86,7 +86,7 @@ extension Archive {
         }
         let wishes = backup.items.filter { item in
             guard item.key.hasPrefix(Self.wishPrefix), mine[item.key] == nil, let wish = Self.decode(item.data, key: item.key) else { return false }
-            return self.wish(like: wish) == nil && !records.contains { $0.workKey == wish.workKey }
+            return self.wish(like: wish) == nil && !allRecords.contains { $0.workKey == wish.workKey }
         }
         let newCount = new.count
         for item in wishes { new[item.key] = try Self.cleaned(item.data, key: item.key) }
@@ -100,6 +100,7 @@ extension Archive {
 
     /// 이 기기에 없는 기록을 넣고, isOverwriting이면 내용이 다른 기록도 파일의 것으로 바꾼다. 파일에 없는 기록은 그대로 둔다.
     public func restore(_ plan: RestorePlan, isOverwriting: Bool) throws {
+        let wasEmpty = isEmpty
         try change {
             for key in plan.keys {
                 if let data = plan.newItems[key] ?? (isOverwriting ? plan.changedItems[key] : nil) {
@@ -113,5 +114,6 @@ extension Archive {
                 try finishReceiving(count)
             }
         }
+        if wasEmpty { try showFilledCategories() }
     }
 }

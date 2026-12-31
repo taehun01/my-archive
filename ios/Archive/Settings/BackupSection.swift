@@ -19,7 +19,7 @@ struct BackupSection: View {
 
     var body: some View {
         Section {
-            if let count = BackupReminder.pendingCount(archive.records, lastExport: lastExport, today: today) {
+            if let count = BackupReminder.pendingCount(archive.allRecords, lastExport: lastExport, today: today) {
                 Label {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("기록을 파일로 남겨 두세요").font(.subheadline.bold())
@@ -35,7 +35,7 @@ struct BackupSection: View {
                 .accessibilityElement(children: .combine)
             }
             Button("파일로 내보내기", action: export)
-                .disabled(archive.records.isEmpty && archive.wishes.isEmpty && archive.unreadableCount == 0)
+                .disabled(archive.allRecords.isEmpty && archive.allWishes.isEmpty && archive.unreadableCount == 0)
                 .fileExporter(isPresented: isPresented($file), document: file, contentType: .json,
                               defaultFilename: "내 서재 \(CalendarDate.today())") { result in
                     switch result {
@@ -108,13 +108,20 @@ struct BackupSection: View {
         }
     }
 
+    /// 숨긴 카테고리에 있어 보이지 않는 기록과 보고 싶은 작품의 수.
+    private var hiddenCount: Int {
+        archive.allRecords.count - archive.records.count + archive.allWishes.count - archive.wishes.count
+    }
+
     private func restore(_ plan: RestorePlan, isOverwriting: Bool) {
         do {
+            let hiddenBefore = hiddenCount
             try archive.restore(plan, isOverwriting: isOverwriting)
+            let hiddenNote = hiddenCount > hiddenBefore ? "숨긴 카테고리의 작품은 설정에서 다시 보이게 할 수 있어요." : ""
             let count = plan.newCount + (isOverwriting ? plan.changedCount : 0)
             notice = count > 0
-                ? Notice(title: "기록 \(count.formatted())개를 불러왔어요", message: plan.newWishCount > 0 ? "보고 싶은 작품 \(plan.newWishCount.formatted())개도 담았어요." : "")
-                : Notice(title: "보고 싶은 작품 \(plan.newWishCount.formatted())개를 불러왔어요")
+                ? Notice(title: "기록 \(count.formatted())개를 불러왔어요", message: [plan.newWishCount > 0 ? "보고 싶은 작품 \(plan.newWishCount.formatted())개도 담았어요." : "", hiddenNote].filter { !$0.isEmpty }.joined(separator: " "))
+                : Notice(title: "보고 싶은 작품 \(plan.newWishCount.formatted())개를 불러왔어요", message: hiddenNote)
         } catch {
             notice = Notice(title: "불러오지 못했어요", message: "기록은 바뀌지 않았어요. 아이폰의 저장 공간을 확인하고 다시 시도해 주세요.")
         }

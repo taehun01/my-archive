@@ -123,7 +123,7 @@ public final class Books {
     }
 
     private func link(now: Date) async {
-        let isbns = Set((archive.records + archive.wishes).compactMap(\.unlinkedISBN)).sorted()
+        let isbns = Set((archive.allRecords + archive.allWishes).compactMap(\.unlinkedISBN)).sorted()
         await receive(isbns, now: now) { try await self.server.book(isbn: $0) } save: { found in
             try self.archive.link(found, now: now)
         }

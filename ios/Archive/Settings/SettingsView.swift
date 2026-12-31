@@ -1,7 +1,7 @@
 import ArchiveCore
 import SwiftUI
 
-/// 설정: 큰 포스터 보기, 홈 순서, 기록 파일, 서버 연결, 앱 정보.
+/// 설정: 큰 포스터 보기, 카테고리와 순서, 기록 파일, 서버 연결, 앱 정보.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Archive.self) private var archive
@@ -28,7 +28,9 @@ struct SettingsView: View {
                     Text(themeNote)
                 }
                 Section {
-                    NavigationLink("홈 순서") { HomeOrderView() }
+                    let hidden = archive.allCategories.count - archive.categories.count
+                    NavigationLink("카테고리와 순서") { CategoriesView() }
+                        .badge(hidden > 0 ? Text("\(hidden)개 숨김") : nil)
                 }
                 BackupSection()
                 ServerSection()
