@@ -79,10 +79,44 @@ import Testing
     @Test func 평점순은_점수마다_묶는다() {
         let records = [record("a", rating: 3), record("b", rating: 5), record("c"), record("d", rating: 3)].sorted(by: .rating)
         let groups = records.wallGroups(by: .rating)
-        #expect(groups.map(\.rating) == [5, 3, 0])
+        #expect(groups.map(\.heading) == [.rating(5), .rating(3), .rating(0)])
         #expect(groups.map { $0.records.map(\.id) } == [["b"], ["d", "a"], ["c"]])
-        #expect(records.wallGroups(by: .recent) == [WallGroup(rating: nil, records: records)])
+        #expect(records.wallGroups(by: .title) == [WallGroup(heading: .all, records: records)])
+        #expect(records.wallGroups(by: .recent, splitsYears: false) == [WallGroup(heading: .all, records: records)])
         #expect([ArchiveRecord]().wallGroups(by: .recent).isEmpty && [ArchiveRecord]().wallGroups(by: .rating).isEmpty)
+    }
+
+    @Test func 본_날짜순은_해마다_묶는다() {
+        let records = [record("a", title: "가", date: "2025-12-31"), record("b", title: "나"), record("c", title: "다", date: "2026-01-01"), record("d", title: "라", date: "2026-05-01")]
+        let recent = records.sorted(by: .recent).wallGroups(by: .recent)
+        #expect(recent.map(\.heading) == [.year("2026"), .year("2025"), .year(nil)])
+        #expect(recent.map { $0.records.map(\.id) } == [["d", "c"], ["a"], ["b"]])
+        #expect(records.sorted(by: .oldest).wallGroups(by: .oldest).map(\.heading) == [.year("2025"), .year("2026"), .year(nil)])
+    }
+
+    @Test func 진열장의_통계를_센다() {
+        let records = [record("a1", title: "가", rating: 4, date: "2026-01-01"), record("a2", title: "가", rating: 5, date: "2025-01-01"),
+                       record("b", title: "나", rating: 0, date: "2026-12-03"), record("c", title: "다", rating: 3)]
+        let summary = WallSummary(records, today: "2026-12-30")
+        #expect(summary.works == 3 && summary.thisYear == 2 && summary.thisMonth == 1 && summary.best == 1)
+        #expect(summary.average == 4)
+        #expect(summary.movieMinutes == 0 && summary.pages == 0)
+        #expect(WallSummary([], today: "2026-12-30").average == nil)
+    }
+
+    @Test func 상태로_골라_볼_때의_말은_카테고리를_따른다() {
+        #expect(RecordFields.statusMessage(.watching, "drama", count: 3) == "작품 3개를 보는 중이에요")
+        #expect(RecordFields.statusMessage(.watching, "book", count: 1) == "작품 1개를 읽는 중이에요")
+        #expect(RecordFields.statusMessage(.watching, "game", count: 1) == "작품 1개를 하는 중이에요")
+        #expect(RecordFields.statusMessage(.done, nil, count: 1200) == "작품 1,200개를 다 봤어요")
+        #expect(RecordFields.statusMessage(.done, "game", count: 2) == "작품 2개의 엔딩을 봤어요")
+        #expect(RecordFields.statusMessage(.dropped, "book", count: 2) == "작품 2개를 읽다 말았어요")
+        #expect(RecordFields.statusMessage(.watching, "book", count: 0) == "읽는 중인 작품이 없어요")
+        #expect(RecordFields.statusMessage(.dropped, nil, count: 0) == "보다 만 작품이 없어요")
+    }
+
+    @Test func 분을_시간으로_적는다() {
+        #expect(125.durationText == "2시간 5분" && 60.durationText == "1시간" && 45.durationText == "45분")
     }
 
     private func created(_ id: String, _ day: String, title: String) -> ArchiveRecord {

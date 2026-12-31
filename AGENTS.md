@@ -45,7 +45,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 홈의 큰 포스터와 선반, 리캡 카드, 보는 중(`WatchingSection`), 보고 싶은 작품(`WishSection`) | `Archive/Home/` (화면 연결 `HomeView`) |
 | 보고 싶은 작품 | `Archive/Wish/` (하나 보기 `WishView`, 모두 보기 `WishListView`, 찾아 담기 `WishSearchSheet`, 길게 누르기와 빼기 `WishMenu`) |
 | 월간·연간 리캡 | `Archive/Recap/` (화면과 기간 옮기기 `RecapView`, 표지·달력·열두 달 같은 포스터 `RecapPosters`, 숫자·막대·남긴 말 `RecapNumbers`) |
-| 진열장(찾기, 정렬, 모양) | `Archive/Wall/` (기록 하나 `WallItem`, 모양과 정렬 이름 `WallLayout`, 골라 보기 `FilterBar`) |
+| 진열장(찾기, 정렬, 모양) | `Archive/Wall/` (기록 하나 `WallItem`, 모양과 정렬 이름 `WallLayout`, 골라 보기 `FilterBar`, 맨 위의 숫자 `WallSummaryView`, 단의 이름 `WallHeading`, 뒤로 버튼 없이 밀어 나가기 `SwipeBack`). 보는 중은 홈의 `WatchingSection`을 함께 쓴다 |
 | 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`, 좌우로 넘기는 자리 `FlipArea`, 삭제 확인 `RemoveRecord`) |
 | 추가·수정 | `Archive/Entry/` (시트와 저장 `EntrySheet`, 작품 고르기 `WorkSearchView`, 별점·날짜·내 기록 `EntryForm`, 맨 위의 작품과 포스터 `WorkHeader`, 입력 한 줄 `EntryField`) |
 | 설정 | `Archive/Settings/` (홈 순서 `HomeOrderView`, 기록 파일과 내보내기 알림 `BackupSection`, 서버 연결 `ServerSection`) |
@@ -56,7 +56,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 기록과 작품의 형식 | `ArchiveCore/Sources/ArchiveCore/`의 `ArchiveRecord`, `Work`, `Stored`, `PosterURL` |
 | 카테고리, 적는 날짜와 항목, 날짜 표시, 정렬·묶기 | 같은 곳의 `RecordCategory`, `RecordFields`, `CalendarDate`, `Works` |
 | 큰 포스터에 놓을 주제와 그 작품 | 같은 곳의 `HeroTheme` (이름과 설명은 `Home/HeroSection`) |
-| 홈과 진열장에 놓는 순서, 찾기, 상세에서 넘겨 보는 자리 | 같은 곳의 `Browsing`, `Finding`, `OpenedWorks` |
+| 홈과 진열장에 놓는 순서, 찾기, 상세에서 넘겨 보는 자리 | 같은 곳의 `Browsing`, `Finding`, `OpenedWorks` (진열장의 숫자 `WallSummary`) |
 | 보고 싶은 작품을 만드는 형식, 진열장의 조건, 내보내기를 알릴 때 | 같은 곳의 `Wish`, `Filtering`, `BackupReminder` |
 | 리캡의 기간과 집계 | 같은 곳의 `Recap` |
 | 기록 창구, 기기 저장(SQLite) | 같은 곳의 `Archive`, `Database` |

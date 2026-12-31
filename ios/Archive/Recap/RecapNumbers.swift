@@ -28,15 +28,10 @@ struct RecapFacts: View {
             ("별 다섯 개", perfect > 0 ? "\(perfect.formatted())작품" : nil),
             // 다시 보거나 시즌을 나눠 적었을 때만 작품 수와 다르다.
             ("남긴 기록", recap.records.count > recap.works.count ? "\(recap.records.count.formatted())개" : nil),
-            ("영화를 본 시간", recap.movieMinutes > 0 ? duration(recap.movieMinutes) : nil),
+            ("영화를 본 시간", recap.movieMinutes > 0 ? recap.movieMinutes.durationText : nil),
             ("다 읽은 쪽수", recap.pages > 0 ? "\(recap.pages.formatted())쪽" : nil),
         ]
         return all.compactMap { label, value in value.map { (label, $0) } }
-    }
-
-    private func duration(_ minutes: Int) -> String {
-        let (hours, rest) = (minutes / 60, minutes % 60)
-        return [hours > 0 ? "\(hours.formatted())시간" : nil, rest > 0 ? "\(rest)분" : nil].compactMap(\.self).joined(separator: " ")
     }
 }
 

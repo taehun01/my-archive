@@ -1,9 +1,15 @@
 /// 홈과 진열장에 어떤 기록을 어떤 순서로 놓을지.
 
-/// 진열장의 한 단. 평점순이면 점수마다 하나, 아니면 전체가 하나다.
+/// 진열장의 한 단. 평점순이면 점수마다, 본 날짜순이면 해마다 하나고, 아니면 전체가 하나다.
 public struct WallGroup: Equatable, Sendable {
-    /// 평점순이 아니면 nil.
-    public let rating: Double?
+    public enum Heading: Hashable, Sendable {
+        case all
+        case rating(Double)
+        /// 본 해(YYYY). 날짜가 없는 기록은 nil.
+        case year(String?)
+    }
+
+    public let heading: Heading
     public let records: [ArchiveRecord]
 }
 
@@ -80,9 +86,24 @@ extension [ArchiveRecord] {
         filter { categoryId == nil || $0.categoryId == categoryId }
     }
 
-    /// 이미 order로 정렬한 기록을 진열장의 단으로 나눈다.
-    public func wallGroups(by order: RecordOrder) -> [WallGroup] {
-        guard order == .rating else { return isEmpty ? [] : [WallGroup(rating: nil, records: self)] }
-        return Dictionary(grouping: self, by: \.rating).sorted { $0.key > $1.key }.map { WallGroup(rating: $0.key, records: $0.value) }
+    /// 이미 order로 정렬한 기록을 진열장의 단으로 나눈다. splitsYears가 false면 본 날짜순이어도 해로 나누지 않는다.
+    public func wallGroups(by order: RecordOrder, splitsYears: Bool = true) -> [WallGroup] {
+        let heading: (ArchiveRecord) -> WallGroup.Heading
+        switch order {
+        case .rating: heading = { .rating($0.rating) }
+        case .recent, .oldest: heading = { splitsYears ? .year($0.watchedDate.map { String($0.prefix(4)) }) : .all }
+        case .added, .title, .release: heading = { _ in .all }
+        }
+        // 정렬한 차례가 곧 단의 차례다.
+        var groups: [(heading: WallGroup.Heading, records: [ArchiveRecord])] = []
+        for record in self {
+            let key = heading(record)
+            if groups.last?.heading == key {
+                groups[groups.count - 1].records.append(record)
+            } else {
+                groups.append((key, [record]))
+            }
+        }
+        return groups.map { WallGroup(heading: $0.heading, records: $0.records) }
     }
 }

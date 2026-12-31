@@ -36,7 +36,7 @@ final class BackPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
     }
 }
 
-private extension UIView {
+extension UIView {
     /// 가장 바깥의 스크롤 뷰.
     var firstScrollView: UIScrollView? {
         var views = [self]

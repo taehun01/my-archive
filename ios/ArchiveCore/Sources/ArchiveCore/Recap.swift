@@ -128,10 +128,7 @@ public struct Recap: Equatable, Sendable {
     }
 
     /// 별점을 매긴 기록의 평균. 없으면 nil.
-    public var average: Double? {
-        let ratings = records.map(\.rating).filter { $0 > 0 }
-        return ratings.isEmpty ? nil : ratings.reduce(0, +) / Double(ratings.count)
-    }
+    public var average: Double? { records.meanRating }
 
     /// 0.5점부터 5점까지 별점마다 기록 수. 별점을 매기지 않은 기록은 뺀다.
     public var ratings: [(rating: Double, count: Int)] {
@@ -142,14 +139,10 @@ public struct Recap: Equatable, Sendable {
     }
 
     /// 영화를 본 시간(분). 시리즈는 회차가 전체의 것인지 본 시즌의 것인지 알 수 없어 넣지 않는다.
-    public var movieMinutes: Int {
-        records.filter { $0.movie?.mediaType == .movie }.compactMap { $0.movieMetadata?.runtime.value }.reduce(0, +)
-    }
+    public var movieMinutes: Int { records.movieMinutes }
 
     /// 다 읽은 책의 쪽수.
-    public var pages: Int {
-        records.filter { $0.movie?.mediaType == .book && $0.period.status == .done }.compactMap { $0.movieMetadata?.pages.value }.reduce(0, +)
-    }
+    public var pages: Int { records.pages }
 
     /// 작품이 가장 많은 칸. 하나도 없으면 nil이고, 같으면 앞선 칸이다.
     public var busiest: RecapSlot? {
@@ -182,7 +175,23 @@ public struct Recap: Equatable, Sendable {
     }
 }
 
+extension Int {
+    /// 분을 '2시간 5분'으로.
+    public var durationText: String {
+        let (hours, rest) = (self / 60, self % 60)
+        return [hours > 0 ? "\(hours.formatted())시간" : nil, rest > 0 ? "\(rest)분" : nil].compactMap(\.self).joined(separator: " ")
+    }
+}
+
 extension [ArchiveRecord] {
+    var movieMinutes: Int {
+        filter { $0.movie?.mediaType == .movie }.compactMap { $0.movieMetadata?.runtime.value }.reduce(0, +)
+    }
+
+    var pages: Int {
+        filter { $0.movie?.mediaType == .book && $0.period.status == .done }.compactMap { $0.movieMetadata?.pages.value }.reduce(0, +)
+    }
+
     /// 기록이 있는 기간을 이른 것부터. 이번 달과 올해는 기록이 없어도 넣는다.
     public func recapPeriods(_ span: RecapSpan, today: String = CalendarDate.today()) -> [RecapPeriod] {
         Set(compactMap(\.watchedDate).map { RecapPeriod(span, containing: $0) } + [RecapPeriod(span, containing: today)]).sorted()

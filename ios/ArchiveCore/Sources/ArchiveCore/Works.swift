@@ -59,9 +59,12 @@ extension [ArchiveRecord] {
         return filter { seen.insert($0.workKey).inserted }
     }
 
-    /// 별점을 매긴 기록의 평균을 0.5점 단위로 맞춘다.
-    public var averageRating: Double {
+    /// 별점을 매긴 기록의 평균. 매긴 것이 없으면 nil.
+    var meanRating: Double? {
         let rated = map(\.rating).filter { $0 > 0 }
-        return rated.isEmpty ? 0 : (rated.reduce(0, +) / Double(rated.count) * 2).rounded() / 2
+        return rated.isEmpty ? nil : rated.reduce(0, +) / Double(rated.count)
     }
+
+    /// 별점을 매긴 기록의 평균을 0.5점 단위로 맞춘다.
+    public var averageRating: Double { ((meanRating ?? 0) * 2).rounded() / 2 }
 }

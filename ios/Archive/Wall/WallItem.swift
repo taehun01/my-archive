@@ -8,6 +8,8 @@ struct WallItem: View {
     let sort: RecordOrder
     /// 여러 카테고리를 함께 보는 중이면 목록에 카테고리도 적는다.
     let showsCategory: Bool
+    /// 해마다 나눈 단에서는 단의 이름에 해가 있어 날짜에 적지 않는다.
+    var omitsYear = false
     @Environment(Archive.self) private var archive
     @Environment(\.today) private var today
 
@@ -95,7 +97,7 @@ struct WallItem: View {
     }
 
     private var year: String? { record.movie?.releaseYear.map { "\($0)년" } }
-    private var date: String? { record.watchedDate.map { CalendarDate.format($0, today: today) } }
+    private var date: String? { record.watchedDate.map { CalendarDate.format($0, today: omitsYear ? $0 : today) } }
 
     private func line(_ parts: [String?]) -> String? {
         let parts = parts.compactMap(\.self)

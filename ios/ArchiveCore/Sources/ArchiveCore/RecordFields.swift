@@ -49,6 +49,32 @@ public enum RecordFields {
 }
 
 extension RecordFields {
+    /// 상태로 골라 볼 때 제목 아래에 적는 말. categoryId가 nil이면 여러 카테고리다.
+    public static func statusMessage(_ status: RecordStatus, _ categoryId: String?, count: Int) -> String {
+        // (있을 때 작품 수 뒤에 붙는 말, 없을 때 '작품' 앞에 붙는 말)
+        let words: (some: String, none: String) = switch (status, categoryId) {
+        case (.watching, "book"): ("를 읽는 중이에요", "읽는 중인")
+        case (.watching, "game"): ("를 하는 중이에요", "하는 중인")
+        case (.watching, _): ("를 보는 중이에요", "보는 중인")
+        case (.done, "book"): ("를 다 읽었어요", "다 읽은")
+        case (.done, "game"): ("의 엔딩을 봤어요", "엔딩을 본")
+        case (.done, _): ("를 다 봤어요", "다 본")
+        case (.dropped, "book"): ("를 읽다 말았어요", "읽다 만")
+        case (.dropped, "game"): ("를 하다 말았어요", "하다 만")
+        case (.dropped, _): ("를 보다 말았어요", "보다 만")
+        }
+        return count == 0 ? "\(words.none) 작품이 없어요" : "작품 \(count.formatted())개\(words.some)"
+    }
+
+    /// 보는 중인 작품을 모아 놓은 칸의 이름. categoryId가 nil이면 여러 카테고리다.
+    public static func watchingTitle(_ categoryId: String?) -> String {
+        switch categoryId {
+        case "book": "읽는 중"
+        case "game": "하는 중"
+        default: "보는 중"
+        }
+    }
+
     /// 보던 작품을 다 봤을 때 누르는 버튼의 이름.
     public static func finishLabel(_ categoryId: String) -> String {
         switch categoryId {

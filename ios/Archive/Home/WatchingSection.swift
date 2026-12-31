@@ -1,8 +1,11 @@
 import ArchiveCore
 import SwiftUI
 
-/// 홈의 보는 중인 작품: 시작한 지 며칠째인지 보고, 다 봤으면 바로 별점을 남긴다. 없으면 보여 주지 않는다.
+/// 홈과 진열장의 보는 중인 작품: 시작한 지 며칠째인지 보고, 다 봤으면 바로 별점을 남긴다. 없으면 보여 주지 않는다.
 struct WatchingSection: View {
+    /// 이 카테고리의 작품만 놓는다. nil이면 모두.
+    var categoryId: String?
+    var place = PosterSpot.Place.watching
     let onOpen: (Route) -> Void
     let onDraft: (RecordDraft) -> Void
     @Environment(Archive.self) private var archive
@@ -10,16 +13,16 @@ struct WatchingSection: View {
     @Environment(\.today) private var today
 
     var body: some View {
-        let records = archive.records.inProgress(today: today)
+        let records = archive.records.inCategory(categoryId).inProgress(today: today)
         if !records.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("보는 중").font(.title3.bold()).accessibilityAddTraits(.isHeader).padding(.horizontal, 20)
+                Text(RecordFields.watchingTitle(categoryId)).font(.title3.bold()).accessibilityAddTraits(.isHeader).padding(.horizontal, 20)
                 ScrollViewReader { scroll in
                     ScrollView(.horizontal) {
                         LazyHStack(spacing: 12) {
                             ForEach(records) { record in
-                                WatchingCard(record: record, onFinish: { onDraft(RecordDraft(finishing: record)) }) {
-                                    onOpen(.detail(id: record.id, context: records.map(\.id), origin: .watching))
+                                WatchingCard(record: record, place: place, showsCategory: categoryId == nil, onFinish: { onDraft(RecordDraft(finishing: record)) }) {
+                                    onOpen(.detail(id: record.id, context: records.map(\.id), origin: place))
                                 }
                                 .posterMenu([record], radius: 18, onDraft: onDraft)
                             }
@@ -31,7 +34,7 @@ struct WatchingSection: View {
                     .scrollIndicators(.hidden)
                     .scrollClipDisabled()
                     .onChange(of: spots.returning) { _, spot in
-                        if let spot, spot.place == .watching { scroll.scrollTo(spot.id) }
+                        if let spot, spot.place == place { scroll.scrollTo(spot.id) }
                     }
                 }
             }
@@ -41,6 +44,8 @@ struct WatchingSection: View {
 
 private struct WatchingCard: View {
     let record: ArchiveRecord
+    let place: PosterSpot.Place
+    let showsCategory: Bool
     let onFinish: () -> Void
     let onOpen: () -> Void
     @Environment(Archive.self) private var archive
@@ -50,7 +55,7 @@ private struct WatchingCard: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Button(action: onOpen) {
-                RecordPoster(record: record, width: 76).frame(width: 76).posterSpot(.watching, record.id)
+                RecordPoster(record: record, width: 76).frame(width: 76).posterSpot(place, record.id)
             }
             .buttonStyle(PosterButtonStyle())
             .accessibilityHidden(true)
@@ -58,8 +63,7 @@ private struct WatchingCard: View {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(record.title).font(.headline).lineLimit(1)
-                        Text([archive.category(record.categoryId).label, record.notes?.season].compactMap(\.self).joined(separator: " · "))
-                            .font(.footnote).foregroundStyle(Color.inkOnGlow).lineLimit(1)
+                        if let detail { Text(detail).font(.footnote).foregroundStyle(Color.inkOnGlow).lineLimit(1) }
                         if let elapsed { Text(elapsed).font(.footnote).foregroundStyle(Color.inkOnGlow).lineLimit(1) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,6 +86,11 @@ private struct WatchingCard: View {
         .frame(width: min(width, 340))
         .background(.white.opacity(0.07), in: .rect(cornerRadius: 18))
         .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.1)) }
+    }
+
+    private var detail: String? {
+        let parts = [showsCategory ? archive.category(record.categoryId).label : nil, record.notes?.season].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     /// 시작한 날을 첫날로 센다. 앞으로 볼 날짜를 적었으면 그 날짜를 보여 준다.

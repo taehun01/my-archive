@@ -126,6 +126,7 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
         }
         strips?.place(inDetail: true)
         drag(by: offset, distance: distance)
+        DispatchQueue.main.async { self.freeList() }
         // 시작하는 도중에 끝내면 iOS가 막대의 버튼을 되돌리지 못한다.
         if let released { DispatchQueue.main.async { self.release(released.velocity, isClosing: released.isClosing) } }
     }
@@ -220,9 +221,18 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
         move.startAnimation()
     }
 
+    /// 손가락으로 닫는 동안 목록이 보던 작품으로 옮겨 가면, 목록 위쪽을 어둡게 하는 iOS의 애니메이션이 손가락의 움직임에 묶여
+    /// 다 닫힌 뒤에도 멈춰 있다. 그러면 제목이 포스터와 겹쳐 보이므로 바로 끝난 모습이 되게 한다.
+    /// 어두워짐은 스크롤 뷰 바로 아래에 있어, 그 안의 포스터와 글자는 건드리지 않는다.
+    private func freeList() {
+        guard !isOpening, let scroll = context?.view(forKey: .to)?.firstScrollView else { return }
+        for view in scroll.subviews + scroll.subviews.flatMap(\.subviews) { view.layer.removeAnimation(forKey: "opacity") }
+    }
+
     private func complete() {
         guard let context else { return }
         let isDone = !context.transitionWasCancelled
+        freeList()
         context.completeTransition(isDone)
         strips?.reset()
         flight.finish(isClosed: !isOpening && isDone)
