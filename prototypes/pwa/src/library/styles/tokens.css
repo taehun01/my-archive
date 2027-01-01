@@ -42,6 +42,7 @@
   --shadow-book: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 5px 0 9px -3px rgba(0, 0, 0, 0.6), 0 5px 7px -2px rgba(0, 0, 0, 0.8);
   --shadow-shelf: 0 14px 22px rgba(0, 0, 0, 0.3);
   --shadow-add: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-menu: 0 12px 36px rgba(0, 0, 0, 0.5);
   --glow-light: 0.44;
   /* 큰 포스터 양옆이 기울고, 겹치고, 작아지고, 어두워지는 정도 */
   --flow-tilt: -44deg;

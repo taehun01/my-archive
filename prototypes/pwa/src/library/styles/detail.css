@@ -51,6 +51,10 @@
   font-weight: 600;
 }
 
+.lib-detail-finish {
+  margin-top: 18px;
+}
+
 .lib-detail-actions {
   display: grid;
   grid-auto-flow: column;
@@ -150,6 +154,20 @@ details > .lib-entries-body {
   font-size: 16px;
   line-height: 1.6;
   white-space: pre-line;
+}
+
+.lib-entry-setlist h3 {
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lib-entry-setlist ol {
+  padding-left: 1.7em;
+  color: var(--ink-2-lit);
+  font-size: 15px;
+  line-height: 1.8;
+  list-style: decimal;
 }
 
 .lib-entry-review {

@@ -27,11 +27,11 @@ export class Sync {
 
   constructor(archive: Archive) {
     this.archive = archive;
-    archive.onEdit = (key) => this.mark(key);
+    archive.onEdit = (keys) => this.mark(keys);
   }
 
   start(): void {
-    const catchUp = (): void => void this.run().then(() => this.archive.refreshBooks());
+    const catchUp = (): void => void this.run().then(() => this.archive.refreshWorks());
     catchUp();
     window.addEventListener('online', catchUp);
     document.addEventListener('visibilitychange', () => {
@@ -64,6 +64,7 @@ export class Sync {
     } catch {
       return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
     }
+    const wasEmpty = this.archive.isEmpty;
     if (!readSyncState()) {
       const keys = this.archive.prepareFirstUpload();
       if (!keys) {
@@ -76,7 +77,10 @@ export class Sync {
       }
     }
     await this.run();
-    void this.archive.refreshBooks();
+    if (wasEmpty) {
+      this.archive.showFilledCategories();
+    }
+    void this.archive.refreshWorks();
     return undefined;
   }
 
@@ -103,13 +107,14 @@ export class Sync {
     this.setStatus(status);
   }
 
-  private mark(key: string): void {
+  private mark(keys: readonly string[]): void {
     const state = readSyncState();
     if (!state) {
       return;
     }
+    const now = Date.now() + state.clockOffset;
     try {
-      writeSyncState({ ...state, pending: { ...state.pending, [key]: Date.now() + state.clockOffset } });
+      writeSyncState({ ...state, pending: { ...state.pending, ...Object.fromEntries(keys.map((key) => [key, now])) } });
     } catch {
       this.setStatus('failed');
       return;

@@ -21,9 +21,29 @@ export function pickWorks(records: readonly ArchiveRecord[]): ArchiveRecord[] {
   return [...works.values()];
 }
 
+/** 별점을 매긴 기록의 평균. 매긴 것이 없으면 null. */
+export function getMeanRating(records: readonly ArchiveRecord[]): number | null {
+  const rated = records.filter(({ rating }) => rating > 0);
+  return rated.length > 0 ? rated.reduce((total, { rating }) => total + rating, 0) / rated.length : null;
+}
+
 /** 별점을 매긴 기록의 평균을 0.5점 단위로 맞춘다. */
 export function getAverageRating(records: readonly ArchiveRecord[]): Rating {
-  const rated = records.filter(({ rating }) => rating > 0);
-  const sum = rated.reduce((total, { rating }) => total + rating, 0);
-  return (rated.length > 0 ? Math.round((sum / rated.length) * 2) / 2 : 0) as Rating;
+  return Math.round((getMeanRating(records) ?? 0) * 2) / 2 as Rating;
+}
+
+/** 0점은 매기지 않은 것이다. */
+export function formatRating(rating: Rating): string {
+  return rating === 0 ? '별점 없음' : `${rating}점`;
+}
+
+/** 목록에 적는 만든 사람 한 명. */
+export function getCreator({ movie, movieMetadata }: ArchiveRecord): string | undefined {
+  const { directors, authors, developers, cast } = movieMetadata ?? {};
+  return [directors, authors, developers, movie?.mediaType === 'performance' ? cast : undefined].find((names) => names?.[0])?.[0];
+}
+
+/** 목록에 적는 짧은 글. 직접 적은 감상평이나 명대사, 없으면 줄거리. */
+export function getExcerpt({ notes, movieMetadata }: ArchiveRecord): string | undefined {
+  return [notes?.review, notes?.quote, movieMetadata?.overview].find((text) => text?.trim())?.trim().replace(/\s+/g, ' ');
 }

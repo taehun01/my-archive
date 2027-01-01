@@ -1,17 +1,21 @@
-/** '더 적기'를 눌러 펼치는 칸: 시즌, 장소, 금액, 감상평처럼 카테고리마다 다른 항목. */
+/** '더 적기'를 눌러 펼치는 칸: 시즌, 본 곳, 장소, 금액, 셋리스트, 감상평처럼 카테고리마다 다른 항목. */
 import { h } from '../../shared/dom';
 import type { RecordDraft } from '../../shared/recordDraft';
-import { getNoteFields, getNoteLabel, type NoteField } from '../../services/recordFields';
+import { getNoteFields, getNoteLabel, getWatchedOnChoices, type NoteField } from '../../services/recordFields';
 
-const placeholders: Partial<Record<NoteField, string>> = { season: '예: 시즌 4 파트 1' };
+const placeholders: Partial<Record<NoteField, string>> = { season: '예: 시즌 4 파트 1', setlist: '한 줄에 한 곡씩' };
+/** 길게 적는 칸과 처음 보여 줄 줄 수. */
+const longRows: Partial<Record<NoteField, number>> = { quote: 2, setlist: 4, review: 4 };
 
 export class NoteFields {
   readonly element = h('details', { class: 'work-fields' });
   private readonly draft: RecordDraft;
   private readonly inputs = new Map<NoteField, HTMLInputElement | HTMLTextAreaElement>();
   private readonly seasons = h('div', { class: 'lib-tabs', role: 'group', 'aria-label': '시즌 고르기' });
+  private readonly watchedOn = h('div', { class: 'lib-tabs', role: 'group', 'aria-label': '본 곳 고르기' });
   private shown = '';
   private shownSeasons = '';
+  private shownWatchedOn: string | undefined;
 
   constructor(draft: RecordDraft) {
     this.draft = draft;
@@ -41,15 +45,29 @@ export class NoteFields {
       }, season.name)));
       this.seasons.scrollLeft = scrollLeft;
     }
+    if (notes.watchedOn !== this.shownWatchedOn) {
+      this.shownWatchedOn = notes.watchedOn;
+      this.pressWatchedOn();
+    }
+  }
+
+  private pressWatchedOn(): void {
+    for (const button of this.watchedOn.children) {
+      button.setAttribute('aria-pressed', String(button.textContent === this.draft.notes.watchedOn));
+    }
   }
 
   private build(): void {
     const { categoryId } = this.draft;
     this.inputs.clear();
+    this.watchedOn.replaceChildren(...getWatchedOnChoices(categoryId).map((name) => h('button', {
+      class: 'lib-tab', onclick: () => this.draft.setNote('watchedOn', this.draft.notes.watchedOn === name ? undefined : name),
+    }, name)));
+    this.pressWatchedOn();
     const rows = getNoteFields(categoryId).map((field) => {
       const label = getNoteLabel(field, categoryId);
-      const input = field === 'quote' || field === 'review'
-        ? h('textarea', { class: 'field-input', rows: field === 'review' ? 4 : 2, maxLength: 5000 })
+      const input = longRows[field]
+        ? h('textarea', { class: 'field-input', rows: longRows[field], maxLength: 5000, placeholder: placeholders[field] ?? '' })
         : h('input', {
           class: 'field-input', type: 'text', autocomplete: 'off', maxLength: field === 'price' ? 9 : 200,
           inputmode: field === 'price' ? 'numeric' : 'text', placeholder: placeholders[field] ?? '',
@@ -65,7 +83,7 @@ export class NoteFields {
       });
       this.inputs.set(field, input);
       return h('div', { class: 'field' }, h('span', { class: 'field-label' }, field === 'price' ? `${label}(원)` : label),
-        field === 'season' && this.seasons, input);
+        field === 'season' && this.seasons, field === 'watchedOn' && this.watchedOn, input);
     });
     this.element.replaceChildren(h('summary', {}, '더 적기'), ...rows);
   }

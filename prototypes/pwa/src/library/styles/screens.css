@@ -7,6 +7,7 @@ html {
 
 .lib-home,
 .lib-wall,
+.lib-recap,
 .lib-detail {
   max-width: 1360px;
   min-height: 100dvh;
@@ -16,7 +17,7 @@ html {
 
 /* 아이폰 상태 표시줄 아래로 지나가는 내용을 흐려 시계가 읽히게 한다.
    맨 위에 고정된 요소가 있으면 iOS가 상태 표시줄 자리를 단색으로 칠할 수 있어, 스크롤했을 때만 만든다. */
-.is-scrolled :is(.lib-home, .lib-wall, .lib-detail)::before {
+.is-scrolled :is(.lib-home, .lib-wall, .lib-recap, .lib-detail)::before {
   content: '';
   position: fixed;
   inset: 0 0 auto;

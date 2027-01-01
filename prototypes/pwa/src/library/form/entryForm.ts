@@ -7,7 +7,21 @@ import { confirmDiscard } from '../../shared/ui/confirm';
 import { Sheet } from '../../shared/ui/sheet';
 import type { ArchiveRecord } from '../../types/record';
 import { CoverSearch } from './coverSearch';
+import { savePrefs } from '../prefs';
 import { EntryDetails } from './entryDetails';
+
+/** 보고 싶은 작품을 찾아 담는 시트. 닫을 때까지 여러 작품을 이어서 담는다. */
+export function openWishSearch(archive: Archive, draft: RecordDraft): void {
+  const sheet = new Sheet({ class: 'lib-form' });
+  const search = new CoverSearch(archive, draft, { isWishing: true, onInput: () => {}, onPick: () => {} });
+  sheet.dialog.dataset.stage = 'search';
+  sheet.heading.textContent = '보고 싶은 작품 담기';
+  sheet.body.replaceChildren(search.element);
+  sheet.foot.replaceChildren(h('button', { class: 'btn btn-primary', onclick: () => void sheet.close() }, '완료'));
+  search.start();
+  sheet.open();
+  search.focus();
+}
 
 export function openEntryForm(archive: Archive, draft: RecordDraft, onSaved: (record: ArchiveRecord) => void): void {
   let hasTyped = false;
@@ -29,10 +43,13 @@ export function openEntryForm(archive: Archive, draft: RecordDraft, onSaved: (re
       showError(built.error);
       return;
     }
-    const saved = archive.save(built.payload, draft.editing);
+    const saved = archive.save(built.payload, draft.editing, draft.wish);
     if (!saved.ok) {
       showError(saved.error);
       return;
+    }
+    if (!draft.editing) {
+      savePrefs({ lastCategory: draft.categoryId });
     }
     void sheet.close();
     onSaved(saved.record);

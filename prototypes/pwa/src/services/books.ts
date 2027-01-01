@@ -121,7 +121,7 @@ function toIsbn13(text: string): string | null {
 }
 
 /** 상품번호를 모르는 책의 ISBN. 다른 곳에서 찾아 저장한 예전 책이다. */
-function getUnlinkedIsbn({ movie }: ArchiveRecord): string | null {
+export function getUnlinkedIsbn({ movie }: ArchiveRecord): string | null {
   return movie?.mediaType === 'book' && movie.yes24Id === undefined && movie.externalId ? toIsbn13(movie.externalId) : null;
 }
 

@@ -3,8 +3,11 @@
 @import './screens.css';
 @import './glow.css';
 @import './home.css';
+@import './homeRows.css';
 @import './coverflow.css';
 @import './wall.css';
+@import './recap.css';
+@import './first.css';
 @import './detail.css';
 @import './form.css';
 @import './heroView.css';

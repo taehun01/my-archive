@@ -1,7 +1,7 @@
 /** 앱의 시작점: 모은 작품을 선반에 꽂아 두고 구경하는 서재. */
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import { LibraryApp } from './library/app';
-import { applyHeroView } from './library/heroView';
+import { applyHeroView } from './library/settings/heroView';
 import { Archive } from './shared/archive';
 import { trackKeyboard } from './shared/keyboard';
 import { Sync } from './shared/sync';

@@ -61,10 +61,21 @@ export class CategoryStore {
     return this.persist(this.items.filter((item) => item.id !== id));
   }
 
-  move(from: number, to: number): SaveError {
-    const next = [...this.items];
-    next.splice(to, 0, ...next.splice(from, 1));
-    return this.persist(next);
+  /** 같은 카테고리들의 새 순서로 저장한다. */
+  reorder(next: readonly Category[]): SaveError {
+    return next.every((item, index) => item === this.items[index]) ? undefined : this.persist(next);
+  }
+
+  /** 이 기기의 목록에 없는 카테고리만 뒤에 붙인다. 목록을 고친 적이 없으면 순서까지 그대로 따른다. */
+  merge(raw: string): SaveError {
+    let others: readonly Category[];
+    try {
+      others = readCategories(raw);
+    } catch {
+      return undefined;
+    }
+    const added = others.filter(({ id }) => !this.items.some((item) => item.id === id));
+    return this.snapshot === null ? this.persist(others) : added.length > 0 ? this.persist([...this.items, ...added]) : undefined;
   }
 
   /** 저장된 목록 그대로. 기본 목록을 고친 적이 없으면 null. */

@@ -3,7 +3,8 @@ import { createUniqueRecordId } from './id';
 import { parseStoredRecord } from './recordParser';
 import { SAMPLE_MOVIE_RECORDS } from './sampleRecords';
 
-const STORAGE_KEY = 'my-archive:records:v1';
+const RECORDS_KEY = 'my-archive:records:v1';
+export const WISHES_KEY = 'my-archive:wishes:v1';
 
 export type StorageErrorKind = 'corrupted' | 'security' | 'unknown';
 
@@ -18,13 +19,6 @@ export type StorageSaveResult =
 export type StorageDeleteResult =
   | { ok: true; records: ArchiveRecord[] }
   | { ok: false; error: string };
-
-export interface RecordStore {
-  loadAll(): StorageLoadResult;
-  add(payload: NewRecordPayload): StorageSaveResult;
-  update(id: string, payload: NewRecordPayload): StorageSaveResult;
-  remove(id: string): StorageDeleteResult;
-}
 
 const SAMPLE_MOVIE_MAP = new Map(
   SAMPLE_MOVIE_RECORDS.map((sample) => [sample.id, sample]),
@@ -67,11 +61,21 @@ function formatStorageError(error: unknown, action: 'read' | 'write'): string {
     : '기록을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';
 }
 
-export class LocalStorageRecordStore implements RecordStore {
+/** 기록이나 보고 싶은 작품의 목록 하나를 localStorage에 저장한다. */
+export class RecordStore {
   private readonly storageKey: string;
 
-  constructor(storageKey: string = STORAGE_KEY) {
+  constructor(storageKey: string = RECORDS_KEY) {
     this.storageKey = storageKey;
+  }
+
+  /** 한 번도 저장한 적이 없는지. */
+  get isNew(): boolean {
+    try {
+      return window.localStorage.getItem(this.storageKey) === null;
+    } catch {
+      return false;
+    }
   }
 
   loadAll(): StorageLoadResult {
@@ -90,13 +94,7 @@ export class LocalStorageRecordStore implements RecordStore {
     }
 
     if (raw === null) {
-      const seeded = [...SAMPLE_MOVIE_RECORDS];
-      try {
-        window.localStorage.setItem(this.storageKey, JSON.stringify(seeded));
-      } catch {
-        // Return sample records in memory even if initial seeding cannot be persisted.
-      }
-      return { ok: true, records: seeded };
+      return { ok: true, records: [] };
     }
 
     if (raw.trim().length === 0) {
@@ -175,10 +173,17 @@ export class LocalStorageRecordStore implements RecordStore {
     }
 
     const existingIds = new Set(existing.records.map((item) => item.id));
-    const record: ArchiveRecord = { ...payload, id: createUniqueRecordId(existingIds), createdAt: new Date().toISOString() };
+    return this.insert({ ...payload, id: createUniqueRecordId(existingIds), createdAt: new Date().toISOString() });
+  }
 
-    const nextRecords = [...existing.records, record];
-
+  /** id까지 정해진 기록을 넣는다. 지운 기록을 되돌릴 때는 있던 자리에 넣는다. */
+  insert(record: ArchiveRecord, index = Infinity): StorageSaveResult {
+    const existing = this.loadAll();
+    if (!existing.ok) {
+      return { ok: false, error: existing.error };
+    }
+    const nextRecords = existing.records.filter((item) => item.id !== record.id);
+    nextRecords.splice(index, 0, record);
     const error = this.write(nextRecords);
     return error ?? { ok: true, record, records: nextRecords };
   }

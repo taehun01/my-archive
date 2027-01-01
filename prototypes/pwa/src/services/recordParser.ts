@@ -121,7 +121,7 @@ function parseNotes(value: unknown): Pick<ArchiveRecord, 'notes'> {
   if (!isRecordObject(value)) {
     return {};
   }
-  const texts = (['season', 'place', 'seat', 'quote', 'review'] as const)
+  const texts = (['season', 'watchedOn', 'place', 'seat', 'quote', 'setlist', 'review'] as const)
     .map((field) => [field, value[field]] as const)
     .filter(([, text]) => typeof text === 'string' && text.length > 0);
   const { price } = value;

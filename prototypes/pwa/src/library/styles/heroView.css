@@ -11,6 +11,23 @@
   gap: 10px;
 }
 
+.lib-hero-select {
+  position: relative;
+}
+
+.lib-hero-select .icon {
+  position: absolute;
+  top: calc(50% - 9px);
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.lib-hero-select option {
+  background: var(--surface);
+}
+
 .lib-hero-choice {
   display: grid;
   justify-items: center;

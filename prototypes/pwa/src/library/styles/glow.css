@@ -18,6 +18,6 @@
 }
 
 /* 빛 위에 놓이는 흐린 글자는 조금 더 밝게 한다. */
-:is(.lib-home-intro, .lib-hero, .lib-detail-info, .lib-detail-position) {
+:is(.lib-home-intro, .lib-hero, .lib-detail-info, .lib-detail-position, .lib-wall, .lib-recap) {
   --ink-2: var(--ink-2-lit);
 }

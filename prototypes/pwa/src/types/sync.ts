@@ -1,6 +1,6 @@
 /** 기기와 서버가 주고받는 동기화 형식. */
 export interface SyncItem {
-  /** 'record:<기록 id>' 또는 'categories'. */
+  /** 'record:<기록 id>', 'wish:<보고 싶은 작품 id>' 또는 'categories'. */
   readonly key: string;
   /** 저장하는 JSON. 지운 기록은 null. */
   readonly data: string | null;

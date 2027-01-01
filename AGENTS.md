@@ -7,7 +7,7 @@
 | 아이폰 앱 | `ios/` | SwiftUI, iOS 26 이상 |
 | PC에서 쓰는 웹 앱과 서버 | `prototypes/pwa/` | Vite + TypeScript, UI 프레임워크 없음, Cloudflare Workers |
 
-웹 앱의 기록은 서버에, 아이폰 앱의 기록은 아이폰에만 저장한다. 아이폰 앱은 서버의 기록을 한 번 받아 가고 작품 검색에만 서버를 쓴다. 아이폰 앱은 웹의 기록을 받아 가므로 웹의 형식을 바꾸면 아이폰 앱도 함께 고친다. 아이폰 앱에만 있는 항목은 웹에 넣지 않아도 된다.
+웹 앱의 기록은 서버에, 아이폰 앱의 기록은 아이폰에만 저장한다. 아이폰 앱은 서버의 기록을 한 번 받아 가고 작품 검색에만 서버를 쓴다. 아이폰 앱은 웹의 기록을 받아 가므로 웹의 형식을 바꾸면 아이폰 앱도 함께 고친다. 두 앱의 기능은 같은 수준이고, 한쪽에만 있는 것은 [docs/development.md](docs/development.md)에 적는다.
 
 예전 화면(현재, 타임라인, 빠른 기록)과 지운 스타일은 `backup/timeline-current` 브랜치에 있다. 이 브랜치는 지우거나 고치지 않는다.
 
@@ -78,13 +78,17 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 앱의 시작점 | `src/main.ts` |
 | 오프라인 실행과 포스터 캐시(서비스 워커) | `public/sw.js` |
 | 화면 연결 | `app.ts` (포스터가 이어지는 움직임 `posterFlight.ts`) |
-| 홈의 큰 포스터와 선반 | `home.ts` (넘기는 포스터 `coverflow.ts`) |
-| 진열장(전체·카테고리, 찾기, 정렬, 크기) | `wall.ts` |
-| 상세, 삭제 | `detail.ts` (시즌·재감상 목록과 적은 내용 `recordEntries.ts`) |
-| 추가·수정 | `form/entryForm.ts` (표지 고르기 `coverSearch.ts`, 별점·카테고리 `entryDetails.ts`, 날짜·상태·엔딩 `dateFields.ts`, 더 적기 `noteFields.ts`) |
+| 앱을 처음 열 때 카테고리 고르기 | `firstCategories.ts` |
+| 홈의 칸 순서와 선반 | `home.ts` (큰 포스터 `hero.ts`, 넘기는 포스터 `coverflow.ts`, 보는 중 `watching.ts`, 보고 싶은 작품 `wishShelf.ts`, 리캡 카드 `recapCards.ts`) |
+| 보고 싶은 작품 모두 보기, 하나 보기 | `wishes.ts` |
+| 진열장 | `wall/` (찾기·정렬·요약 `wall.ts`, 기록 하나 `wallItem.ts`, 골라 보기 `filterBar.ts`). 보는 중은 홈의 `watching.ts`를 함께 쓴다 |
+| 월간·연간 리캡 | `recap/` (기간 옮기기 `recapView.ts`, 표지·달력·열두 달 같은 포스터 `recapPosters.ts`, 숫자·막대 `recapNumbers.ts`) |
+| 상세 | `detail.ts` (시즌·재감상 목록과 적은 내용 `recordEntries.ts`) |
+| 길게 누르기 메뉴, 삭제와 되돌리기 | `posterMenu.ts`, `removeRecord.ts` |
+| 추가·수정 | `form/entryForm.ts` (표지 고르기와 보고 싶은 작품에 담기 `coverSearch.ts`, 별점·카테고리 `entryDetails.ts`, 날짜·상태·엔딩 `dateFields.ts`, 더 적기 `noteFields.ts`) |
 | 포스터 없는 작품의 표지 | `cover.ts` |
 | 포스터에서 번지는 빛 | `posterGlow.ts` (자리 `styles/glow.css`) |
-| 큰 포스터를 사선·반듯이로 보는 설정 | `heroView.ts` |
+| 큰 포스터의 모양과 주제 설정 | `settings/` (`heroView.ts`, `heroTheme.ts`) |
 | 보기 설정 저장 | `prefs.ts` |
 | 화면별 모습 | `styles/` (변수 `tokens.css`) |
 
@@ -100,9 +104,9 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 작성 중인 기록의 값·검증·작품 연결 | `recordDraft.ts` (날짜와 상태 `draftDates.ts`) |
 | 입력하는 동안 검색 | `liveSearch.ts` |
 | 화면 이동과 뒤로 가기, 키보드 높이 | `router.ts`, `keyboard.ts` |
-| 시트, 확인 창, 알림 | `ui/sheet.ts`, `ui/confirm.ts`, `ui/toast.ts` |
+| 시트, 확인 창, 알림, 메뉴 | `ui/sheet.ts`, `ui/confirm.ts`, `ui/toast.ts`, `ui/menu.ts` |
 | 별점, 날짜 버튼, 포스터, 사진 선택, 작품 정보 | `ui/`의 `stars`, `dateChips`, `poster`, `photo`, `workInfo`(책 정보의 출처 `bookCredit`) |
-| 설정 시트(카테고리 관리, 기기 연결, 앱 정보) | `ui/settingsSheet.ts`, `ui/categoryEditor.ts`, `ui/connection.ts` |
+| 설정 시트(앱 정보 포함) | `ui/settingsSheet.ts` (카테고리와 순서·숨기기 `ui/categoryList.ts`, 카테고리 편집 `ui/categoryEditor.ts`, 기록 파일 `ui/backupSection.ts`, 기기 연결 `ui/connection.ts`) |
 | 부품의 모습 | `styles/` (초기화·버튼·입력란 `base.css`, 나머지는 부품 이름과 같다) |
 
 ### 저장·검색·서버
@@ -112,6 +116,12 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | localStorage 읽기·쓰기 | `src/services/recordStorage.ts` (저장값 검사 `recordParser.ts`, 예시 기록 `sampleRecords.ts`) |
 | 카테고리마다 적는 날짜와 항목 | `src/services/recordFields.ts` |
 | 카테고리 저장·삭제·순서 규칙 | `src/services/categoryStore.ts` (기본값과 검색 API 연결 `categoryData.ts`, 아이콘 색 `iconColors.ts`) |
+| 숨긴 카테고리, 홈에 놓는 순서 | `src/services/`의 `hiddenCategories`, `homeOrder` |
+| 큰 포스터의 주제, 보는 중, 리캡의 기간과 집계 | `src/services/`의 `heroTheme`, `inProgress`, `recap` |
+| 찾기, 진열장의 조건과 단·요약 | `src/services/`의 `recordFinder`, `recordFilter`, `wallView` |
+| 보고 싶은 작품을 만드는 형식 | `src/services/wish.ts` |
+| 기록 파일의 형식, 내보내기와 불러오기, 알릴 때 | `src/services/backup.ts` |
+| 빠진 작품 정보를 미리 받아 기록에 저장 | `src/services/missingDetails.ts` |
 | 이 기기의 동기화 상태 저장 | `src/services/syncState.ts` |
 | 작품 검색 요청 | `src/services/workSearch.ts` |
 | 예스24 책 정보를 저장하지 않고 잠시 두기, 예전 책 바꾸기 | `src/services/books.ts` |

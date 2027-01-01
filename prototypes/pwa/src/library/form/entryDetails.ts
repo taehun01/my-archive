@@ -7,6 +7,7 @@ import { enablePhotoDrop, pickPhoto } from '../../shared/ui/photo';
 import { createPoster, type PosterOptions, setPoster } from '../../shared/ui/poster';
 import { StarInput } from '../../shared/ui/stars';
 import { WorkInfoFields } from '../../shared/ui/workInfo';
+import { formatRating } from '../../shared/works';
 import { createCover } from '../cover';
 import { DateFields } from './dateFields';
 import { NoteFields } from './noteFields';
@@ -65,7 +66,7 @@ export class EntryDetails {
     const { title, posterUrl, reference, rating, categoryId } = this.draft;
     this.title.textContent = title;
     this.year.textContent = reference?.releaseYear ?? '';
-    this.score.textContent = `${rating}점`;
+    this.score.textContent = formatRating(rating);
     this.removePhotoBtn.hidden = !posterUrl;
     const key = posterUrl ?? `${title}:${categoryId}`;
     if (key !== this.shownPoster) {
@@ -73,7 +74,7 @@ export class EntryDetails {
       setPoster(this.poster, posterUrl, this.posterOptions);
     }
     // 별을 미는 동안에도 불리므로 바뀌었을 때만 만든다.
-    const { items } = this.archive.categories;
+    const items = this.archive.shownCategories;
     const tabs = JSON.stringify([categoryId, items]);
     if (tabs !== this.shownTabs) {
       this.shownTabs = tabs;

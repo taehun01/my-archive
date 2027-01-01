@@ -3,21 +3,22 @@ import type { Archive } from '../shared/archive';
 import { formatAgo } from '../shared/dates';
 import { h } from '../shared/dom';
 import { icon, type IconName } from '../shared/icons';
-import { confirmAction } from '../shared/ui/confirm';
 import { createStars, setStars } from '../shared/ui/stars';
-import { showToast } from '../shared/ui/toast';
 import { createWorkInfo } from '../shared/ui/workInfo';
-import { getAverageRating } from '../shared/works';
+import { formatRating, getAverageRating } from '../shared/works';
+import { formatPeriod, getFinishLabel, getStatusNote, isInProgress } from '../services/recordFields';
 import type { ArchiveRecord } from '../types/record';
 import { createLibraryPoster } from './cover';
 import { Coverflow } from './coverflow';
 import { PosterGlow, preloadGlow } from './posterGlow';
-import { createRecordEntries, formatPeriod, getStatusNote } from './recordEntries';
+import { createRecordEntries } from './recordEntries';
+import { removeRecord } from './removeRecord';
 
 interface DetailHandlers {
   onBack(): void;
   onEdit(record: ArchiveRecord): void;
   onAgain(record: ArchiveRecord): void;
+  onFinish(record: ArchiveRecord): void;
   /** 옆으로 넘겨 다른 작품이 가운데 왔을 때 부른다. */
   onMove(record: ArchiveRecord): void;
 }
@@ -34,6 +35,8 @@ export class Detail {
   private readonly date = h('p', { class: 'lib-detail-date' });
   /** 기록이 여러 개면 고치고 지우는 버튼은 기록마다 둔다. */
   private readonly singleActions: readonly HTMLElement[];
+  /** 보는 중인 작품을 끝내는 버튼. */
+  private readonly finishBtn = h('button', { class: 'btn btn-primary lib-detail-finish', onclick: () => this.record && this.handlers.onFinish(this.record) });
   /** 내 기록과 작품 정보. */
   private readonly more = h('div', {});
   private readonly glow: PosterGlow;
@@ -66,7 +69,7 @@ export class Detail {
     this.glow = new PosterGlow(archive);
     this.singleActions = [
       this.createAction('edit', '수정', (record) => handlers.onEdit(record)),
-      this.createAction('trash', '삭제', (record) => void this.remove(record)),
+      this.createAction('trash', '삭제', (record) => void removeRecord(archive, record)),
     ];
     this.element.append(this.glow.element,
       h('header', { class: 'lib-bar' },
@@ -75,6 +78,7 @@ export class Detail {
       this.flow.element,
       h('div', { class: 'lib-detail-info' }, this.kind, this.title,
         h('div', { class: 'lib-detail-rating' }, this.stars, this.score), this.date,
+        this.finishBtn,
         h('div', { class: 'lib-detail-actions' },
           this.createAction('again', '다시 기록', (record) => handlers.onAgain(record)), ...this.singleActions),
         this.more));
@@ -140,7 +144,9 @@ export class Detail {
     this.kind.textContent = [this.archive.getCategory(record.categoryId).label, movie?.releaseYear].filter(Boolean).join(' · ');
     this.title.textContent = record.title;
     setStars(this.stars, rating);
-    this.score.textContent = isMany ? `평균 ${rating}점` : `${rating}점`;
+    this.score.textContent = isMany && rating > 0 ? `평균 ${formatRating(rating)}` : formatRating(rating);
+    this.finishBtn.hidden = isMany || !isInProgress(record);
+    this.finishBtn.textContent = getFinishLabel(record.categoryId);
     for (const button of this.singleActions) {
       button.hidden = isMany;
     }
@@ -161,27 +167,7 @@ export class Detail {
   private showMore(record: ArchiveRecord): void {
     this.more.replaceChildren(createRecordEntries(this.archive.getSameWork(record), this.openIds, {
       onEdit: (item) => this.handlers.onEdit(item),
-      onRemove: (item) => void this.remove(item),
+      onRemove: (item) => void removeRecord(this.archive, item),
     }), createWorkInfo(record));
-  }
-
-  private async remove(record: ArchiveRecord): Promise<void> {
-    const isMany = this.archive.getSameWork(record).length > 1;
-    const confirmed = await confirmAction({
-      title: isMany ? `${record.notes?.season ?? '이'} 기록을 지울까요?` : '이 작품을 서재에서 뺄까요?',
-      message: '삭제한 기록은 되돌릴 수 없어요.',
-      action: '삭제',
-      visual: createLibraryPoster(this.archive, record, 96, true),
-    });
-    if (!confirmed) {
-      return;
-    }
-    const result = this.archive.remove(record.id);
-    if (!result.ok) {
-      showToast(result.error, { isError: true });
-      return;
-    }
-    // 지운 뒤 앞 화면으로 돌아가는 일은 app.ts가 맡는다.
-    showToast(isMany ? '기록을 지웠어요' : '서재에서 뺐어요');
   }
 }

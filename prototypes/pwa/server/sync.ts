@@ -17,7 +17,7 @@ function isJson(text: string): boolean {
 
 function isSyncItem(value: unknown): value is SyncItem {
   return isObject(value)
-    && typeof value.key === 'string' && /^(?:categories|record:.{1,100})$/.test(value.key)
+    && typeof value.key === 'string' && /^(?:categories|(?:record|wish):.{1,100})$/.test(value.key)
     && (value.data === null
       || (typeof value.data === 'string' && value.data.length <= MAX_ITEM_LENGTH && isJson(value.data)))
     && Number.isSafeInteger(value.updatedAt) && (value.updatedAt as number) > 0;

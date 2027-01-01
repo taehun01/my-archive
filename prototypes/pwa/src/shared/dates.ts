@@ -24,15 +24,43 @@ export function addDays(iso: string, days: number): string {
 }
 
 /** a가 b보다 며칠 뒤인지. */
-function daysBetween(a: string, b: string): number {
+export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 }
 
-/** 올해면 '12월 24일', 다른 해면 '2025년 12월 24일'. */
-export function formatDate(iso: string): string {
+/** 그 달의 날수. */
+export function getDayCount(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/** 일요일부터 적는 달력에서 그 달의 1일 앞에 비는 칸의 수. */
+export function getLeadingBlanks(year: number, month: number): number {
+  return new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+}
+
+/** 지난 해들의 이맘때(앞뒤 7일)인지. */
+export function isThisTime(iso: string, now: string): boolean {
+  if (daysBetween(now, iso) <= 300) {
+    return false;
+  }
+  const { month, day } = parseIso(iso);
+  const { year } = parseIso(now);
+  // 해가 바뀌는 때에는 지난해나 다음 해의 같은 날이 더 가깝다.
+  return [year - 1, year, year + 1].some((near) => (
+    Math.abs(daysBetween(now, toIso(near, month, Math.min(day, getDayCount(near, month))))) <= 7));
+}
+
+/** createdAt처럼 시각까지 적힌 값의 기기 시간대 날짜. */
+export function toLocalDate(timestamp: string): string {
+  const date = new Date(timestamp);
+  return toIso(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
+/** 올해면 '12월 24일', 다른 해면 '2025년 12월 24일'. omitsYear면 해를 적지 않는다. */
+export function formatDate(iso: string, omitsYear = false): string {
   const { year, month, day } = parseIso(iso);
   const text = `${month}월 ${day}일`;
-  return year === new Date().getFullYear() ? text : `${year}년 ${text}`;
+  return omitsYear || year === new Date().getFullYear() ? text : `${year}년 ${text}`;
 }
 
 export function formatFullDate(iso: string): string {

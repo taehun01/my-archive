@@ -8,6 +8,40 @@
   gap: 14px;
 }
 
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+.settings-reminder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-s);
+  background: var(--fill);
+  font-size: 14px;
+}
+
+.settings-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.settings-buttons .btn {
+  padding: 0 8px;
+  font-size: 15px;
+}
+
+.settings-choices {
+  display: grid;
+  gap: 8px;
+}
+
+.settings-backup,
 .settings-connection {
   display: grid;
   gap: 12px;
@@ -70,12 +104,65 @@
   width: 38px;
   height: 38px;
   border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--cat) 30%, var(--surface));
+  background: color-mix(in srgb, var(--cat, var(--ink-2)) 30%, var(--surface));
 }
 
 .category-badge .icon {
   width: 20px;
   height: 20px;
+}
+
+/* 숨긴 카테고리 */
+.category-rows .is-hidden .category-edit {
+  opacity: 0.55;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 30px;
+  margin: 0 0 0 12px;
+  border-radius: 15px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 0.2s ease;
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+/* 손가락으로 누를 자리를 줄 높이만큼 넓힌다. */
+.switch::after {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::before {
+  background: var(--on-accent);
+  transform: translateX(20px);
+}
+
+.switch:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .category-label {

@@ -102,6 +102,13 @@
   font-size: 14px;
 }
 
+.lib-hero-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
 .lib-hero-empty {
   display: grid;
   justify-items: center;

@@ -1,4 +1,4 @@
-/** 별점 아래의 날짜 칸. 카테고리에 따라 날짜 하나, 상태와 기간, 엔딩을 적는다. */
+/** 별점 아래의 날짜 칸. 카테고리에 따라 날짜 하나와 중단했는지, 또는 상태와 기간을 적는다. */
 import { h } from '../../shared/dom';
 import type { RecordDraft } from '../../shared/recordDraft';
 import { DateChips } from '../../shared/ui/dateChips';
@@ -26,26 +26,22 @@ export class DateFields {
   private build(): HTMLElement[] {
     const { mode, status } = this.draft.dates;
     if (mode === 'single') {
-      return [this.createDate('언제 만났나요?', 'endDate')];
-    }
-    if (mode === 'ending') {
-      const hasEnding = status === 'done';
       return [
-        this.createDate('시작한 날', 'startDate'),
+        this.createDate('언제 만났나요?', 'endDate'),
         h('label', { class: 'lib-check' }, h('input', {
-          type: 'checkbox', checked: hasEnding,
+          type: 'checkbox', checked: status === 'dropped',
           onchange: (event: Event) => {
-            this.draft.setStatus((event.target as HTMLInputElement).checked ? 'done' : 'watching');
+            this.draft.setStatus((event.target as HTMLInputElement).checked ? 'dropped' : 'done');
             this.element.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus();
           },
-        }), '엔딩 봤어요'),
-        ...(hasEnding ? [this.createDate('엔딩 본 날', 'endDate')] : []),
+        }), '중간에 그만 봤어요'),
       ];
     }
+    const endLabel = status === 'dropped' ? '그만둔 날' : mode === 'ending' ? '엔딩 본 날' : '끝낸 날';
     return [
       h('div', { class: 'field' }, h('span', { class: 'field-label' }, '어디까지 왔나요?'), this.createStatus()),
       this.createDate('시작한 날', 'startDate'),
-      ...(status === 'watching' ? [] : [this.createDate(status === 'done' ? '끝낸 날' : '그만둔 날', 'endDate')]),
+      ...(status === 'watching' ? [] : [this.createDate(endLabel, 'endDate')]),
     ];
   }
 

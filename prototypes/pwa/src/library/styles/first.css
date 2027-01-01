@@ -1,0 +1,62 @@
+/* 처음 열었을 때 카테고리를 고르는 화면 */
+.lib-first {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--safe-t) + 32px) var(--gutter) calc(var(--safe-b) + 24px);
+}
+
+.lib-first h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.lib-first > p {
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+.lib-first-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  padding: 14px 0;
+}
+
+.lib-first-tile {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.lib-first-tile[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--cat) 30%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.lib-first-check {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+[aria-pressed='false'] > .lib-first-check {
+  visibility: hidden;
+}
+
+.lib-first-foot {
+  position: sticky;
+  bottom: calc(var(--safe-b) + 16px);
+  display: grid;
+  gap: 10px;
+}

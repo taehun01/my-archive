@@ -12,6 +12,8 @@ type FieldValue = MovieMetadata[MetadataFieldName];
 
 export class RecordDraft {
   readonly editing: ArchiveRecord | null;
+  /** 이 기록을 시작한 보고 싶은 작품. 저장하면 담아 둔 목록에서 뺀다. */
+  wish: ArchiveRecord | undefined;
   categoryId: CategoryId;
   title = '';
   rating: Rating = 0;
@@ -56,6 +58,42 @@ export class RecordDraft {
     return draft;
   }
 
+  /** 보던 작품을 오늘 다 본 것으로 고친다. */
+  static finish(record: ArchiveRecord): RecordDraft {
+    const draft = RecordDraft.edit(record);
+    draft.dates.setStatus('done');
+    return draft;
+  }
+
+  /** 담아 둔 작품을 새 기록으로 시작한다. */
+  static fromWish(wish: ArchiveRecord, date: string): RecordDraft {
+    const draft = RecordDraft.again(wish, date);
+    draft.wish = wish;
+    return draft;
+  }
+
+  /** 작품을 고르는 중에 담아 둔 작품을 골랐다. */
+  takeWish(wish: ArchiveRecord): void {
+    this.clearWork();
+    if (!this.editing) {
+      this.notes = { ...this.notes, season: undefined };
+      this.fillPlace(null);
+    }
+    this.reference = undefined;
+    this.copyWork(wish);
+    this.wish = wish;
+    this.changed();
+  }
+
+  /** 앞서 고른 작품에서 불러온 것을 버린다. */
+  private clearWork(): void {
+    this.wish = undefined;
+    this.ownFields.clear();
+    this.defaults = {};
+    this.seasons = [];
+    this.detailStatus = 'idle';
+  }
+
   private copyWork(record: ArchiveRecord): void {
     this.title = record.title;
     const posterUrl = getRecordPosterUrl(record);
@@ -73,9 +111,8 @@ export class RecordDraft {
     this.title = result.title;
     this.posterUrl = posterUrl;
     this.isPosterChosen = false;
-    this.ownFields.clear();
+    this.clearWork();
     this.defaults = metadata ?? {};
-    this.seasons = [];
     // 고치는 기록에 작품만 다시 연결할 때는 적어 둔 시즌을 지키고, 새 기록은 비운다.
     if (!this.editing) {
       this.notes = { ...this.notes, season: undefined };
@@ -96,15 +133,13 @@ export class RecordDraft {
   /** 제목을 직접 입력한다. 고른 작품이 있었으면 연결을 끊는다. */
   setTitle(title: string): void {
     this.title = title;
+    this.wish = undefined;
     if (this.reference) {
       if (!this.editing) {
         this.fillPlace(null);
       }
       this.reference = undefined;
-      this.ownFields.clear();
-      this.defaults = {};
-      this.seasons = [];
-      this.detailStatus = 'idle';
+      this.clearWork();
       if (!this.isPosterChosen && !this.posterUrl?.startsWith('data:')) {
         this.posterUrl = null;
       }
@@ -186,6 +221,10 @@ export class RecordDraft {
       if (!this.isPosterChosen && !this.posterUrl) {
         this.posterUrl = details.posterUrl;
       }
+      // 담아 둔 공연으로 시작한 기록은 여기서 처음 공연장을 안다.
+      if (!this.editing && details.venue && !this.notes.place) {
+        this.fillPlace(details.venue);
+      }
       this.detailStatus = 'idle';
     } catch {
       if (this.reference !== reference) {
@@ -253,8 +292,9 @@ export class RecordDraft {
         this.ownFields.set(field, saved[field]);
       }
     }
-    // 시즌 목록은 저장하지 않으므로 드라마는 늘 불러온다.
-    if (reference.mediaType === 'tv' || getMetadataFieldsFor(reference.mediaType).some((field) => !this.ownFields.has(field))) {
+    // 시즌 목록과 공연장은 작품 정보로 저장하지 않으므로, 드라마와 장소가 빈 새 공연 기록은 늘 불러온다.
+    const needsVenue = reference.mediaType === 'performance' && !this.editing && !this.notes.place;
+    if (reference.mediaType === 'tv' || needsVenue || getMetadataFieldsFor(reference.mediaType).some((field) => !this.ownFields.has(field))) {
       void this.loadDetails();
     }
   }

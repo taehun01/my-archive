@@ -39,7 +39,7 @@ export function createConnection(sync: Sync): HTMLElement {
     retryBtn.hidden = !form.hidden;
     retryBtn.disabled = status === 'syncing';
     message.textContent = {
-      off: '개인 열쇠를 넣으면 다른 기기와 같은 기록을 봐요. 예시 영화는 목록에서 빠져요.',
+      off: '개인 열쇠를 넣으면 작품을 찾을 수 있고, 연결한 웹 앱끼리 같은 기록을 봐요.',
       locked: '연결이 끊겼어요. 열쇠를 다시 넣어 주세요. 기록은 이 기기에 남아 있어요.',
       syncing: '기록을 맞추고 있어요.',
       done: '연결돼 있어요. 다른 기기에서 남긴 기록도 여기서 보여요.',

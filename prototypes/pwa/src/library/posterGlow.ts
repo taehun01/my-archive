@@ -209,3 +209,20 @@ export class PosterGlow {
     });
   }
 }
+
+/** 카드 하나의 바탕에 까는 작은 빛. 화면에 보일 때 한 번만 그린다. */
+export function createSmallGlow(archive: Archive, record: ArchiveRecord): HTMLElement {
+  const glow = h('span', { class: 'lib-small-glow', 'aria-hidden': 'true' });
+  const { icon, color } = archive.getCategory(record.categoryId);
+  const draw = (source: HTMLImageElement | string): void => glow.replaceChildren(drawLight(source));
+  const url = getRecordPosterUrl(record);
+  const fallback = getIconColor(icon, color).color;
+  if (!url) {
+    draw(fallback);
+    return glow;
+  }
+  const image = new Image();
+  image.src = url;
+  void image.decode().then(() => whenLanded()).then(() => draw(image), () => draw(fallback));
+  return glow;
+}

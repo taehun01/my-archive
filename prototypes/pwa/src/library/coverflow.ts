@@ -13,6 +13,8 @@ const IS_NATIVE = CSS.supports('animation-timeline', '--x') && CSS.supports('ani
 interface CoverflowOptions {
   label: string;
   createPoster(record: ArchiveRecord): HTMLElement;
+  /** 포스터를 담은 버튼을 만든 뒤에 부른다. */
+  onCreate?(button: HTMLElement, record: ArchiveRecord): void;
   /** 가운데 작품이 바뀔 때마다 부른다. 넘기는 중에도 부르므로 가벼운 일만 한다. */
   onChange(record: ArchiveRecord, index: number): void;
   /** 넘기기가 끝났을 때 가운데 작품으로 부른다. 넘기는 중에 무거운 일을 하면 끊기므로 여기서 한다. neighbors는 바로 옆 작품이다. */
@@ -152,7 +154,7 @@ export class Coverflow {
       const item = this.items[index];
       if (item.childElementCount === 0) {
         const record = this.records[index];
-        item.append(h('button', {
+        const button = h('button', {
           class: 'lib-flow-item', 'aria-label': record.title, tabindex: -1,
           onclick: () => {
             const at = this.items.indexOf(item);
@@ -162,7 +164,9 @@ export class Coverflow {
               this.scrollTo(at);
             }
           },
-        }, this.options.createPoster(record), h('span', { class: 'lib-flow-dim' })));
+        }, this.options.createPoster(record), h('span', { class: 'lib-flow-dim' }));
+        item.append(button);
+        this.options.onCreate?.(button, record);
       }
     }
   }

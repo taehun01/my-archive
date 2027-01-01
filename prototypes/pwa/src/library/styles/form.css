@@ -63,6 +63,43 @@
   scale: 0.95;
 }
 
+/* 표지 오른쪽 위에서 보고 싶은 작품에 담는 버튼 */
+.lib-pick-grid li {
+  position: relative;
+}
+
+.lib-pick-wish {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.lib-pick-wish .icon {
+  box-sizing: content-box;
+  width: 17px;
+  height: 17px;
+  padding: 7px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.lib-pick-owned {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.lib-pick-owned .icon {
+  width: 14px;
+  height: 14px;
+}
+
 .lib-pick-name {
   display: -webkit-box;
   margin-top: 8px;
@@ -151,12 +188,13 @@
 .lib-entry-stars {
   --star-input-size: 40px;
   display: grid;
-  grid-template-columns: 1fr 44px;
+  grid-template-columns: 1fr minmax(44px, auto);
   align-items: center;
   margin-left: -8px;
 }
 
 .lib-entry-score {
+  white-space: nowrap;
   font-weight: 600;
   text-align: right;
   font-variant-numeric: tabular-nums;

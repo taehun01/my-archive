@@ -5,7 +5,7 @@ import { today } from './dates';
 
 export class DraftDates {
   mode: DateMode;
-  /** 게임은 엔딩을 봤으면 done, 아니면 watching이다. */
+  /** 날짜를 하나만 적는 카테고리에서는 done이나 dropped다. */
   status: RecordStatus;
   startDate: string | null = null;
   /** 날짜를 하나만 적는 카테고리에서는 감상한 날. */
@@ -27,7 +27,12 @@ export class DraftDates {
     if (mode === this.mode) {
       return;
     }
-    if (mode === 'ending') {
+    if (this.status === 'dropped') {
+      // 중단은 어느 카테고리에나 있으므로 지킨다.
+      if (mode === 'single') {
+        this.endDate ??= this.startDate;
+      }
+    } else if (mode === 'ending') {
       this.startDate ??= this.endDate;
       this.endDate = null;
       this.status = 'watching';
@@ -50,7 +55,8 @@ export class DraftDates {
   /** 저장할 값. watchedDate는 정렬과 표시에 쓰는 대표 날짜다. */
   build(): Pick<NewRecordPayload, 'watchedDate' | 'status' | 'startDate' | 'endDate'> {
     if (this.mode === 'single') {
-      return { watchedDate: this.endDate };
+      // 중단했을 때만 상태를 저장한다.
+      return { watchedDate: this.endDate, ...(this.status === 'dropped' ? { status: 'dropped', startDate: null, endDate: null } : {}) };
     }
     const { status, startDate } = this;
     const endDate = status === 'watching' ? null : this.endDate;
