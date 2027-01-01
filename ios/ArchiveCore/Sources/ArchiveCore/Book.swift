@@ -166,10 +166,13 @@ extension Archive {
         }
     }
 
+    /// 서재에 있는 책의 상품번호. 숨긴 카테고리를 다시 보이게 하면 그대로 돌아오도록 숨긴 책도 넣는다.
+    private var yes24Ids: Set<Int> { Set((allRecords + allWishes).compactMap { $0.movie?.yes24Id }) }
+
     /// 정보가 없거나 받은 지 오래된 책의 상품번호.
     func staleBooks(now: Date) throws -> [Int] {
         let fresh = Set(try database.books().filter { now.timeIntervalSince($0.fetchedAt) < Double(Book.freshDays) * 86_400 }.map(\.id))
-        return Set((records + wishes).compactMap { $0.movie?.yes24Id }).subtracting(fresh).sorted()
+        return yes24Ids.subtracting(fresh).sorted()
     }
 
     /// 새로 받은 책을 저장하고, 그 책의 기록에서 책의 정보와 같아진 것을 뺀다.
@@ -201,7 +204,7 @@ extension Archive {
 
     /// 오래 새로 받지 못한 책과 서재에 없는 책의 정보를 지운다.
     func dropOldBooks(now: Date) throws {
-        let used = Set((records + wishes).compactMap { $0.movie?.yes24Id })
+        let used = yes24Ids
         let old = try database.books().filter { !used.contains($0.id) || now.timeIntervalSince($0.fetchedAt) >= Double(Book.keptDays) * 86_400 }
         guard !old.isEmpty else { return }
         try change {

@@ -49,7 +49,7 @@ private final class FakeStore {
         let draft = RecordDraft(categoryId: "book")
         draft.select(work)
         edit(draft)
-        let record = try draft.build()
+        let record = try draft.build(now: now)
         try archive.save(record)
         return try #require(archive.find(record.id))
     }
@@ -71,7 +71,8 @@ private final class FakeStore {
         let record = try pick()
         #expect(record.title == "클린 코드" && record.movieMetadata?.pages == .value(584) && record.movie?.releaseYear == "2013")
         #expect(record.poster == .value("https://image.yes24.com/goods/1/L"))
-        let data = try stored(record.id)
+        // id에 우연히 든 숫자를 책의 정보로 보지 않는다.
+        let data = try stored(record.id).replacing(record.id, with: "")
         for text in ["클린", "마틴", "박재호", "인사이트", "소개", "584", "2013", "image.yes24.com"] { #expect(!data.contains(text), "\(text)") }
         #expect(data.contains("9788966260959") && data.contains("yes24Id"))
         // 다시 고쳐 저장해도 책의 정보는 들어가지 않는다.
@@ -173,6 +174,16 @@ private final class FakeStore {
         await books.refresh()
         #expect(archive.find("a")?.movie?.yes24Id == 1)
         #expect(try archive.planRestore(from: file).changedCount == 0)
+    }
+
+    @Test func 숨긴_책의_정보도_새로_받고_지우지_않는다() async throws {
+        let id = try pick().id
+        let book = try #require(archive.categories.first { $0.id == "book" })
+        try archive.setShown(book, false)
+        await books.refresh(now: day(8))
+        #expect(store.paths == ["/api/books/1"])
+        try archive.setShown(book, true)
+        #expect(archive.find(id)?.title == "클린 코드")
     }
 
     @Test func 번호를_열세_자리로_맞춘다() {
