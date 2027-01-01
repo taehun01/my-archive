@@ -107,6 +107,7 @@
 
 .app-info {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   margin-top: 28px;
@@ -114,6 +115,14 @@
   border-top: 1px solid var(--line);
   color: var(--ink-2);
   font-size: 12px;
+}
+
+.app-info > p:not(.app-info-source) {
+  flex: 1;
+}
+
+.app-info-source {
+  flex: 0 0 100%;
 }
 
 .app-info img {

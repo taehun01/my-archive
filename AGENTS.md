@@ -47,7 +47,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 보고 싶은 작품 | `Archive/Wish/` (하나 보기 `WishView`, 모두 보기 `WishListView`, 찾아 담기 `WishSearchSheet`, 길게 누르기와 빼기 `WishMenu`) |
 | 월간·연간 리캡 | `Archive/Recap/` (화면과 기간 옮기기 `RecapView`, 표지·달력·열두 달 같은 포스터 `RecapPosters`, 숫자·막대·남긴 말 `RecapNumbers`) |
 | 진열장(찾기, 정렬, 모양) | `Archive/Wall/` (기록 하나 `WallItem`, 모양과 정렬 이름 `WallLayout`, 골라 보기 `FilterBar`, 맨 위의 숫자 `WallSummaryView`, 단의 이름 `WallHeading`, 뒤로 버튼 없이 밀어 나가기 `SwipeBack`). 보는 중은 홈의 `WatchingSection`을 함께 쓴다 |
-| 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`(책·공연 정보의 출처 `Shared/WorkCredit`), 좌우로 넘기는 자리 `FlipArea`, 삭제 확인 `RemoveRecord`) |
+| 상세 | `Archive/Detail/` (제목·별점 `WorkSummary`, 내 기록 `RecordEntries`, 작품 정보 `WorkInfoView`(책 정보의 출처 `Shared/BookCredit`), 좌우로 넘기는 자리 `FlipArea`, 삭제 확인 `RemoveRecord`) |
 | 추가·수정 | `Archive/Entry/` (시트와 저장 `EntrySheet`, 작품 고르기 `WorkSearchView`, 별점·날짜·내 기록 `EntryForm`, 맨 위의 작품과 포스터 `WorkHeader`, 입력 한 줄 `EntryField`) |
 | 설정 | `Archive/Settings/` (카테고리 숨기기와 홈 순서 `CategoriesView`, 기록 파일과 내보내기 알림 `BackupSection`, 서버 연결 `ServerSection`) |
 | 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리)와 그 그림자, 길게 누르기 메뉴 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`), `PosterShadow`, `PosterMenu` |
@@ -101,7 +101,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 입력하는 동안 검색 | `liveSearch.ts` |
 | 화면 이동과 뒤로 가기, 키보드 높이 | `router.ts`, `keyboard.ts` |
 | 시트, 확인 창, 알림 | `ui/sheet.ts`, `ui/confirm.ts`, `ui/toast.ts` |
-| 별점, 날짜 버튼, 포스터, 사진 선택, 작품 정보 | `ui/`의 `stars`, `dateChips`, `poster`, `photo`, `workInfo`(책 정보의 출처 `bookCredit`, 공연은 `performanceCredit`) |
+| 별점, 날짜 버튼, 포스터, 사진 선택, 작품 정보 | `ui/`의 `stars`, `dateChips`, `poster`, `photo`, `workInfo`(책 정보의 출처 `bookCredit`) |
 | 설정 시트(카테고리 관리, 기기 연결, 앱 정보) | `ui/settingsSheet.ts`, `ui/categoryEditor.ts`, `ui/connection.ts` |
 | 부품의 모습 | `styles/` (초기화·버튼·입력란 `base.css`, 나머지는 부품 이름과 같다) |
 

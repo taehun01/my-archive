@@ -76,13 +76,6 @@ public struct WorkReference: Codable, Equatable, Sendable {
 
     /// 예스24의 상품 페이지. 예스24에서 찾은 책에만 있다.
     public var yes24URL: URL? { yes24Id.flatMap { URL(string: "https://www.yes24.com/product/goods/\($0)") } }
-
-    /// 공연예술통합전산망의 공연 페이지.
-    public var kopisURL: URL? {
-        guard mediaType == .performance, let externalId else { return nil }
-        return URL(string: "https://kopis.or.kr/por/db/pblprfr/pblprfrView.do")?
-            .appending(queryItems: [URLQueryItem(name: "menuId", value: "MNU_00020"), URLQueryItem(name: "mt20Id", value: externalId)])
-    }
 }
 
 public struct WorkSeason: Decodable, Hashable, Sendable {

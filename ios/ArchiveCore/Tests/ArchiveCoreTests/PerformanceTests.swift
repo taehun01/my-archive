@@ -58,7 +58,6 @@ private final class Tokens: TokenStore { var token: String? = "t" }
         let record = try draft.build()
         #expect(record.notes?.place == "예술의전당" && record.movieMetadata?.runtime == .value(150) && record.creator == "배우")
         #expect(record.watchedDate == "2026-12-10" && record.status == nil && !record.hasMissingDetails)
-        #expect(record.movie?.kopisURL?.query()?.contains("mt20Id=PF1") == true)
         let copy = try JSONDecoder().decode(ArchiveRecord.self, from: JSONEncoder().encode(record))
         #expect(copy == record && copy.workKey == "performance:PF1")
     }

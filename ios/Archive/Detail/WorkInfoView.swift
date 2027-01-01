@@ -34,10 +34,7 @@ struct WorkInfoView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
             if let url = record.movie?.yes24URL {
-                WorkCredit(source: .yes24, url: url)
-            }
-            if let url = record.movie?.kopisURL {
-                WorkCredit(source: .kopis, url: url)
+                BookCredit(url: url)
             }
         }
         .task(id: attempt) { await load() }

@@ -6,7 +6,6 @@ import { LiveSearch, type SearchState } from '../../shared/liveSearch';
 import type { RecordDraft } from '../../shared/recordDraft';
 import { createBookCredit } from '../../shared/ui/bookCredit';
 import { DateChips } from '../../shared/ui/dateChips';
-import { createPerformanceCredit } from '../../shared/ui/performanceCredit';
 import { createPoster } from '../../shared/ui/poster';
 import { catalogs, isDatedCategory } from '../../services/categoryData';
 import type { MovieSearchResult } from '../../types/movie';
@@ -45,7 +44,6 @@ export class CoverSearch {
   private readonly status = h('p', { class: 'lib-pick-status', role: 'status' });
   private readonly results = h('ul', { class: 'lib-pick-grid' });
   private readonly credit = createBookCredit();
-  private readonly performanceCredit = createPerformanceCredit();
   /** 글자를 적는 동안 앞선 결과의 표지를 다시 만들지 않는다. */
   private items = new Map<MovieSearchResult, HTMLElement>();
 
@@ -54,7 +52,7 @@ export class CoverSearch {
     this.draft = draft;
     this.handlers = handlers;
     this.element.append(h('div', { class: 'lib-pick-top' },
-      h('label', { class: 'lib-search' }, icon('search'), this.input), this.tabs), this.dates, this.status, this.results, this.credit, this.performanceCredit);
+      h('label', { class: 'lib-search' }, icon('search'), this.input), this.tabs), this.dates, this.status, this.results, this.credit);
   }
 
   start(): void {
@@ -126,7 +124,6 @@ export class CoverSearch {
           : status === 'done' && results.length === 0 ? [`‘${query}’ 표지를 찾지 못했어요. 적은 제목 그대로 꽂을 수 있어요.`]
             : []));
     this.credit.hidden = !results.some(({ yes24Id }) => yes24Id);
-    this.performanceCredit.hidden = !results.some(({ mediaType }) => mediaType === 'performance');
     this.items = new Map(results.map((result) => [result, this.items.get(result) ?? this.createResult(result)]));
     this.results.replaceChildren(...[
       title && this.createDirect(title),

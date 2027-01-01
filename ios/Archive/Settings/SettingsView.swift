@@ -42,6 +42,10 @@ struct SettingsView: View {
                 } footer: {
                     Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
                 }
+                // KOPIS는 출처를 반드시 밝히게 한다. 공연을 보여 주는 화면에는 적지 않으므로 지우지 않는다.
+                Section {} footer: {
+                    Text("공연·콘서트 정보 출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)")
+                }
             }
             .navigationTitle("설정")
             .navigationBarTitleDisplayMode(.inline)

@@ -106,5 +106,7 @@ function createAppInfo(): HTMLElement {
   return h('footer', { class: 'app-info' },
     h('a', { href: 'https://www.themoviedb.org/', target: '_blank', rel: 'noopener noreferrer' },
       h('img', { src: './icons/tmdb-logo.svg', alt: 'TMDB', width: 44, height: 32 })),
-    h('p', {}, 'This product uses the TMDB API but is not endorsed or certified by TMDB.'));
+    h('p', {}, 'This product uses the TMDB API but is not endorsed or certified by TMDB.'),
+    // KOPIS는 출처를 반드시 밝히게 한다. 공연을 보여 주는 화면에는 적지 않으므로 지우지 않는다.
+    h('p', { class: 'app-info-source' }, '공연·콘서트 정보 출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)'));
 }

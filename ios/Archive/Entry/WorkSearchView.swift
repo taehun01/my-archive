@@ -64,10 +64,7 @@ struct WorkSearchView: View {
                 .opacity(status == .loading && !results.isEmpty ? 0.5 : 1)
                 .padding(.horizontal, 20)
                 if results.contains(where: { $0.reference.yes24Id != nil }) {
-                    WorkCredit(source: .yes24).padding(.horizontal, 20)
-                }
-                if results.contains(where: { $0.reference.mediaType == .performance }) {
-                    WorkCredit(source: .kopis).padding(.horizontal, 20)
+                    BookCredit().padding(.horizontal, 20)
                 }
             }
             .padding(.vertical, 12)
