@@ -75,7 +75,7 @@ extension [ArchiveRecord] {
     /// 보거나 읽는 중인 작품을 나중에 시작한 것부터. 시작하자마자 '보는 중'이 되고 끝이 없는 것도 많은 게임은 시작한 지 60일까지만 넣는다.
     public func inProgress(today: String = CalendarDate.today()) -> [ArchiveRecord] {
         filter { record in
-            guard record.status == .watching, record.period.status == .watching, RecordFields.dateMode(record.categoryId) != .single else { return false }
+            guard record.isInProgress else { return false }
             guard RecordFields.dateMode(record.categoryId) == .ending else { return true }
             return record.startDate.map { CalendarDate.days(from: $0, to: today) <= 60 } ?? false
         }.sorted(by: .recent).uniqueWorks()

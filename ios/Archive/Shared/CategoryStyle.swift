@@ -30,6 +30,8 @@ extension Color {
 
     /// 서재의 바탕색. 웹의 --bg와 같다.
     static let room = Color(hex: 0x141416)
+    /// 비스듬히 선 포스터를 덮는 어둠.
+    static let shade = Color(hex: 0x0D0D0E)
     /// 번지는 빛 위에 놓이는 흐린 글자. 밝은 포스터에서도 읽히게 조금 더 밝다.
     static let inkOnGlow = Color.white.opacity(0.82)
     /// 별점에만 쓰는 황동색.

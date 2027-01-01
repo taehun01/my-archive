@@ -43,7 +43,7 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 앱의 시작점, 서버 주소 | `Archive/ArchiveApp.swift` |
 | 앱 아이콘(Icon Composer로 연다. 유리 층 3개) | `Archive/AppIcon.icon` |
 | 앱을 처음 열 때 카테고리 고르기 | `Archive/Welcome/FirstCategoriesView.swift` |
-| 홈의 큰 포스터와 선반, 리캡 카드, 보는 중(`WatchingSection`), 보고 싶은 작품(`WishSection`) | `Archive/Home/` (화면 연결 `HomeView`) |
+| 홈의 큰 포스터와 선반, 리캡 카드, 보는 중(`WatchingSection`), 보고 싶은 작품(`WishSection`), 칸의 제목과 빈 자리(`SectionParts`) | `Archive/Home/` (화면 연결 `HomeView`) |
 | 보고 싶은 작품 | `Archive/Wish/` (하나 보기 `WishView`, 모두 보기 `WishListView`, 찾아 담기 `WishSearchSheet`, 길게 누르기와 빼기 `WishMenu`) |
 | 월간·연간 리캡 | `Archive/Recap/` (화면과 기간 옮기기 `RecapView`, 표지·달력·열두 달 같은 포스터 `RecapPosters`, 숫자·막대·남긴 말 `RecapNumbers`) |
 | 진열장(찾기, 정렬, 모양) | `Archive/Wall/` (기록 하나 `WallItem`, 모양과 정렬 이름 `WallLayout`, 골라 보기 `FilterBar`, 맨 위의 숫자 `WallSummaryView`, 단의 이름 `WallHeading`, 뒤로 버튼 없이 밀어 나가기 `SwipeBack`). 보는 중은 홈의 `WatchingSection`을 함께 쓴다 |
@@ -53,8 +53,8 @@ Windows PowerShell에서는 `npm`, `npx` 대신 `npm.cmd`, `npx.cmd`를 쓴다.
 | 포스터와 표지, 포스터 받기·보관, 번지는 빛(작품 하나의 빛), 넘기는 포스터(넘긴 자리)와 그 그림자, 길게 누르기 메뉴 | `Archive/Shared/`의 `Poster`, `PosterStore`, `PosterGlow`(`PosterLight`), `Coverflow`(`Flip`), `PosterShadow`, `PosterMenu` |
 | 상세를 열고 닫을 때 포스터가 그대로 날아가는 움직임, 그때 나는 것(포스터, 내려 읽던 상세 화면, 옆 포스터 줄), 뒤로 가는 손짓, 포스터가 놓인 자리 | `Archive/Shared/`의 `PosterFlight`, `FlyingCard`, `BackPan`, `PosterSpot` |
 | 저장·삭제 뒤의 알림과 되돌리기 | `Archive/Shared/Notices.swift` |
-| 화면 이동, 별점, 카테고리 아이콘·색, 오늘 날짜, 연결 증표, 함께 쓰는 설정 이름 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `Today`, `KeychainTokenStore`, `SettingKey` |
-| 기록과 작품의 형식 | `ArchiveCore/Sources/ArchiveCore/`의 `ArchiveRecord`, `Work`, `Stored`, `PosterURL` |
+| 화면 이동, 별점, 카테고리 아이콘·색, 오늘 날짜, 연결 증표, 함께 쓰는 설정 이름, 제목 아래의 작품 수, 값이 있는 동안 띄우는 창 | `Archive/Shared/`의 `Route`, `Stars`, `CategoryStyle`, `Today`, `KeychainTokenStore`, `SettingKey`, `TitleNote`, `PresentedBinding` |
+| 기록과 작품의 형식 | `ArchiveCore/Sources/ArchiveCore/`의 `ArchiveRecord`, `Work`, `WorkMetadata`, `Stored`, `PosterURL` |
 | 카테고리, 적는 날짜와 항목, 날짜 표시, 정렬·묶기 | 같은 곳의 `RecordCategory`, `RecordFields`, `CalendarDate`, `Works` |
 | 큰 포스터에 놓을 주제와 그 작품 | 같은 곳의 `HeroTheme` (이름과 설명은 `Home/HeroSection`) |
 | 홈과 진열장에 놓는 순서, 찾기, 상세에서 넘겨 보는 자리 | 같은 곳의 `Browsing`, `Finding`, `OpenedWorks` (진열장의 숫자 `WallSummary`) |

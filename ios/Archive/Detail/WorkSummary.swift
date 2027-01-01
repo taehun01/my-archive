@@ -13,7 +13,7 @@ struct WorkSummary: View {
         let isMany = same.count > 1
         let rating = isMany ? same.averageRating : record.rating
         VStack(spacing: 8) {
-            Text([archive.category(record.categoryId).label, record.movie?.releaseYear].compactMap(\.self).joined(separator: " · "))
+            Text([archive.category(record.categoryId).label, record.movie?.releaseYear].dotted)
                 .font(.subheadline)
                 .foregroundStyle(Color.inkOnGlow)
             Text(record.title).font(.title.bold())
@@ -30,11 +30,11 @@ struct WorkSummary: View {
     }
 
     private var manyText: String {
-        ["기록 \(same.count)개", same[0].watchedDate.map { "최근 \(CalendarDate.formatAgo($0, today: today))" }].compactMap(\.self).joined(separator: " · ")
+        ["기록 \(same.count)개", same[0].watchedDate.map { "최근 \(CalendarDate.formatAgo($0, today: today))" }].dotted
     }
 
     private var singleText: String {
-        let last = [record.statusNote, record.watchedDate.map { CalendarDate.formatAgo($0, today: today) }].compactMap(\.self).joined(separator: " · ")
-        return [record.notes?.season, last.isEmpty ? nil : last, record.periodText].compactMap(\.self).joined(separator: "\n")
+        let last = [record.statusNote, record.watchedDate.map { CalendarDate.formatAgo($0, today: today) }].dotted
+        return [record.notes?.season, last.nonEmpty, record.periodText].compactMap(\.self).joined(separator: "\n")
     }
 }

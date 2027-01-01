@@ -143,8 +143,8 @@ private final class PosterFlightAnimator: NSObject, UIViewControllerAnimatedTran
         page?.layer.allowsGroupOpacity = true
         guard let list, !UIAccessibility.isReduceMotionEnabled, let poster = flight.poster(list.id) else { return true }
         let large = flight.spots[PosterSpot(place: .detail, id: list.id)].map { stage in
-            let frame = stage.convert(stage.bounds, to: container)
-            return CGRect(x: frame.midX - 128, y: frame.midY - 192, width: 256, height: 384)
+            let (frame, size) = (stage.convert(stage.bounds, to: container), FlyingPoster.size)
+            return CGRect(origin: CGPoint(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2), size: size)
         }
         let seen = container.bounds.inset(by: isOpening ? .zero : from.safeAreaInsets)
         if let large, isOpening || seen.intersection(large).height > large.height * 2 / 3 {

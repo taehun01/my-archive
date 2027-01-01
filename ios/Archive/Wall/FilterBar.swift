@@ -22,7 +22,7 @@ struct FilterBar: View {
                 }
                 chip("별점", filter.rating?.label, $filter.rating, ratings.map { ($0, $0.label) })
                 if statuses.count > 1 || filter.status != nil {
-                    chip("상태", filter.status?.filterLabel, $filter.status, statuses.map { ($0, $0.filterLabel) })
+                    chip("상태", filter.status.map { RecordFields.statusLabel($0, nil) }, $filter.status, statuses.map { ($0, RecordFields.statusLabel($0, nil)) })
                 }
                 if years.count > 1 || filter.year != nil {
                     chip("본 해", filter.year.map { "\($0)년" }, $filter.year, years.map { ($0, "\($0)년") })
@@ -68,16 +68,6 @@ private extension RatingFilter {
         case .stars(0): "0.5점"
         case .stars(let stars): "\(stars)점대"
         case .unrated: "별점 없음"
-        }
-    }
-}
-
-private extension RecordStatus {
-    var filterLabel: String {
-        switch self {
-        case .watching: "보는 중"
-        case .done: "완료"
-        case .dropped: "중단"
         }
     }
 }

@@ -255,12 +255,12 @@ public final class RecordDraft: Identifiable {
             throw Problem(message: "끝난 날이 시작한 날보다 빨라요. 날짜를 확인해 주세요.")
         }
         return ArchiveRecord(
-            id: editing?.id ?? UUID().uuidString.lowercased(),
+            id: editing?.id ?? ArchiveRecord.newId(),
             categoryId: categoryId,
             title: title.trimmed,
             rating: rating,
             watchedDate: end ?? start,
-            createdAt: editing?.createdAt ?? now.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)),
+            createdAt: editing?.createdAt ?? ArchiveRecord.timestamp(now),
             status: isSingle && status != .dropped ? nil : status,
             startDate: start,
             endDate: isSingle ? nil : end,

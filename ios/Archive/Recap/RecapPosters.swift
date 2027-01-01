@@ -18,7 +18,7 @@ private struct RecapPoster: View {
     var body: some View {
         Button { onOpen(.detail(id: record.id, context: context.map(\.id), origin: place)) } label: {
             RecordPoster(record: record, width: width, radius: place.radius)
-                .overlay { Color(hex: 0x0D0D0E).opacity(shade).clipShape(.rect(cornerRadius: place.radius)) }
+                .overlay { Color.shade.opacity(shade).clipShape(.rect(cornerRadius: place.radius)) }
                 .background {
                     if place == .recapCover { PosterShadow() }
                 }

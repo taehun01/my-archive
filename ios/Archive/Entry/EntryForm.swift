@@ -102,8 +102,3 @@ struct EntryForm: View {
         }
     }
 }
-
-private extension String {
-    /// 빈 칸은 nil로 저장한다.
-    var nonEmpty: String? { isEmpty ? nil : self }
-}

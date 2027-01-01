@@ -154,9 +154,22 @@ func isValidRating(_ value: Double) -> Bool {
     (0...5).contains(value) && (value * 2).rounded() == value * 2
 }
 
+extension ArchiveRecord {
+    /// 새 기록의 id와 createdAt. 웹 앱이 만드는 것과 형식이 같다.
+    static func newId() -> String { UUID().uuidString.lowercased() }
+    static func timestamp(_ now: Date) -> String { now.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)) }
+}
+
 extension String {
     public var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
     public var isBlank: Bool { trimmed.isEmpty }
+    /// 비어 있으면 nil.
+    public var nonEmpty: String? { isEmpty ? nil : self }
     /// 직접 적은 제목이 같은 작품인지 견주는 값. 띄어쓰기와 대소문자를 무시한다.
     public var searchKey: String { lowercased().filter { !$0.isWhitespace } }
+}
+
+extension [String?] {
+    /// 있는 것만 가운뎃점으로 잇는다. 하나도 없으면 빈 글자다.
+    public var dotted: String { compactMap(\.self).joined(separator: " · ") }
 }

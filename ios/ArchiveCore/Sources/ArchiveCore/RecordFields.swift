@@ -54,7 +54,8 @@ public enum RecordFields {
         }
     }
 
-    public static func statusLabel(_ status: RecordStatus, _ categoryId: String) -> String {
+    /// categoryId가 nil이면 여러 카테고리다.
+    public static func statusLabel(_ status: RecordStatus, _ categoryId: String?) -> String {
         switch status {
         case .watching: watchingTitle(categoryId)
         case .done: categoryId == "game" ? "엔딩 봄" : "완료"
@@ -119,6 +120,9 @@ extension ArchiveRecord {
             : RecordPeriod(status: status == .dropped ? .dropped : .done, startDate: nil, endDate: watchedDate)
     }
 
+    /// 보는 중이라 '다 봤어요'로 끝낼 수 있는지. 날짜 하나만 적는 카테고리에는 보는 중이 없다.
+    public var isInProgress: Bool { status == .watching && RecordFields.dateMode(categoryId) != .single }
+
     /// '4월 12일 ~ 4월 16일', '4월 12일부터', '2025년 4월 16일 수요일'
     public var periodText: String {
         let period = period
@@ -141,7 +145,7 @@ extension ArchiveRecord {
 
     /// 날짜와 상태를 한 줄로.
     public var periodSummary: String {
-        [periodText, statusNote].compactMap(\.self).joined(separator: " · ")
+        [periodText, statusNote].dotted
     }
 
     /// 같은 작품의 기록들 가운데 이 기록을 가리키는 이름. 시즌이 없으면 날짜로 부른다.

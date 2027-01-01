@@ -21,14 +21,7 @@ struct ShelfView: View {
         let records = archive.records.shelfWorks(in: category.id)
         VStack(alignment: .leading, spacing: 4) {
             Button { onOpen(.wall(categoryId: category.id)) } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: category.symbol).foregroundStyle(.secondary)
-                    Text(category.label).font(.title3.bold())
-                    Text(records.count.formatted()).foregroundStyle(Color.inkOnGlow).monospacedDigit()
-                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary)
-                }
-                .frame(minHeight: 44)
-                .contentShape(.rect)
+                SectionTitle(title: category.label, symbol: category.symbol, count: records.count)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 20)
@@ -49,7 +42,7 @@ struct ShelfView: View {
                                 .labelStyle(.iconOnly)
                                 .foregroundStyle(.secondary)
                                 .frame(width: Self.width, height: Self.width * 1.5)
-                                .background { RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.17), style: .init(lineWidth: 1.5, dash: [5])) }
+                                .background { EmptySlotBorder() }
                         } else if records.count > Self.count {
                             Button { onOpen(.wall(categoryId: category.id)) } label: {
                                 VStack(spacing: 4) {

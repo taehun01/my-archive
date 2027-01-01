@@ -41,7 +41,7 @@ struct EntrySheet: View {
         }
         .interactiveDismissDisabled(draft.isDirty)
         .sensoryFeedback(.success, trigger: savedCount)
-        .alert("저장하지 못했어요", isPresented: Binding { error != nil } set: { if !$0 { error = nil } }) {} message: { Text(error ?? "") }
+        .alert("저장하지 못했어요", isPresented: $error.isPresented()) {} message: { Text(error ?? "") }
     }
 
     @ViewBuilder

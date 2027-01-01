@@ -21,7 +21,7 @@ private struct PosterMenu: ViewModifier {
             .contentShape(.contextMenuPreview, .rect(cornerRadius: radius))
             .contextMenu {
                 if let first = records.first {
-                    if let watching = records.first(where: { $0.status == .watching }), RecordFields.dateMode(watching.categoryId) != .single {
+                    if let watching = records.first(where: \.isInProgress) {
                         Button(RecordFields.finishLabel(watching.categoryId), systemImage: "checkmark") { onDraft(RecordDraft(finishing: watching)) }
                     }
                     Button("다시 기록", systemImage: "plus.square.on.square") { onDraft(RecordDraft(again: first)) }

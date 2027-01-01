@@ -46,7 +46,7 @@ struct WallSummaryView: View {
             ("이번 달", count(summary.thisMonth)),
             ("올해", count(summary.thisYear)),
             ("별 다섯 개", count(summary.best)),
-            ("평균 별점", summary.average.map { "\($0.formatted(.number.precision(.fractionLength(1))))점" }),
+            ("평균 별점", summary.average?.averageText),
             ("다 읽은 쪽수", summary.pages > 0 ? "\(summary.pages.formatted())쪽" : nil),
             // 분은 버리고 시간으로만 적는다.
             ("영화를 본 시간", summary.movieMinutes >= 60 ? "\((summary.movieMinutes / 60).formatted())시간" : nil),

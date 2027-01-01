@@ -89,8 +89,7 @@ private struct WatchingCard: View {
     }
 
     private var detail: String? {
-        let parts = [showsCategory ? archive.category(record.categoryId).label : nil, record.notes?.season].compactMap(\.self)
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        [showsCategory ? archive.category(record.categoryId).label : nil, record.notes?.season].dotted.nonEmpty
     }
 
     /// 시작한 날을 첫날로 센다. 앞으로 볼 날짜를 적었으면 그 날짜를 보여 준다.

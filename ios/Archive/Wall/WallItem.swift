@@ -17,7 +17,7 @@ struct WallItem: View {
         content
             .contentShape(.rect)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([record.title, record.notes?.season, sort == .release ? year : nil, line([record.statusNote, date]), record.rating.ratingText]
+            .accessibilityLabel([record.title, record.notes?.season, sort == .release ? year : nil, [record.statusNote, date].dotted.nonEmpty, record.rating.ratingText]
                 .compactMap(\.self).joined(separator: ", "))
     }
 
@@ -39,7 +39,7 @@ struct WallItem: View {
                 // 출시 연도순에서는 순서를 알 수 있게 날짜 대신 연도를 적는다.
                 if sort == .release {
                     if let year { Text(year) }
-                } else if let text = line([record.statusNote, date]) {
+                } else if let text = [record.statusNote, date].dotted.nonEmpty {
                     // 좁은 칸에서 한 줄에 다 들어가지 않으면 상태와 날짜를 두 줄로 나눈다.
                     ViewThatFits(in: .horizontal) {
                         Text(text)
@@ -63,7 +63,7 @@ struct WallItem: View {
             poster(76).frame(width: 76)
             VStack(alignment: .leading, spacing: 4) {
                 Text(record.title).font(.headline).lineLimit(2)
-                if let text = line([showsCategory ? archive.category(record.categoryId).label : nil, record.notes?.season, year, record.creator]) {
+                if let text = [showsCategory ? archive.category(record.categoryId).label : nil, record.notes?.season, year, record.creator].dotted.nonEmpty {
                     Text(text).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                 }
                 if let excerpt = record.excerpt {
@@ -75,7 +75,7 @@ struct WallItem: View {
                         Stars(rating: record.rating, size: 12)
                     }
                     Spacer(minLength: 8)
-                    if let text = line([record.statusNote, date]) {
+                    if let text = [record.statusNote, date].dotted.nonEmpty {
                         Text(text).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
@@ -98,9 +98,4 @@ struct WallItem: View {
 
     private var year: String? { record.movie?.releaseYear.map { "\($0)년" } }
     private var date: String? { record.watchedDate.map { CalendarDate.format($0, today: omitsYear ? $0 : today) } }
-
-    private func line(_ parts: [String?]) -> String? {
-        let parts = parts.compactMap(\.self)
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
 }

@@ -20,7 +20,7 @@ struct WishView: View {
                         .frame(width: 168)
                         .background { PosterShadow() }
                     VStack(spacing: 6) {
-                        Text([archive.category(wish.categoryId).label, wish.movie?.releaseYear].compactMap(\.self).joined(separator: " · "))
+                        Text([archive.category(wish.categoryId).label, wish.movie?.releaseYear].dotted)
                             .font(.subheadline)
                             .foregroundStyle(Color.inkOnGlow)
                         Text(wish.title).font(.title2.bold())

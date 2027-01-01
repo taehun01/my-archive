@@ -14,11 +14,7 @@ public struct RecapPeriod: Hashable, Comparable, Sendable, Identifiable {
     }
 
     private init(year: Int, month: Int?) {
-        func pad(_ value: Int, _ length: Int) -> String {
-            let text = String(value)
-            return String(repeating: "0", count: max(0, length - text.count)) + text
-        }
-        id = pad(year, 4) + (month.map { "-" + pad($0, 2) } ?? "")
+        id = year.padded(4) + (month.map { "-" + $0.padded(2) } ?? "")
     }
 
     public static func < (a: RecapPeriod, b: RecapPeriod) -> Bool { a.id < b.id }

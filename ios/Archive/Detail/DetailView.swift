@@ -22,8 +22,8 @@ struct DetailView: View {
         let record = opened.current.flatMap { archive.find($0) }
         ScrollView {
             VStack(spacing: 0) {
-                Coverflow(place: .detail, records: records, current: $opened.current, cardWidth: 256, flip: flip) { record, tap in
-                    Button(action: tap) { RecordPoster(record: record, width: 256, radius: 9) }
+                Coverflow(place: .detail, records: records, current: $opened.current, cardWidth: FlyingPoster.size.width, flip: flip) { record, tap in
+                    Button(action: tap) { RecordPoster(record: record, width: FlyingPoster.size.width, radius: 9) }
                         .buttonStyle(.plain)
                         .accessibilityLabel(record.title)
                 }
@@ -82,7 +82,7 @@ struct DetailView: View {
                 // 기록이 여러 개면 고치고 지우는 버튼은 기록마다 둔다.
                 if archive.sameWork(as: record).count == 1 {
                     Menu("더 보기", systemImage: "ellipsis") {
-                        if record.status == .watching, RecordFields.dateMode(record.categoryId) != .single {
+                        if record.isInProgress {
                             Button(RecordFields.finishLabel(record.categoryId), systemImage: "checkmark") { draft = RecordDraft(finishing: record) }
                         }
                         Button("수정", systemImage: "pencil") { draft = RecordDraft(editing: record) }

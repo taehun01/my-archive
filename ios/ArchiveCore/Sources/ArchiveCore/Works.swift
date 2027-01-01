@@ -26,6 +26,8 @@ extension WorkReference {
 extension Double {
     /// 별점을 글자로. 0점은 매기지 않은 것이다.
     public var ratingText: String { self == 0 ? "별점 없음" : "\(formatted())점" }
+    /// 평균 별점을 소수 한 자리까지.
+    public var averageText: String { "\(formatted(.number.precision(.fractionLength(1))))점" }
 }
 
 extension [ArchiveRecord] {

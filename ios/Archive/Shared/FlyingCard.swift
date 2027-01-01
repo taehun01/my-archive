@@ -25,6 +25,7 @@ final class FlyingPoster: FlyingCard {
     private(set) var small: CGRect?
     /// 목록의 자리가 비스듬히 서 있을 때 그 모양.
     private(set) var slant: Slant?
+    /// 상세의 큰 포스터의 크기. 상세의 포스터 줄도 이 높이로 찾는다.
     static let size = CGSize(width: 256, height: 384)
     private let host: UIHostingController<AnyView>
     private let shade = UIView()
@@ -49,7 +50,7 @@ final class FlyingPoster: FlyingCard {
         host.view.clipsToBounds = true
         host.view.layer.cornerCurve = .continuous
         shade.frame = view.bounds
-        shade.backgroundColor = UIColor(Color(hex: 0x0D0D0E))
+        shade.backgroundColor = UIColor(.shade)
         host.view.addSubview(shade)
         view.addSubview(host.view)
         container.addSubview(view)
@@ -244,7 +245,7 @@ final class PosterStrips {
 
     init?(hero anchor: UIView?, page: UIView, in container: UIView) {
         guard let anchor, let hero = sequence(first: anchor, next: \.superview).lazy.compactMap({ $0 as? UIScrollView }).first,
-              let detail = page.strip(height: 384) else { return nil }
+              let detail = page.strip(height: FlyingPoster.size.height) else { return nil }
         self.hero = hero
         self.detail = detail
         self.container = container

@@ -71,21 +71,12 @@ struct WallView: View {
                     .id([categoryId, sort.rawValue, query])
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
-                    if records.hasYes24Books {
-                        WorkCredit(source: .yes24).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 12)
-                    }
+                    BookListCredit(records: records)
                 }
                 .background(alignment: .top) { PosterGlow(records: light, current: light.first?.id, flip: flip) }
                 .id(Self.top)
             }
-            // 홈의 '내 서재' 아래와 같은 글. 스크롤해도 제목 바로 아래에 남는다.
-            .safeAreaBar(edge: .top, alignment: .leading, spacing: 0) {
-                Text(subtitle(works: summary.works, picked: isPicked ? records.uniqueWorks().count : nil))
-                    .font(.subheadline)
-                    .foregroundStyle(Color.inkOnGlow)
-                    .padding(.horizontal, 17)
-                    .padding(.bottom, 14)
-            }
+            .titleNote(subtitle(works: summary.works, picked: isPicked ? records.uniqueWorks().count : nil))
             .scrollEdgeEffectStyle(.soft, for: .top)
             .onChange(of: [query, sort.rawValue, categoryId]) {
                 // 찾거나 순서를 바꾸면 결과의 처음부터 보여 준다.

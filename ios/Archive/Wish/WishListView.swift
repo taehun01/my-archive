@@ -18,7 +18,7 @@ struct WishListView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             RecordPoster(record: wish, width: 120).padding(.bottom, 3)
                             Text(wish.title).font(.footnote.bold()).lineLimit(1)
-                            Text([categoryId == nil ? archive.category(wish.categoryId).label : nil, wish.movie?.releaseYear].compactMap(\.self).joined(separator: " · "))
+                            Text([categoryId == nil ? archive.category(wish.categoryId).label : nil, wish.movie?.releaseYear].dotted)
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                         .contentShape(.rect)
@@ -29,9 +29,7 @@ struct WishListView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            if wishes.hasYes24Books {
-                WorkCredit(source: .yes24).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 12)
-            }
+            BookListCredit(records: wishes)
         }
         .overlay {
             if wishes.isEmpty {

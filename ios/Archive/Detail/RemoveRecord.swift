@@ -16,7 +16,7 @@ private struct RemoveRecord: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog(title, isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { record in
+            .confirmationDialog(title, isPresented: $removing.isPresented(), titleVisibility: .visible, presenting: removing) { record in
                 Button("삭제", role: .destructive) { remove(record) }
             } message: { record in
                 Text(message(record))

@@ -12,7 +12,6 @@ extension ArchiveRecord {
 
     /// 제목만 적어 담는다.
     public init(wishing title: String, in categoryId: String, now: Date = .now) {
-        self.init(id: UUID().uuidString.lowercased(), categoryId: categoryId, title: title.trimmed,
-                  createdAt: now.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+        self.init(id: Self.newId(), categoryId: categoryId, title: title.trimmed, createdAt: Self.timestamp(now))
     }
 }

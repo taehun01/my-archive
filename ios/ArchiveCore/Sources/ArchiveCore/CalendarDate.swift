@@ -103,10 +103,14 @@ public enum CalendarDate {
     }
 
     private static func iso(_ year: Int, _ month: Int, _ day: Int) -> String {
-        func pad(_ value: Int, _ length: Int) -> String {
-            let text = String(value)
-            return String(repeating: "0", count: max(0, length - text.count)) + text
-        }
-        return "\(pad(year, 4))-\(pad(month, 2))-\(pad(day, 2))"
+        "\(year.padded(4))-\(month.padded(2))-\(day.padded(2))"
+    }
+}
+
+extension Int {
+    /// 저장하는 날짜처럼 앞을 0으로 채워 자릿수를 맞춘다.
+    func padded(_ length: Int) -> String {
+        let text = String(self)
+        return String(repeating: "0", count: Swift.max(0, length - text.count)) + text
     }
 }

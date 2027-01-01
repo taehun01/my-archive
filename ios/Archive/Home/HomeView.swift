@@ -44,14 +44,7 @@ struct HomeView: View {
                 }
                 .padding(.bottom, 24)
             }
-            // 기본 부제는 번지는 빛 위에서 흐려서 직접 그린다. 스크롤해도 제목 바로 아래에 남는다.
-            .safeAreaBar(edge: .top, alignment: .leading, spacing: 0) {
-                Text(subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.inkOnGlow)
-                    .padding(.horizontal, 17)
-                    .padding(.bottom, 14)
-            }
+            .titleNote(subtitle)
             .background(Color.room)
             .scrollEdgeEffectStyle(.soft, for: .top)
             .navigationTitle("내 서재")
@@ -100,7 +93,7 @@ struct HomeView: View {
     private func open(_ route: Route) {
         if case .detail(let id, _, let origin) = route {
             flight.poster = { [archive, server] id in
-                archive.find(id).map { AnyView(RecordPoster(record: $0, width: 256, radius: 0).environment(archive).environment(server)) }
+                archive.find(id).map { AnyView(RecordPoster(record: $0, width: FlyingPoster.size.width, radius: 0).environment(archive).environment(server)) }
             }
             flight.prepare(from: PosterSpot(place: origin, id: id))
         }

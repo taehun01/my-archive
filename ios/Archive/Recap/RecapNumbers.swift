@@ -24,7 +24,7 @@ struct RecapFacts: View {
     private var facts: [(label: String, value: String)] {
         let perfect = recap.rated.count { $0.rating == 5 }
         let all: [(String, String?)] = [
-            ("평균 별점", recap.average.map { "\($0.formatted(.number.precision(.fractionLength(1))))점" }),
+            ("평균 별점", recap.average?.averageText),
             ("별 다섯 개", perfect > 0 ? "\(perfect.formatted())작품" : nil),
             // 다시 보거나 시즌을 나눠 적었을 때만 작품 수와 다르다.
             ("남긴 기록", recap.records.count > recap.works.count ? "\(recap.records.count.formatted())개" : nil),
@@ -219,7 +219,7 @@ struct RecapWords: View {
                                 .lineLimit(5)
                                 .lineSpacing(3)
                             // 시즌마다 남긴 말을 구별한다.
-                            Text([record.title, record.notes?.season].compactMap(\.self).joined(separator: " · "))
+                            Text([record.title, record.notes?.season].dotted)
                                 .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                         }
                         .font(.subheadline)

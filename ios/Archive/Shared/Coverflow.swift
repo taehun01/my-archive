@@ -48,7 +48,7 @@ struct Coverflow<Card: View>: View {
                         card(record) { tap(index) }
                             .accessibilityHint(index == center ? "" : "가운데로 옮겨요")
                             .overlay {
-                                Color(hex: 0x0D0D0E)
+                                Color.shade
                                     .clipShape(.rect(cornerRadius: 9))
                                     .visualEffect { content, proxy in
                                         content.opacity(min(1, abs(slot.distance(proxy).shown)) * dim)

@@ -36,7 +36,7 @@ struct BackupSection: View {
             }
             Button("파일로 내보내기", action: export)
                 .disabled(archive.allRecords.isEmpty && archive.allWishes.isEmpty && archive.unreadableCount == 0)
-                .fileExporter(isPresented: isPresented($file), document: file, contentType: .json,
+                .fileExporter(isPresented: $file.isPresented(), document: file, contentType: .json,
                               defaultFilename: "내 서재 \(CalendarDate.today())") { result in
                     switch result {
                     case .success:
@@ -50,7 +50,7 @@ struct BackupSection: View {
                     // 고르는 화면을 닫는 중에는 다음 창이 뜨지 않을 수 있어 닫힌 뒤에 연다.
                     Task { read(result) }
                 }
-                .confirmationDialog("기록 \(plan?.totalCount.formatted() ?? "")개가 든 파일이에요", isPresented: isPresented($plan),
+                .confirmationDialog("기록 \(plan?.totalCount.formatted() ?? "")개가 든 파일이에요", isPresented: $plan.isPresented(),
                                     titleVisibility: .visible, presenting: plan) { plan in
                     if plan.newCount + plan.newWishCount > 0 {
                         Button("없는 \(plan.newText)만 추가") { restore(plan, isOverwriting: false) }
@@ -68,16 +68,12 @@ struct BackupSection: View {
         } footer: {
             Text(exported + "앱을 지우면 기록도 함께 지워져요. 가끔 파일로 내보내 iCloud Drive처럼 아이폰 밖에 두세요. 직접 올린 사진도 파일에 들어가요.")
         }
-        .alert(notice?.title ?? "", isPresented: isPresented($notice), presenting: notice) { _ in } message: { Text($0.message) }
+        .alert(notice?.title ?? "", isPresented: $notice.isPresented(), presenting: notice) { _ in } message: { Text($0.message) }
     }
 
     private var exported: String {
         guard let lastExport, CalendarDate.isValid(lastExport) else { return "" }
         return "마지막으로 내보낸 날: \(CalendarDate.format(lastExport, today: today)) (\(CalendarDate.formatAgo(lastExport, today: today)))\n"
-    }
-
-    private func isPresented<Value>(_ value: Binding<Value?>) -> Binding<Bool> {
-        Binding { value.wrappedValue != nil } set: { if !$0 { value.wrappedValue = nil } }
     }
 
     private func export() {

@@ -16,16 +16,7 @@ struct WishSection: View {
         let wishes = archive.wishes
         VStack(alignment: .leading, spacing: 4) {
             Button(action: wishes.isEmpty ? onAdd : onOpenAll) {
-                HStack(spacing: 8) {
-                    Image(systemName: "bookmark").foregroundStyle(.secondary)
-                    Text("보고 싶은 작품").font(.title3.bold())
-                    if !wishes.isEmpty {
-                        Text(wishes.count.formatted()).foregroundStyle(Color.inkOnGlow).monospacedDigit()
-                        Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary)
-                    }
-                }
-                .frame(minHeight: 44)
-                .contentShape(.rect)
+                SectionTitle(title: "보고 싶은 작품", symbol: "bookmark", count: wishes.isEmpty ? nil : wishes.count)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 20)
@@ -36,7 +27,7 @@ struct WishSection: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, minHeight: 64)
-                        .background { RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.17), style: .init(lineWidth: 1.5, dash: [5])) }
+                        .background { EmptySlotBorder(radius: 12) }
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -54,7 +45,7 @@ struct WishSection: View {
                             Image(systemName: "plus")
                                 .foregroundStyle(.secondary)
                                 .frame(width: Self.width, height: Self.width * 1.5)
-                                .background { RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.17), style: .init(lineWidth: 1.5, dash: [5])) }
+                                .background { EmptySlotBorder() }
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)

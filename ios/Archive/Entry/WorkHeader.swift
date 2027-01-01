@@ -23,7 +23,7 @@ struct WorkHeader: View {
             .accessibilityLabel("포스터 바꾸기")
             VStack(spacing: 4) {
                 Text(draft.title).font(.title2.bold())
-                Text([category.label, draft.reference?.releaseYear].compactMap(\.self).joined(separator: " · "))
+                Text([category.label, draft.reference?.releaseYear].dotted)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

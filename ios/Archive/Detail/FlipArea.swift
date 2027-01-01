@@ -28,7 +28,7 @@ final class FlipAreaView: UIView {
     /// 포스터 줄의 넘기는 손짓을 화면 전체의 스크롤로 옮겨 단다. 멈추는 자리와 빠르기는 포스터를 직접 쓸 때와 같다.
     private func connect() {
         guard let page = sequence(first: superview, next: { $0?.superview }).lazy.compactMap({ $0 as? UIScrollView }).first else { return }
-        guard let strip = page.strip(height: 384) else {
+        guard let strip = page.strip(height: FlyingPoster.size.height) else {
             // 포스터 줄이 아직 놓이지 않았으면 다음에 다시 찾는다.
             if window != nil { DispatchQueue.main.async { [weak self] in self?.setNeedsLayout() } }
             return
